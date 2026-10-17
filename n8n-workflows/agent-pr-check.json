@@ -1,0 +1,690 @@
+{
+  "id": "AgentPrCheck0001",
+  "name": "Agent PR check",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1 PR in\nPOST /webhook/agent-pr-check\n`{\"pr\": 40218}`\nOptional: maxJobs, budgetMinutes, jobTimeoutMinutes, onlyJobs",
+        "width": 220,
+        "height": 420,
+        "color": 7
+      },
+      "id": "95abda7b-971b-5aa1-aead-2b7bff01c4ac",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 Fetch PR + diff\nGitHub API, read only (no credential, GET only)",
+        "width": 420,
+        "height": 420,
+        "color": 4
+      },
+      "id": "7796390c-3f88-5766-883c-5679361b81b1",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 CI plan\nCode (no LLM) reads n8n's GitHub workflow files: which jobs would run.\nThen a cap: max jobs and a time budget. Every job that does not run is listed with its reason.",
+        "width": 640,
+        "height": 420,
+        "color": 6
+      },
+      "id": "d4c8d90e-4c24-54e6-8cc0-6a7da2f6902b",
+      "name": "Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4 Run CI jobs\nThrowaway containers on a real checkout (sub-workflow)",
+        "width": 220,
+        "height": 420,
+        "color": 5
+      },
+      "id": "8d8c6bd4-1871-5d56-9639-30d0ba218034",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5 Impact reviewer\nOne Claude call: diff + CI results in, top risks with file:line out",
+        "width": 640,
+        "height": 420,
+        "color": 3
+      },
+      "id": "b15b20e3-2f71-5f5a-bcd6-a774b3235b2a",
+      "name": "Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6 Evidence comment (draft)\nMeasured facts vs model claims",
+        "width": 220,
+        "height": 420,
+        "color": 4
+      },
+      "id": "eaf51684-0c41-54fd-84e1-321613118c3b",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7 Store draft\nLocal file only. Never posted to GitHub.",
+        "width": 420,
+        "height": 420,
+        "color": 7
+      },
+      "id": "c2bfdb42-4821-50ff-8d8b-040a2df06a77",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 8 Result\nGreen nodes = the workflow ran. The CI result is the branch taken at \"CI clean?\"; the reviewer result is the branch taken at \"Reviewer answered?\".",
+        "width": 460,
+        "height": 660,
+        "color": 2
+      },
+      "id": "92b0b592-a5f0-5fff-be1e-b5308518d38b",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2840,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-pr-check",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "117bf5fb-a1c3-5826-a6f3-56dd3fc870ae",
+      "name": "PR in",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "<WEBHOOK_ID_1>"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/n8n-io/n8n/pulls/{{ parseInt($json.body.pr, 10) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "b771da29-3973-5450-828f-fb3182ecd3e1",
+      "name": "Fetch PR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/n8n-io/n8n/pulls/{{ $json.number }}/files?per_page=100",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "c7748e08-4fbe-5089-a995-3c0386a60898",
+      "name": "Fetch diff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://process-model:8090/pr/plan",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ pr: (p => ({\n  number: p.number, title: p.title, draft: p.draft,\n  headRef: p.head.ref, headSha: p.head.sha, baseRef: p.base.ref, baseSha: p.base.sha,\n  fork: p.head.repo?.full_name !== 'n8n-io/n8n',\n  author: { login: p.user.login, type: p.user.type },\n  labels: p.labels.map(l => l.name),\n  files: $json.body.map(f => ({ filename: f.filename, additions: f.additions }))\n}))($('Fetch PR').first().json) }) }}"
+      },
+      "id": "cbc39927-2703-53db-9ecf-d1afa85c0c68",
+      "name": "CI plan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => {\n  const p = $('Fetch PR').first().json;\n  const b = $('PR in').first().json.body || {};\n  return {\n    request: { pr: Number(b.pr), maxJobs: b.maxJobs, budgetMinutes: b.budgetMinutes, jobTimeoutMinutes: b.jobTimeoutMinutes, onlyJobs: b.onlyJobs },\n    pr: { number: p.number, title: p.title, body: p.body || '', url: p.html_url, state: p.state, mergedAt: p.merged_at,\n          draft: p.draft, headSha: p.head.sha, baseSha: p.base.sha, baseRef: p.base.ref,\n          author: { login: p.user.login, type: p.user.type }, labels: p.labels.map(l => l.name),\n          additions: p.additions, deletions: p.deletions, changedFiles: p.changed_files },\n    files: $('Fetch diff').first().json.body.map(f => ({ filename: f.filename, status: f.status, additions: f.additions, deletions: f.deletions, patch: f.patch || null })),\n    plan: $json,\n    trail: { execution: $execution.id, startedAt: $now.toISO() },\n  };\n})() }}",
+        "options": {}
+      },
+      "id": "cc2e1079-7bf2-5ff4-8057-3e8e984c5446",
+      "name": "PR + plan",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "# Pick CI jobs (cap)\n# Chooses which of the locally runnable CI jobs to run, so that one check ends in a known time.\n# Input: one item {request, pr, files, plan, trail} from \"PR + plan\".\n#   request: {pr, maxJobs?, budgetMinutes?, jobTimeoutMinutes?, onlyJobs?}\n#   plan: answer of the process model, {sha, executable: [jobs], notLocal: [{key, reason}]}\n# Output: the same item with plan replaced by ci_selection = {sha, jobs (to run), selected, skipped, notLocal, ...}.\n# Every job that the CI plan names but that does not run here is listed with a reason.\nitem = _items[0][\"json\"]\nrequest = item.get(\"request\") or {}\nplan = item.get(\"plan\") or {}\nfiles = [f.get(\"filename\", \"\") for f in item.get(\"files\") or []]\n\n\ndef number(value, default, low, high):\n    if isinstance(value, bool) or not isinstance(value, (int, float)):\n        return default\n    return max(low, min(high, int(value)))\n\n\nmax_jobs = number(request.get(\"maxJobs\"), 6, 0, 30)\nbudget = number(request.get(\"budgetMinutes\"), 40, 1, 240)\njob_timeout = number(request.get(\"jobTimeoutMinutes\"), 25, 1, 120)\nonly = [str(x) for x in (request.get(\"onlyJobs\") or []) if str(x)]\n\n\ndef commands(job):\n    parts = []\n    for st in (job.get(\"plan\") or {}).get(\"steps\") or []:\n        if st.get(\"kind\") in (\"run\", \"setup\"):\n            parts.append(\" \".join(str(st.get(k) or \"\") for k in (\"cmd\", \"install\", \"build\")))\n    return \"\\n\".join(parts)\n\n\ndef has_word(text, word):\n    # True if `word` starts a word in `text` (like the regex \\bword): \"test:unit\" yes, \"latest\" no.\n    start = text.find(word)\n    while start >= 0:\n        if start == 0 or not (text[start - 1].isalnum() or text[start - 1] == \"_\"):\n            return True\n        start = text.find(word, start + 1)\n    return False\n\n\ndef is_frontend(path):\n    return path.startswith(\"packages/frontend/\") or path.startswith(\"packages/extensions/\") or (\n        path.startswith(\"packages/modules/\") and \"/frontend/\" in path)\n\n\nchanged_frontend = any(is_frontend(f) for f in files)\nchanged_cli = any(f.startswith(\"packages/cli/\") for f in files)\nchanged_nodes = any(f.startswith(\"packages/nodes-base/\") for f in files)\nchanged_other_backend = any(\n    f.startswith(\"packages/\") and not is_frontend(f) and not f.startswith(\"packages/cli/\")\n    and not f.startswith(\"packages/nodes-base/\") for f in files)\nchanged_backend = changed_cli or changed_nodes or changed_other_backend\n\nSTATIC = {\"Typecheck\": 4, \"Format check\": 1, \"validate\": 1, \"Static Analysis\": 3, \"Unused Dependencies\": 4}\n\n\ndef classify(job):\n    # Returns (priority, estimated minutes, why, block reason). Lower priority runs first.\n    name = job.get(\"name\", \"\")\n    text = commands(job)\n    if \"Write-Host\" in text or \"$LASTEXITCODE\" in text:\n        return 9, 0, \"\", \"needs a Windows runner\"\n    if name.endswith(\"Install & Build\"):\n        return 0, 4, \"installs and builds; the other jobs reuse it\", None\n    short = name.split(\" / \")[-1]\n    if short == \"Typecheck\":\n        return 1, STATIC[short], \"typecheck of the whole repo\", None\n    if short in STATIC:\n        return 2, STATIC[short], \"static check\", None\n    if \"Lint\" in name:\n        frontend_lint = \"Frontend\" in name\n        relevant = changed_frontend if frontend_lint else changed_backend\n        return (2 if relevant else 3), 6, (\"lint of changed area\" if relevant else \"lint of unchanged area\"), None\n    if has_word(text, \"test\"):\n        scoped = \":changed\" in text or \"test:changed\" in text\n        if scoped:\n            if \"--filter=n8n-nodes-base\" in text:\n                relevant = changed_nodes\n            elif \"--filter=n8n \" in text or text.rstrip().endswith(\"--filter=n8n\"):\n                relevant = changed_cli\n            elif \"frontend\" in text:\n                relevant = changed_frontend\n            else:\n                relevant = True\n            if not relevant:\n                return 3, 4, \"tests of unchanged area\", None\n            if \"integration\" in text:\n                return 2, 6, \"integration tests for changed files\", None\n            return 1, 4, \"unit tests for changed files\", None\n        if \"Backend Unit\" in name and changed_other_backend:\n            return 1, 30, \"only job that runs the unit tests of the changed packages\", None\n        return 3, 30, \"full test suite\", None\n    return 3, 8, \"other job\", None\n\n\ncandidates, skipped = [], []\nfor job in plan.get(\"executable\") or []:\n    prio, est, why, block = classify(job)\n    entry = {\"key\": job.get(\"key\"), \"name\": job.get(\"name\"), \"estMinutes\": est, \"why\": why}\n    if block:\n        skipped.append({**entry, \"reason\": block})\n    elif only and not any(o in job.get(\"name\", \"\") for o in only):\n        skipped.append({**entry, \"reason\": \"not in onlyJobs (dry run)\"})\n    else:\n        candidates.append((prio, est, job.get(\"name\", \"\"), job, entry))\n\ncandidates.sort(key=lambda c: (c[0], c[1], c[2]))\nchosen, spent = [], 0\nfor prio, est, name, job, entry in candidates:\n    if len(chosen) >= max_jobs:\n        skipped.append({**entry, \"reason\": f\"over the job cap ({max_jobs} jobs)\"})\n    elif spent + est > budget:\n        skipped.append({**entry, \"reason\": f\"over the time budget ({budget} min)\"})\n    else:\n        chosen.append((job, entry))\n        spent += est\n\n# Watchdog: the first step of each job starts a background timer. At the limit it kills every process in the\n# job container except PID 1 (the job script). The running step then exits with 137, the script stops, and the\n# container ends. So a timed-out job never keeps running next to the next job in the same checkout.\n# The executor's own limit (it only kills the `docker run` client) is set 3 min later, as a backstop.\nWATCHDOG_GRACE = 3\n\n# Toolchain: the runner image has one Node and one pnpm (today's CI defaults). An older PR can pin other versions.\n# The toolchain step finds the pins in the checkout (PIN_JS: setup-nodejs action input default, .nvmrc, .node-version,\n# package.json volta/engines, the job's workflow file, then the CI plan), logs the source, and downloads the pinned\n# Node (nodejs.org) and pnpm (npm) into /tmp of the job container when they differ from the image.\n# Then (jobs with a setup step only) PREP_JS replays the local bash steps of the checkout's setup-nodejs composite\n# action that come before its install step (for example a step that edits package.json). Steps that need GitHub\n# context are skipped; a failing replayed step is logged and ignored. Later steps load /tmp/ci-env.sh first.\nPIN_JS = [\n    '// Finds the Node version that the checkout pins, in this order, and prints \"version|pnpm|source\".',\n    \"import fs from 'node:fs';\",\n    \"const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };\",\n    \"const exact = (v) => (String(v ?? '').trim().replace(/^v/, '').match(/^\\\\d+\\\\.\\\\d+\\\\.\\\\d+$/) ?? [])[0];\",\n    'const [workflow, planNode] = process.argv.slice(2);',\n    'const found = [];',\n    'let input = false;',\n    \"for (const line of read('.github/actions/setup-nodejs/action.yml').split('\\\\n')) {\",\n    '  const key = line.match(/^  ([\\\\w-]+):\\\\s*$/);',\n    '  if (key) input = /node/i.test(key[1]) && /version/i.test(key[1]);',\n    '  if (/^\\\\S/.test(line)) input = false;',\n    '  const d = input && line.match(/^\\\\s+default:\\\\s*[\\'\"]?([^\\'\"\\\\s#]+)/);',\n    \"  if (d && exact(d[1])) { found.push([exact(d[1]), '.github/actions/setup-nodejs/action.yml (input default)']); break; }\",\n    '}',\n    \"for (const f of ['.nvmrc', '.node-version']) if (exact(read(f))) found.push([exact(read(f)), f]);\",\n    'let pkg = {};',\n    \"try { pkg = JSON.parse(read('package.json')); } catch {}\",\n    \"if (exact(pkg.volta?.node)) found.push([exact(pkg.volta.node), 'package.json volta.node']);\",\n    \"if (exact(pkg.engines?.node)) found.push([exact(pkg.engines.node), 'package.json engines.node']);\",\n    'if (workflow) {',\n    '  const m = read(`.github/workflows/${workflow}`).match(/node-version:\\\\s*[\\'\"]?(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)/);',\n    '  if (m) found.push([m[1], `.github/workflows/${workflow}`]);',\n    '}',\n    \"if (exact(planNode)) found.push([exact(planNode), 'CI plan (current workflow files)']);\",\n    \"const [version, source] = found[0] ?? ['', 'none'];\",\n    \"const pnpm = (String(pkg.packageManager ?? '').match(/^pnpm@(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)/) ?? [])[1] ?? '';\",\n    \"console.log([version, pnpm, source].join('|'));\",\n]\nPREP_JS = [\n    \"// Replays the local bash steps of the checkout's setup composite action that come before its install step\",\n    '// (for example a step that edits package.json). Prints a bash script. Steps that need GitHub context are skipped.',\n    \"import fs from 'node:fs';\",\n    \"let text = '';\",\n    \"try { text = fs.readFileSync('.github/actions/setup-nodejs/action.yml', 'utf8'); } catch {}\",\n    \"const node = process.argv[2] ?? '';\",\n    'const inputs = {}, steps = [];',\n    \"let section = '', input = null, step = null, block = null, inEnv = false;\",\n    \"for (const raw of text.split('\\\\n')) {\",\n    '  if (block) {',\n    \"    if (raw.trim() === '' || raw.startsWith(block.indent)) { block.lines.push(raw.slice(block.indent.length)); continue; }\",\n    '    block = null;',\n    '  }',\n    \"  if (/^\\\\S/.test(raw)) { section = raw.replace(/:.*$/, ''); continue; }\",\n    \"  if (section === 'inputs') {\",\n    '    const k = raw.match(/^  ([\\\\w-]+):\\\\s*$/);',\n    '    if (k) { input = k[1]; continue; }',\n    '    const d = raw.match(/^\\\\s+default:\\\\s*(.*)$/);',\n    '    if (d && input) inputs[input] = d[1].trim().replace(/^[\\'\"]|[\\'\"]$/g, \\'\\');',\n    '    continue;',\n    '  }',\n    \"  if (section !== 'runs') continue;\",\n    '  let line = raw;',\n    '  const item = raw.match(/^    - (.*)$/);',\n    \"  if (item) { step = { env: {} }; steps.push(step); inEnv = false; line = '      ' + item[1]; }\",\n    '  if (!step) continue;',\n    '  const kv = line.match(/^      ([\\\\w-]+):\\\\s*(.*)$/);',\n    '  if (kv) {',\n    \"    inEnv = kv[1] === 'env';\",\n    '    if (inEnv) continue;',\n    \"    if (/^[|>][-+]?$/.test(kv[2])) { step[kv[1]] = ''; block = { key: kv[1], lines: [], indent: '        ' }; step[kv[1]] = block; }\",\n    '    else step[kv[1]] = kv[2].replace(/^[\\'\"]|[\\'\"]$/g, \\'\\');',\n    '    continue;',\n    '  }',\n    '  const ev = inEnv && line.match(/^        ([\\\\w-]+):\\\\s*(.*)$/);',\n    '  if (ev) step.env[ev[1]] = ev[2].replace(/^[\\'\"]|[\\'\"]$/g, \\'\\');',\n    '}',\n    \"if (node) inputs['node-version'] = node;\",\n    \"const value = (k) => JSON.stringify(inputs[k] ?? '');\",\n    'const subst = (s) => String(s)',\n    \"  .replace(/\\\\$\\\\{\\\\{\\\\s*inputs\\\\.([\\\\w-]+)\\\\s*\\\\}\\\\}/g, (_, k) => inputs[k] ?? '')\",\n    \"  .replace(/\\\\$\\\\{\\\\{\\\\s*runner\\\\.os\\\\s*\\\\}\\\\}/g, 'Linux').replace(/\\\\$\\\\{\\\\{\\\\s*runner\\\\.arch\\\\s*\\\\}\\\\}/g, 'X64');\",\n    'function condition(expr) {',\n    \"  let e = String(expr).replace(/^\\\\$\\\\{\\\\{\\\\s*|\\\\s*\\\\}\\\\}$/g, '');\",\n    '  e = e.replace(/inputs\\\\.([\\\\w-]+)/g, (_, k) => value(k)).replace(/runner\\\\.os/g, \"\\'Linux\\'\").replace(/runner\\\\.arch/g, \"\\'X64\\'\");',\n    '  if (/\\\\b[a-z_]+\\\\.[\\\\w-]+/i.test(e.replace(/\\'[^\\']*\\'|\"[^\"]*\"/g, \\'\\'))) return null;',\n    \"  e = e.replace(/==/g, '===').replace(/!=/g, '!==').replace(/!====/g, '!==');\",\n    '  try {',\n    \"    return Boolean(Function('startsWith', 'endsWith', 'contains', `return (${e});`)(\",\n    '      (a, b) => String(a).toLowerCase().startsWith(String(b).toLowerCase()),',\n    '      (a, b) => String(a).toLowerCase().endsWith(String(b).toLowerCase()),',\n    '      (a, b) => String(a).toLowerCase().includes(String(b).toLowerCase())));',\n    '  } catch { return null; }',\n    '}',\n    \"const q = (s) => `'${String(s).replace(/'/g, `'\\\\\\\\''`)}'`;\",\n    'const out = [];',\n    'for (const [i, s] of steps.entries()) {',\n    \"  const run = typeof s.run === 'object' ? s.run.lines.join('\\\\n') : s.run;\",\n    '  if (/install-command/.test(JSON.stringify({ run, env: s.env }))) break; // the install step itself',\n    '  if (!run || s.uses) continue;',\n    '  const name = s.name ?? `step ${i}`;',\n    '  const cond = s.if === undefined ? true : condition(s.if);',\n    '  if (cond === false) continue;',\n    '  const body = subst(run);',\n    '  const env = Object.entries(s.env).map(([k, v]) => [k, subst(v)]);',\n    '  if (cond === null || /\\\\$\\\\{\\\\{/.test(body) || env.some(([, v]) => /\\\\$\\\\{\\\\{/.test(v))) {',\n    '    out.push(`echo ${q(`::prep:: skipped (needs GitHub context): ${name}`)}`);',\n    '    continue;',\n    '  }',\n    \"  fs.writeFileSync(`/tmp/ci-prep-${i}.sh`, body + '\\\\n');\",\n    '  out.push(`echo ${q(`::prep:: ${name}`)}`);',\n    \"  out.push(`env ${env.map(([k, v]) => `${k}=${q(v)}`).join(' ')} bash -e /tmp/ci-prep-${i}.sh || echo ${q(`::prep:: failed (ignored): ${name}`)}`);\",\n    '}',\n    \"console.log(out.join('\\\\n'));\",\n]\n\n\ndef safe_arg(value):\n    return \"\".join(ch for ch in str(value or \"\") if ch.isalnum() or ch in \"._-\")\n\n\ndef toolchain_cmd(workflow, plan_node, prep):\n    lines = [\"cat > /tmp/ci-pin.mjs <<'CI_PIN_EOF'\"] + PIN_JS + [\"CI_PIN_EOF\"]\n    lines += [\n        f\"IFS='|' read -r want_node want_pnpm pin_source <<< \\\"$(node /tmp/ci-pin.mjs '{safe_arg(workflow)}' '{safe_arg(plan_node)}')\\\"\",\n        \"have_node=$(node -p process.versions.node)\",\n        \"have_pnpm=$(node -p \\\"require('$(npm root -g)/pnpm/package.json').version\\\" 2>/dev/null || true)\",\n        \"arch=$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')\",\n        \": > /tmp/ci-env.sh\",\n        \": > /tmp/ci-toolchain-note\",\n        \"echo \\\"toolchain: node pin ${want_node:-none} from $pin_source\\\"\",\n        \"if [ -z \\\"$want_node\\\" ]; then\",\n        \"  echo \\\"::toolchain:: node pin not found in the checkout; used the image's node $have_node\\\" > /tmp/ci-toolchain-note\",\n        \"elif [ \\\"$want_node\\\" != \\\"$have_node\\\" ]; then\",\n        \"  curl -fsSL \\\"https://nodejs.org/dist/v$want_node/node-v$want_node-linux-$arch.tar.gz\\\" | tar -xz -C /tmp\",\n        \"  echo \\\"export PATH=/tmp/node-v$want_node-linux-$arch/bin:\\\\$PATH\\\" >> /tmp/ci-env.sh\",\n        \"fi\",\n        \". /tmp/ci-env.sh\",\n        \"if [ -n \\\"$want_pnpm\\\" ] && [ \\\"$want_pnpm\\\" != \\\"$have_pnpm\\\" ]; then\",\n        \"  echo \\\"toolchain: pnpm $want_pnpm pinned by packageManager (image: $have_pnpm)\\\"\",\n        \"  npm install -g --silent --prefix /tmp/pnpm-$want_pnpm pnpm@$want_pnpm\",\n        \"  echo \\\"export PATH=/tmp/pnpm-$want_pnpm/bin:\\\\$PATH\\\" >> /tmp/ci-env.sh\",\n        \"fi\",\n        \". /tmp/ci-env.sh\",\n        \"echo \\\"toolchain: node $(node -v), pnpm $(pnpm --version)\\\"\",\n    ]\n    if prep:\n        lines += [\"cat > /tmp/ci-prep.mjs <<'CI_PREP_EOF'\"] + PREP_JS + [\"CI_PREP_EOF\",\n                  \"node /tmp/ci-prep.mjs \\\"$want_node\\\" > /tmp/ci-prep.sh\", \"bash /tmp/ci-prep.sh\"]\n    return \"\\n\".join(lines)\n\n\nLOAD_ENV = \"[ ! -f /tmp/ci-env.sh ] || . /tmp/ci-env.sh\"\n\n\ndef with_toolchain(step):\n    if step.get(\"kind\") == \"run\":\n        return {**step, \"cmd\": LOAD_ENV + \"\\n\" + str(step.get(\"cmd\") or \"\")}\n    if step.get(\"kind\") == \"setup\":\n        # On failure, print the toolchain note (for example \"node pin not found\") at the end of the log.\n        new = dict(step)\n        for field in (\"install\", \"build\"):\n            if step.get(field):\n                new[field] = (\"{ \" + LOAD_ENV + \"; } && { \" + step.get(field)\n                              + \" || { rc=$?; cat /tmp/ci-toolchain-note 2>/dev/null; exit $rc; }; }\")\n        return new\n    return step\n\njobs, wait_minutes = [], 10\nfor job, entry in chosen:\n    capped = min(job.get(\"timeoutMinutes\") or job_timeout, job_timeout)\n    plan_in = job.get(\"plan\") or {}\n    steps = plan_in.get(\"steps\") or []\n    watchdog = {\"kind\": \"run\", \"name\": \"watchdog\", \"env\": {},\n                \"cmd\": f\"(sleep {capped * 60}; echo '::watchdog:: job time limit reached ({capped} min)'; kill -KILL -1) &\"}\n    setup = [st for st in steps if st.get(\"kind\") == \"setup\"]\n    plan_node = setup[0].get(\"nodeVersion\") if setup else \"\"\n    toolchain = {\"kind\": \"run\", \"name\": \"toolchain (pinned Node and pnpm)\", \"env\": {},\n                 \"cmd\": toolchain_cmd(job.get(\"workflow\"), plan_node, bool(setup))}\n    jobs.append({\"key\": job.get(\"key\"), \"workflow\": job.get(\"workflow\"), \"name\": job.get(\"name\"),\n                 \"timeoutMinutes\": capped + WATCHDOG_GRACE,\n                 \"plan\": {**plan_in, \"steps\": [watchdog, toolchain] + [with_toolchain(st) for st in steps]}})\n    entry[\"timeoutMinutes\"] = capped\n    entry[\"skippedSteps\"] = len([st for st in steps if st.get(\"kind\") == \"skip\"])\n    wait_minutes += capped + WATCHDOG_GRACE\n\nselection = {\n    \"sha\": plan.get(\"sha\"),\n    \"jobs\": jobs,\n    \"selected\": [entry for job, entry in chosen],\n    \"skipped\": skipped,\n    \"notLocal\": plan.get(\"notLocal\") or [],\n    \"plannedTotal\": len(plan.get(\"executable\") or []) + len(plan.get(\"notLocal\") or []),\n    \"estMinutes\": spent,\n    \"limits\": {\"maxJobs\": max_jobs, \"budgetMinutes\": budget, \"jobTimeoutMinutes\": job_timeout, \"onlyJobs\": only},\n    # Poll every 30 s. Wait at least as long as all job limits together (+10 min for the checkout),\n    # so the workflow never stops while its run still goes on.\n    \"maxPolls\": int(wait_minutes * 2),\n}\nout = {k: v for k, v in item.items() if k != \"plan\"}\nout[\"ci_selection\"] = selection\nreturn [{\"json\": out}]\n"
+      },
+      "id": "ad0324b1-b5de-578b-a4be-a7c366dc6281",
+      "name": "Pick CI jobs (cap)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "AgentPrCheckCi01",
+          "cachedResultName": "Agent PR check: run CI jobs"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "1deae01b-8ac2-597c-86dc-726c5e61940b",
+      "name": "Run CI jobs",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1340,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "# Reviewer input\n# Builds the one request for the impact reviewer: the PR, the diff with new-file line numbers, and the CI results.\n# Input: one item {request, pr, files, ci_selection, ci, trail} from \"Run CI jobs\".\n# Output: the same item plus review_request = {system, prompt, model, effort} for the claude-bridge.\nitem = _items[0][\"json\"]\npr = item.get(\"pr\") or {}\nfiles = item.get(\"files\") or []\nci = item.get(\"ci\") or {}\nsel = item.get(\"ci_selection\") or {}\nMAX_DIFF = 60000\nMAX_LOG = 2500\n\nSYSTEM = \"\\n\".join([\n    \"You review a pull request to the n8n monorepo (workflow automation platform: nodes, editor UI, backend,\",\n    \"public API, self-hosted and cloud, many existing installs). You get the PR text, the diff with new-file line\",\n    \"numbers, and the results of CI jobs that were run on the PR head commit.\",\n    \"\",\n    \"Name the most important risks that this change brings to users, data or integrations. Check the PR's\",\n    \"assumptions against its environment:\",\n    \"1. Existing data: stored workflows, credentials, settings, DB rows from older versions.\",\n    \"2. Other users of what changed: callers of changed functions, APIs or events; frontend vs backend; other nodes.\",\n    \"3. Roles, permissions, licences: who loses access, who gets access that should not?\",\n    \"4. External services and platforms: third-party APIs, OAuth scopes, protocols, proxies, queue mode, multi-main.\",\n    \"5. Upgrades and defaults: what changes for an existing install after an upgrade?\",\n    \"6. Real workflows: multi-item data, expressions, partial executions, pinned data, sub-workflows.\",\n    \"7. Code errors in the changed lines that tests do not cover.\",\n    \"\",\n    \"CI results are measured facts. If a job failed, say what in the diff most likely caused it (file:line), or say\",\n    \"that the failure is not related to the diff. A passed job proves only what that job checks.\",\n    \"\",\n    \"Rules: report only concrete risks with a realistic trigger and a wrong outcome. Give at most 3, most important\",\n    \"first. Each risk must point to a changed line as file:line (use the line numbers shown in the diff).\",\n    \"An empty list is a normal answer. Do not invent context that the diff does not show.\",\n    \"\",\n    \"Return ONLY JSON:\",\n    '{\"ci_reading\": \"one or two sentences on what the CI results show\",',\n    ' \"risks\": [{\"file\": \"path\", \"line\": 123, \"title\": \"short name of the risk\", \"assumption\": \"the assumption that is wrong\",',\n    '   \"trigger\": \"realistic situation\", \"wrong_outcome\": \"what breaks for whom\", \"severity\": \"major|minor\",',\n    '   \"confidence\": \"high|medium|low\"}]}',\n    '\"major\" = existing users, data or integrations break in a realistic situation; \"minor\" = cosmetic or unlikely.',\n])\n\n\ndef numbered_patch(patch):\n    # Prefixes each diff line with its line number in the new file (removed lines get no number).\n    out, new_line = [], 0\n    for line in patch.split(\"\\n\"):\n        if line.startswith(\"@@\"):\n            plus = line.split(\"+\", 1)[1] if \"+\" in line else \"0\"\n            start = plus.split(\" \", 1)[0].split(\",\", 1)[0]\n            new_line = int(start) if start.isdigit() else 0\n            out.append(line)\n        elif line.startswith(\"-\") or line.startswith(\"\\\\\"):\n            out.append(\"      \" + line)\n        else:\n            out.append(str(new_line).rjust(5) + \" \" + line)\n            new_line += 1\n    return \"\\n\".join(out)\n\n\nparts = []\nfor f in files:\n    head = f\"--- {f.get('filename')} ({f.get('status', 'modified')}, +{f.get('additions', 0)} -{f.get('deletions', 0)})\"\n    patch = f.get(\"patch\")\n    parts.append(head + \"\\n\" + (numbered_patch(patch) if patch else \"(no patch from GitHub: binary or too large)\"))\ndiff = \"\\n\\n\".join(parts)\ntruncated = len(diff) > MAX_DIFF\nif truncated:\n    diff = diff[:MAX_DIFF] + \"\\n... (diff truncated)\"\n\n\ndef outcome(r):\n    # A job killed by the watchdog (exit 137 + marker) or by the executor (no exit code) timed out. That is not a test failure.\n    status = r.get(\"status\")\n    if status == \"passed\":\n        return \"passed\"\n    if status == \"running\":\n        return \"not finished\"\n    tail = str(r.get(\"logTail\") or \"\")\n    if r.get(\"exitCode\") is None or (r.get(\"exitCode\") == 137 and \"::watchdog::\" in tail):\n        return \"timed out\"\n    # The CI plan comes from today's workflow files. If the job's own CI script does not exist in this (older)\n    # checkout, the job does not apply to this commit. That is not a failure of the PR.\n    if (r.get(\"durationMs\") or 0) < 60000 and (\"Cannot find module '/w/.github/\" in tail\n                                               or \"/w/.github/\" in tail and \"No such file or directory\" in tail):\n        return \"not applicable\"\n    return \"failed\"\n\n\nresults = [{**r, \"outcome\": outcome(r)} for r in ci.get(\"results\") or []]\nstarted = set(r.get(\"key\") for r in results)\nnot_reached = [e.get(\"name\") for e in sel.get(\"selected\") or [] if e.get(\"key\") not in started]\n\n\ndef last_line(r):\n    lines = [x.strip() for x in str(r.get(\"logTail\") or \"\").split(\"\\n\") if x.strip()]\n    return lines[-1] if lines else \"\"\n\n\n# Setup failure: every job that ran failed in under 60 s, all with the same last log line. Then the jobs never\n# reached the PR's code, and the cause is the environment (toolchain, registry, cache), unless the PR changes\n# dependency files: then the PR is a likely cause.\nDEP_FILES = (\"package.json\", \"pnpm-lock.yaml\", \"pnpm-workspace.yaml\", \".npmrc\")\nsetup_failure = None\nreal = [r for r in results if r[\"outcome\"] != \"not applicable\"]\nif real and all(r[\"outcome\"] == \"failed\" and (r.get(\"durationMs\") or 0) < 60000 for r in real):\n    ends = set(last_line(r) for r in real)\n    if len(ends) == 1:\n        changed = [f.get(\"filename\", \"\") for f in files]\n        deps = any(c.split(\"/\")[-1] in DEP_FILES or c.startswith(\"patches/\") for c in changed)\n        setup_failure = {\"kind\": \"dependencies\" if deps else \"environment\", \"line\": ends.pop()[:300]}\npin_missing = any(\"::toolchain:: node pin not found\" in str(r.get(\"logTail\") or \"\") for r in results)\nci = {**ci, \"results\": results, \"notReached\": not_reached, \"setupFailure\": setup_failure, \"nodePinMissing\": pin_missing}\n\n\ndef ci_text():\n    lines = [f\"CI plan: {sel.get('plannedTotal', 0)} jobs in n8n's CI for this PR; \"\n             f\"{len(sel.get('selected') or [])} selected to run here; {len(sel.get('skipped') or [])} skipped by the cap or platform; \"\n             f\"{len(sel.get('notLocal') or [])} not run here (no local commands, e2e or GitHub API).\"]\n    status = ci.get(\"status\", \"not run\")\n    lines.append(f\"Local run status: {status}\" + (f\" ({ci.get('error')})\" if ci.get(\"error\") else \"\"))\n    for r in results:\n        secs = (r.get(\"durationMs\") or 0) / 1000\n        label = {\"timed out\": \"timed out (not a test failure)\",\n                 \"not applicable\": \"not applicable (its CI script does not exist at this commit)\"}.get(r[\"outcome\"], r[\"outcome\"])\n        lines.append(f\"- {r.get('name')}: {label} ({secs:.0f} s)\")\n        if r[\"outcome\"] == \"failed\" and r.get(\"logTail\"):\n            lines.append(\"  log tail:\\n\" + \"\\n\".join(\"    \" + x for x in str(r.get(\"logTail\"))[-MAX_LOG:].split(\"\\n\")))\n    if setup_failure and setup_failure[\"kind\"] == \"environment\":\n        lines.append(\"All jobs failed in under 60 s at the same point and the PR changes no dependency files: \"\n                     \"this is an environment failure, not evidence about the PR.\")\n    if setup_failure and setup_failure[\"kind\"] == \"dependencies\":\n        lines.append(\"All jobs failed in under 60 s at the same point, and the PR changes dependency files.\")\n    if pin_missing:\n        lines.append(\"The checkout pins no Node version that the runner found; install or build ran on the image's Node.\")\n    if not_reached:\n        lines.append(\"Selected but not reached (run unfinished or stopped): \" + \", \".join(not_reached))\n    return \"\\n\".join(lines)\n\n\nauthor = pr.get(\"author\") or {}\nprompt = \"\\n\".join([\n    f\"PR #{pr.get('number')}: {pr.get('title')}\",\n    f\"Author: {author.get('login')} ({author.get('type')}); labels: {', '.join(pr.get('labels') or []) or 'none'}\",\n    f\"Files: {len(files)} of {pr.get('changedFiles') or len(files)}; +{pr.get('additions', 0)} -{pr.get('deletions', 0)}\",\n    \"\",\n    \"PR description:\",\n    (pr.get(\"body\") or \"(empty)\")[:4000],\n    \"\",\n    \"CI results (measured on the head commit):\",\n    ci_text(),\n    \"\",\n    \"Diff (new-file line numbers on the left):\",\n    diff,\n])\n\nout = dict(item)\nout[\"ci\"] = ci\nout[\"review_request\"] = {\"system\": SYSTEM, \"prompt\": prompt, \"model\": \"claude-opus-5-5\", \"effort\": \"medium\"}\nout[\"review_input\"] = {\"promptChars\": len(prompt), \"diffTruncated\": truncated}\nreturn [{\"json\": out}]\n"
+      },
+      "id": "cb6eb9e3-4304-5e9f-8a1b-f738cc47ad03",
+      "name": "Reviewer input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1580,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://claude-bridge:8092/complete",
+        "options": {
+          "timeout": 900000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.review_request) }}"
+      },
+      "id": "d94e7462-4da1-5cd7-8f4b-3e95b47436cf",
+      "name": "Impact reviewer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1800,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => {\n  const base = $('Reviewer input').first().json;\n  let review = null, err = null;\n  if ($json.error) err = 'bridge error: ' + JSON.stringify($json.error).slice(0, 300);\n  else {\n    try {\n      const m = String($json.output || '').match(/\\{[\\s\\S]*\\}/);\n      review = m ? JSON.parse(m[0]) : null;\n      if (!review) err = 'no JSON in the answer';\n    } catch (e) { err = 'invalid JSON in the answer: ' + e.message; }\n  }\n  return { ...base, review_request: undefined, review, review_error: err,\n           review_raw: String($json.output || '').slice(0, 20000),\n           review_meta: { model: $json.model, via: $json.via, usage: $json.usage } };\n})() }}",
+        "options": {}
+      },
+      "id": "b36960bc-2adf-5b3f-9609-92150e29eb21",
+      "name": "Review result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2020,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "# Evidence comment (draft)\n# Builds the markdown comment. It keeps measured facts (GitHub API, CI plan, executed jobs) apart from\n# model claims (impact reviewer). The comment is a DRAFT: the workflow stores it and never posts it.\n# Input: one item from \"Review result\" = {request, pr, files, ci_selection, ci, review, review_error, review_meta, trail}.\n# Output: {comment_md, file_name, summary}.\nitem = _items[0][\"json\"]\npr = item.get(\"pr\") or {}\nfiles = item.get(\"files\") or []\nsel = item.get(\"ci_selection\") or {}\nci = item.get(\"ci\") or {}\nreview = item.get(\"review\") or {}\nmeta = item.get(\"review_meta\") or {}\ntrail = item.get(\"trail\") or {}\nICON = {\"passed\": \"✅ passed\", \"failed\": \"❌ failed\", \"timed out\": \"⏱ timed out\", \"not finished\": \"⏳ not finished\",\n        \"not applicable\": \"➖ not applicable (CI script missing at this commit)\"}\n\n\ndef minutes(ms):\n    s = round((ms or 0) / 1000)\n    if s >= 60:\n        return f\"{s // 60} min {s % 60:02d} s\"\n    return f\"{(ms or 0) / 1000:.1f} s\" if s < 10 else f\"{s} s\"\n\n\ndef cell(text):\n    return str(text).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n\n\nauthor = pr.get(\"author\") or {}\nhead = (pr.get(\"headSha\") or \"\")[:10]\nlines = [\n    \"> **Draft only.** Made by the n8n workflow \\\"Agent PR check\\\". It is not posted to GitHub.\",\n    \"> Measured facts and model claims are in separate sections. The reviewer is advisory only.\",\n    \"\",\n    f\"## Agent PR check: #{pr.get('number')} {pr.get('title', '')}\",\n    \"\",\n    f\"Head `{head}` · author @{author.get('login')} ({author.get('type')}) · {len(files)} files, \"\n    f\"+{pr.get('additions', 0)} −{pr.get('deletions', 0)} · {pr.get('url', '')}\",\n    \"\",\n    \"### Measured and computed (no LLM)\",\n    \"\",\n]\n\nresults = ci.get(\"results\") or []\nstatus = ci.get(\"status\", \"not run\")\nselected = sel.get(\"selected\") or []\nskipped_steps = {e.get(\"key\"): e.get(\"skippedSteps\") or 0 for e in selected}\nfinished = [r for r in results if (r.get(\"outcome\") or r.get(\"status\")) in (\"passed\", \"failed\", \"timed out\", \"not applicable\")]\nnot_reached = ci.get(\"notReached\") or []\noutcomes = [(r.get(\"outcome\") or r.get(\"status\")) for r in results]\nci_clean = bool(selected) and status == \"done\" and not ci.get(\"unfinished\") and len(finished) == len(selected) and all(\n    o in (\"passed\", \"not applicable\") for o in outcomes) and \"passed\" in outcomes\nsetup_failure = ci.get(\"setupFailure\") or {}\nenv_failure = setup_failure.get(\"kind\") == \"environment\"\nif ci_clean:\n    verdict = \"✅ all selected jobs passed\"\nelif env_failure:\n    verdict = (\"⚠️ environment failure (not the PR): every job failed in under 60 s with the same last log line \"\n               f\"`{cell(setup_failure.get('line'))}`. These results say nothing about the PR\")\nelif setup_failure.get(\"kind\") == \"dependencies\":\n    verdict = (\"❌ setup failure: every job failed in under 60 s at the same point, and the PR changes dependency files, \"\n               f\"so the PR is a likely cause (`{cell(setup_failure.get('line'))}`)\")\nelse:   # say which: failed jobs, timed-out jobs, an unfinished run, or no job\n    names = lambda o: \", \".join(cell(r.get(\"name\")) for r in results if (r.get(\"outcome\") or r.get(\"status\")) == o)\n    n_failed = sum(1 for o in outcomes if o == \"failed\")\n    n_timeout = sum(1 for o in outcomes if o == \"timed out\")\n    parts = []\n    if n_failed:\n        parts.append(f\"{n_failed} of {len(selected)} jobs failed: {names('failed')}\")\n    if n_timeout:\n        parts.append(f\"{n_timeout} of {len(selected)} jobs timed out: {names('timed out')}\")\n    if status != \"done\" or ci.get(\"unfinished\") or len(finished) < len(selected):\n        parts.append(f\"the run did not finish ({len(finished)} of {len(selected)} jobs finished)\")\n    if not selected or not results:\n        parts.append(\"no job ran\")\n    if not parts:\n        parts.append(\"no selected job passed\")\n    verdict = \"❌ CI not clean: \" + \"; \".join(parts)\nlines += [\n    f\"**CI result here: {verdict}.** {len(finished)} of {len(selected)} selected jobs finished.\",\n    \"\",\n    f\"**CI plan** (code, no LLM: it reads n8n's GitHub workflow files; a plan, not a measurement): {sel.get('plannedTotal', 0)} jobs. \"\n    f\"{len(selected)} selected to run here, {len(sel.get('skipped') or [])} skipped by the cap or platform, \"\n    f\"{len(sel.get('notLocal') or [])} not run here (no local commands, e2e or GitHub API).\",\n    \"\",\n]\nif results:\n    lines += [f\"**Jobs run here** (throwaway containers on a checkout of `{head}`; run `{ci.get('runId', '')}`, status {status}):\", \"\",\n              \"| Job | Result | Time |\", \"| --- | --- | --- |\"]\n    for r in results:\n        result = ICON.get(r.get(\"outcome\") or r.get(\"status\"), cell(r.get(\"outcome\") or r.get(\"status\")))\n        if env_failure and (r.get(\"outcome\") or r.get(\"status\")) == \"failed\":\n            result = \"⚠️ failed (environment)\"\n        k = skipped_steps.get(r.get(\"key\"), 0)\n        if k:\n            result += f\" ({k} steps skipped)\"\n        lines.append(f\"| {cell(r.get('name'))} | {result} | {minutes(r.get('durationMs'))} |\")\n    lines.append(\"\")\nelse:\n    lines += [f\"**Jobs run here:** none (status: {status}{', ' + str(ci.get('error')) if ci.get('error') else ''}).\", \"\"]\nif ci.get(\"unfinished\"):\n    lines += [\"⚠️ The run did not finish inside the time limit. Results above are partial.\", \"\"]\nif ci.get(\"nodePinMissing\"):\n    lines += [\"⚠️ **Node pin not found** in the checkout: install or build failed on the image's Node. \"\n              \"The failure can come from a Node version mismatch, not from the PR.\", \"\"]\nif not_reached:\n    lines += [\"**Selected but not reached** (run unfinished or stopped): \" + \", \".join(cell(n) for n in not_reached), \"\"]\nif any(skipped_steps.values()):\n    lines += [\"\\\"steps skipped\\\" = steps of the GitHub job that call external actions or only report; they did not run here.\", \"\"]\n\nfailed = [r for r in results if (r.get(\"outcome\") or r.get(\"status\")) == \"failed\"]\nfor r in failed:\n    tail = \"\\n\".join(str(r.get(\"logTail\") or \"\").rstrip().split(\"\\n\")[-15:])\n    lines += [f\"<details><summary>Log tail: {cell(r.get('name'))}</summary>\", \"\", \"```text\", tail, \"```\", \"\", \"</details>\", \"\"]\n\nnot_run = (sel.get(\"skipped\") or []) + (sel.get(\"notLocal\") or [])\nif not_run:\n    lines += [\"<details><summary>Not run here, with reason (\" + str(len(not_run)) + \")</summary>\", \"\"]\n    for s in not_run:\n        lines.append(f\"- {cell(s.get('name') or s.get('key'))}: {cell(s.get('reason'))}\")\n    lines += [\"\", \"</details>\", \"\"]\n\ndef diff_lines(patch):\n    # New-file line numbers that the diff shows (context and added lines), as in \"Reviewer input\".\n    shown, new_line = set(), 0\n    for line in (patch or \"\").split(\"\\n\"):\n        if line.startswith(\"@@\"):\n            plus = line.split(\"+\", 1)[1] if \"+\" in line else \"0\"\n            start = plus.split(\" \", 1)[0].split(\",\", 1)[0]\n            new_line = int(start) if start.isdigit() else 0\n        elif not (line.startswith(\"-\") or line.startswith(\"\\\\\")):\n            shown.add(new_line)\n            new_line += 1\n    return shown\n\n\nshown_lines = {f.get(\"filename\"): diff_lines(f.get(\"patch\")) for f in files}\n\n\ndef location_ok(r):\n    line = r.get(\"line\")\n    if r.get(\"file\") not in shown_lines or isinstance(line, bool) or not isinstance(line, int):\n        return False\n    return not shown_lines[r.get(\"file\")] or line in shown_lines[r.get(\"file\")]\n\n\nlines += [\"### Model claims (impact reviewer, not verified)\", \"\"]\nrisks = review.get(\"risks\") if isinstance(review.get(\"risks\"), list) else []\nif item.get(\"review_error\"):\n    lines += [f\"The reviewer gave no usable answer: {cell(item.get('review_error'))}\", \"\"]\nelse:\n    if review.get(\"ci_reading\"):\n        lines += [f\"**CI reading:** {review.get('ci_reading')}\", \"\"]\n    if not risks:\n        lines += [\"The reviewer named no risks. This does not prove that the change is safe.\", \"\"]\n    for i, r in enumerate(risks[:3], 1):\n        where = f\"`{r.get('file')}:{r.get('line')}`\" if r.get(\"file\") else \"(no location)\"\n        if not location_ok(r):\n            where += \" ⚠️ location not in diff\"\n        lines += [\n            f\"{i}. **{r.get('title') or r.get('assumption') or 'Risk'}** at {where} ({r.get('severity', '?')}, confidence {r.get('confidence', '?')})\",\n            f\"   - Assumption: {r.get('assumption', '')}\",\n            f\"   - Trigger: {r.get('trigger', '')}\",\n            f\"   - Wrong outcome: {r.get('wrong_outcome', '')}\",\n        ]\n    if risks:\n        lines.append(\"\")\n\nusage = meta.get(\"usage\") or {}\ntokens_in = sum(int(usage.get(k) or 0) for k in (\"in\", \"cacheRead\", \"cacheWrite\"))\nlimits = sel.get(\"limits\") or {}\nflag = any(r.get(\"severity\") == \"major\" and r.get(\"confidence\") in (\"high\", \"medium\") for r in risks)\nlines += [\n    \"### Not checked\",\n    \"\",\n] + ([f\"- Only {len(files)} of {pr.get('changedFiles')} changed files were fetched (GitHub API page limit).\"]\n     if (pr.get(\"changedFiles\") or 0) > len(files) else []) + [\n    \"- Jobs in the two lists above, including e2e tests and Docker image builds.\",\n    \"- The checkout is the PR head commit, not GitHub's merge commit with the base branch.\",\n    \"- Job steps that call external actions or only report (\\\"steps skipped\\\" in the table).\",\n    \"- Cache integrity: jobs share a pnpm store and a turbo cache across runs. Code of an earlier PR could change them.\",\n    \"- The CI plan uses n8n's current workflow files, not always the files at the PR's base commit.\",\n    \"- The merge decision. This draft does not approve or block the PR.\",\n    \"\",\n    \"### Trail\",\n    \"\",\n    f\"- Reviewer flag (a major risk with high or medium confidence): **{'yes' if flag else 'no'}**\",\n    f\"- Reviewer: {meta.get('model', 'n/a')} via {meta.get('via', 'n/a')}; tokens in {tokens_in}, out {usage.get('out') or 0}; \"\n    f\"list price ${float(usage.get('listUsd') or 0):.2f}\",\n    f\"- Limits: max {limits.get('maxJobs')} jobs, budget {limits.get('budgetMinutes')} min, \"\n    f\"max {limits.get('jobTimeoutMinutes')} min per job\",\n    f\"- n8n execution {trail.get('execution', 'n/a')}, started {trail.get('startedAt', 'n/a')}\",\n]\n\nstamp = \"\".join(ch for ch in str(trail.get(\"startedAt\", \"\")) if ch.isdigit())[:14] or \"run\"\nsummary = {\n    \"pr\": pr.get(\"number\"),\n    \"jobsRun\": len(results),\n    \"jobsFailed\": [r.get(\"name\") for r in failed],\n    \"jobsTimedOut\": [r.get(\"name\") for r in results if r.get(\"outcome\") == \"timed out\"],\n    \"notReached\": not_reached,\n    \"ciClean\": ci_clean,\n    \"envFailure\": env_failure,\n    \"reviewerAnswered\": not item.get(\"review_error\"),\n    \"ciStatus\": status,\n    \"risks\": len(risks),\n    \"flag\": flag,\n}\nreturn [{\"json\": {\"comment_md\": \"\\n\".join(lines) + \"\\n\", \"file_name\": f\"pr-{pr.get('number')}-{stamp}.md\", \"summary\": summary}}]\n"
+      },
+      "id": "4276559e-f504-576e-8fd7-d4d0e675dcd7",
+      "name": "Evidence comment (draft)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "comment_md",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "={{ $json.file_name }}"
+        }
+      },
+      "id": "a134992a-bdaa-52a4-a57f-b6d7bcad8784",
+      "name": "Draft as file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/home/node/.n8n-files/agent-pr-check/{{ $('Evidence comment (draft)').first().json.file_name }}",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "id": "c263aa23-bde8-56d6-b9e8-91b41c7b1f2b",
+      "name": "Store draft",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e1bf655f-13e5-508a-86ff-16368c4abcbe",
+              "leftValue": "={{ $('Evidence comment (draft)').first().json.summary.ciClean === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2bb790db-593c-571b-84b0-4277a9238927",
+      "name": "CI clean?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2920,
+        220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0e70dbc7-5dda-5f24-a2ca-88eb3d6a83b6",
+      "name": "Result: selected CI jobs passed",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3160,
+        140
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "9f3ac80b-ef55-514f-8a37-da9fdbba44a6",
+      "name": "Result: CI failed, partial or env error",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cf4e0386-8cc6-54f2-9e7c-5af3d7b4e68e",
+              "leftValue": "={{ $('Evidence comment (draft)').first().json.summary.reviewerAnswered === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "89841f91-b259-53fe-845d-32cb9ab6ae11",
+      "name": "Reviewer answered?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2920,
+        520
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ef27fc05-5290-5e17-85ad-682db026543d",
+      "name": "Result: reviewer answered",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3160,
+        440
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "72145002-5d2e-5e49-8c30-646f33061c56",
+      "name": "Result: no reviewer answer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3160,
+        600
+      ]
+    }
+  ],
+  "connections": {
+    "PR in": {
+      "main": [
+        [
+          {
+            "node": "Fetch PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch PR": {
+      "main": [
+        [
+          {
+            "node": "Fetch diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch diff": {
+      "main": [
+        [
+          {
+            "node": "CI plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CI plan": {
+      "main": [
+        [
+          {
+            "node": "PR + plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PR + plan": {
+      "main": [
+        [
+          {
+            "node": "Pick CI jobs (cap)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick CI jobs (cap)": {
+      "main": [
+        [
+          {
+            "node": "Run CI jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run CI jobs": {
+      "main": [
+        [
+          {
+            "node": "Reviewer input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reviewer input": {
+      "main": [
+        [
+          {
+            "node": "Impact reviewer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Impact reviewer": {
+      "main": [
+        [
+          {
+            "node": "Review result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review result": {
+      "main": [
+        [
+          {
+            "node": "Evidence comment (draft)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evidence comment (draft)": {
+      "main": [
+        [
+          {
+            "node": "Draft as file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft as file": {
+      "main": [
+        [
+          {
+            "node": "Store draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store draft": {
+      "main": [
+        [
+          {
+            "node": "CI clean?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reviewer answered?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CI clean?": {
+      "main": [
+        [
+          {
+            "node": "Result: selected CI jobs passed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Result: CI failed, partial or env error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reviewer answered?": {
+      "main": [
+        [
+          {
+            "node": "Result: reviewer answered",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Result: no reviewer answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}

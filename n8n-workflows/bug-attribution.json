@@ -1,0 +1,670 @@
+{
+  "id": "BugAttribution01",
+  "name": "Bug attribution: which PR caused this bug?",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Bug attribution: which PR caused this bug?\n**In:** a merged fix PR of n8n-io/n8n. **Our part:** an attribution system (model runs + rule checks in code) names the PR that caused the bug, or abstains. **Out:** a local draft note. **Never:** posts or writes to GitHub.",
+        "width": 3280,
+        "height": 220,
+        "color": 7
+      },
+      "id": "749d7685-5696-5e55-8ad5-e068276e3608",
+      "name": "Title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 Fix PR in\n`{\"fix_pr\": 25146}`\nmode: replay (stored answer, $0) | run (fresh) | auto (default: replay if stored)",
+        "width": 340,
+        "height": 560,
+        "color": 7
+      },
+      "id": "5e225a30-6f5c-5256-b0d2-9dcd22b4787b",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 Fetch fix PR + diff\nGitHub API, read only (no credential, GET only)",
+        "width": 420,
+        "height": 560,
+        "color": 4
+      },
+      "id": "640313cc-d3dd-5b66-882b-c90ec32a3775",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 Find the origin PR (our system)\n2-3 independent model runs vote on one PR. If they do not agree, an agent searches the history. Code checks the quoted diff line and the vote rules.\nLimits: $3 per fix, stops when the weekly quota is low, one fix at a time.",
+        "width": 860,
+        "height": 560,
+        "color": 6
+      },
+      "id": "abe344df-0ad1-5a51-85c8-f8cede6a395f",
+      "name": "Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4 Did it run? Did it name a PR?\nJob ran? No = refused or error: no model answer.\nOrigin PR named? No = abstained.\nThe note says which.",
+        "width": 440,
+        "height": 560,
+        "color": 3
+      },
+      "id": "bb1bb7f7-9e3b-5629-83e3-0d1664dc400a",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1480,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5 Fetch origin PR\nGitHub API, read only",
+        "width": 220,
+        "height": 560,
+        "color": 4
+      },
+      "id": "21303d63-3496-5d06-8fde-9a1d869ad9d9",
+      "name": "Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1940,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6 Draft note\nFirst line: REPLAY, FRESH RUN, REFUSED or ERROR.\nAnswer = model claim.\nMeasured on 33 past fixes held back from development: 24 answers, 23 right (95 % interval 80-99 %); 9 abstained.",
+        "width": 440,
+        "height": 560,
+        "color": 5
+      },
+      "id": "494926b7-01d2-525e-9a2f-52ee6145d3dd",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2180,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7 Save\nLocal file only. Never posted to GitHub.",
+        "width": 440,
+        "height": 560,
+        "color": 7
+      },
+      "id": "369782bf-8cb7-5728-92e1-476974b7d36c",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bug-attribution",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "8eab57e7-c43e-5f37-bcdf-f3053220a84b",
+      "name": "Fix PR in (webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "<WEBHOOK_ID_1>"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/n8n-io/n8n/pulls/{{ parseInt($json.body.fix_pr, 10) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "cd014cc8-ea09-56a3-81a0-de063ae3eb17",
+      "name": "Fetch fix PR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/n8n-io/n8n/pulls/{{ $json.number }}/files?per_page=100",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "bd436730-b479-5c2c-81f8-0f59d793cdce",
+      "name": "Fetch fix diff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://attr-service:8093/attribute",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ fix_pr: $('Fetch fix PR').first().json.number,\n  mode: $('Fix PR in (webhook)').first().json.body.mode || 'auto',\n  operator_W: $('Fix PR in (webhook)').first().json.body.operator_W ?? null }) }}"
+      },
+      "id": "b176552c-78ed-5854-9792-5a81b2ea0122",
+      "name": "Find origin PR: start job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=http://attr-service:8093/attribute/{{ $('Find origin PR: start job').first().json.id }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "fea6b7d9-6817-5bc8-b604-2c1797c69fff",
+      "name": "Find origin PR: poll",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cdbe5f3e-ee1a-5ad7-b8ba-388556030acb",
+              "leftValue": "={{ ['done', 'refused', 'error'].includes($json.status) || $runIndex >= 90 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6f809297-5f98-5e7d-a316-c24d0e5aee75",
+      "name": "Job finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 20,
+        "unit": "seconds"
+      },
+      "id": "a3c97fa9-4327-5239-9b40-9a272c5fac3a",
+      "name": "Wait 20 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        500
+      ],
+      "webhookId": "<WEBHOOK_ID_2>"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d49c4d3a-6d2a-5803-b165-9f3887ad555c",
+              "leftValue": "={{ $json.status === 'done' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fb8af1cd-60d6-521e-b6a4-0fccb4434fdd",
+      "name": "Job ran?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "58d64021-bd03-5227-8e7f-208ac8c93f06",
+              "leftValue": "={{ !!$json.answer?.origin_pr }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2149184b-bf72-5029-882c-843f53eae44f",
+      "name": "Origin PR named?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1740,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3a925c6b-1073-5bf5-b49c-14047282fcb4",
+      "name": "Not run (refused or error)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1740,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/n8n-io/n8n/pulls/{{ parseInt($json.answer.origin_pr, 10) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "1292afc7-74b4-5185-a9bd-adb47bc08a40",
+      "name": "Fetch origin PR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "3e64429c-c044-55b7-866d-2207bdacb64d",
+      "name": "Abstained (no origin PR)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => {\n  const f = $('Fetch fix PR').first().json;\n  const o = $('Fetch origin PR').isExecuted ? $('Fetch origin PR').first().json : null;\n  return {\n    request: $('Fix PR in (webhook)').first().json.body,\n    fix: { number: f.number, title: f.title, url: f.html_url, mergedAt: f.merged_at, author: f.user?.login,\n           files: $('Fetch fix diff').first().json.body.map(x => ({ filename: x.filename, additions: x.additions, deletions: x.deletions })) },\n    attribution: $('Find origin PR: poll').last().json,\n    origin: o && o.number ? { number: o.number, title: o.title, url: o.html_url, mergedAt: o.merged_at, author: o.user?.login } : null,\n    trail: { execution: $execution.id, startedAt: $now.toISO() },\n  };\n})() }}",
+        "options": {}
+      },
+      "id": "6696df18-92c6-5dbc-8235-4a741824ae92",
+      "name": "Collect facts for note",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "# Write draft note\n# Builds the markdown note for one fix PR: what happened in this execution (REPLAY, FRESH RUN, REFUSED or ERROR), the origin\n# PR or an honest abstention, the stage that decided, the evidence and the run facts. The note is a DRAFT: the workflow\n# saves it as a local file and never posts it.\n# Input: one item from \"Collect facts for note\" = {request, fix, attribution, origin, trail}. Output: {note_md, file_name, summary}.\nitem = _items[0][\"json\"]\nfix = item.get(\"fix\") or {}\njob = item.get(\"attribution\") or {}\norigin = item.get(\"origin\") or None\ntrail = item.get(\"trail\") or {}\nans = job.get(\"answer\") or {}\nev = ans.get(\"evidence\") or {}\nCUTOFF = \"2026-07-01\"  # the model's training cutoff is 2026-06: a fix merged before this day can be in its training data\nSTAGE = {\n    \"judge\": \"judge (2-3 independent model runs agree on one PR, at least one with high confidence)\",\n    \"agent\": \"agent (the judge runs did not agree; a model with read-only git tools found the cause)\",\n    \"hunt\": \"trigger hunt (the faulty code is old; a later change made it fail)\",\n}\nROLE = {\"writer\": \"this PR wrote the faulty code (model claim)\",\n        \"trigger\": \"this PR is the trigger: after it, older code failed (model claim)\"}\nREJECTED = {\"not_ancestor\": \"not an earlier PR\", \"short_quote\": \"quote too short\", \"quote_not_found\": \"quote not in its diff\",\n            \"writer_not_linked\": \"no shared file or name with the fix\", \"trigger_older_than_writer\": \"trigger older than the writer\"}\nREFUSED = [(\"quota gate\", \"The quota check stopped the run.\"), (\"busy\", \"Another fix was running (one fix at a time).\"),\n           (\"not a merge commit\", \"The fix is not in the local copy of the n8n history.\"),\n           (\"no stored\", \"No stored answer exists for this fix, and mode \\\"replay\\\" does not start a run.\")]\n\n\ndef day(ts):\n    return str(ts or \"\")[:10]\n\n\ndef cell(text):\n    return str(text).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n\n\nstatus = job.get(\"status\") or \"no answer\"\nnfiles = len(fix.get(\"files\") or [])\ncost = float(job.get(\"cost_usd\") or 0)\norigin_pr = ans.get(\"origin_pr\") if status == \"done\" else None\nerror = str(job.get(\"error\") or \"\")\nif status == \"done\" and job.get(\"kind\") == \"replay\":\n    kind = \"replay\"\n    first = \"**REPLAY – stored answer, no model call in this execution.**\"\n    if job.get(\"stored_set\"):\n        first += (f\" The answer comes from an earlier run of the frozen attribution system (version 3) on set {job['stored_set']}\"\n                  + (f\", finished {job['stored_date']}.\" if job.get(\"stored_date\") else \".\"))\nelif status == \"done\":\n    kind = \"run\"\n    first = f\"**FRESH RUN** – the frozen attribution system (version 3) ran in this execution (model calls, ${cost:.2f}).\"\nelif status == \"refused\":\n    kind = \"refused\"\n    why = next((text for key, text in REFUSED if key in error), \"The service did not start the run.\")\n    first = f\"**REFUSED – no model call.** {why} No answer about this fix.\"\nelse:\n    kind = \"error\"\n    first = (\"**ERROR – the run did not finish in 30 min.**\" if status in (\"running\", \"queued\")\n             else \"**ERROR – the run stopped with an error.**\") + \" No answer about this fix.\"\nmerged = day(fix.get(\"mergedAt\"))\nlines = [\n    first,\n    \"\",\n    \"> **Draft only.** Made by the n8n workflow \\\"Bug attribution\\\". It is not posted to GitHub.\",\n    \"\",\n    f\"## Bug attribution: fix #{fix.get('number')} {fix.get('title', '')}\",\n    \"\",\n    f\"Fix: {fix.get('url', '')}\" + (f\" · merged {merged}\" if merged else \"\") + f\" · {nfiles} file{'' if nfiles == 1 else 's'} changed\",\n    \"\",\n]\nif status == \"done\":\n    known = job.get(\"known_in\") or []\n    reasons = []\n    if \"holdout\" in known:\n        reasons.append(\"this fix is one of the 33 holdout fixes, so this run repeats a scored case\")\n    if \"dev\" in known:\n        reasons.append(\"this fix is in the dev set that was used to build the system (in-sample; the holdout numbers do not apply)\")\n    if merged and merged < CUTOFF:\n        reasons.append(\"the fix was merged before the model's training cutoff (2026-06), so the model may know it\")\n    lines += [\"### Answer\", \"\", \"> Answer below = model claim.\",\n              \"> Measured before (33 held-back past fixes): 23 of 24 answers right (95 % interval 80-99 %); abstained on 9.\", \"\"]\n    if reasons:\n        lines += [f\"**Known case:** {'; '.join(reasons)}. This run is a repeat, not a new prediction.\", \"\"]\nif origin_pr:\n    o = origin or {}\n    omerged = day(o.get(\"mergedAt\"))\n    lines += [\n        f\"- **Origin PR: #{origin_pr}** {o.get('title', '(title not fetched)')}\",\n        f\"  {o.get('url', 'https://github.com/n8n-io/n8n/pull/' + str(origin_pr))}\" + (f\" · merged {omerged}\" if omerged else \"\"),\n        f\"- **Stage that decided:** {STAGE.get(ans.get('stage'), ans.get('stage'))}\",\n    ]\n    if ans.get(\"confidence\"):\n        lines.append(f\"- **Confidence:** {ans['confidence']}\")\n    if ev.get(\"role\") in ROLE:\n        lines.append(f\"- **Role:** {ROLE[ev['role']]}\")\n    if ev.get(\"replaced_writer\"):\n        lines.append(f\"- The judge first named #{ev['replaced_writer']} as the writer of the faulty code.\")\n    if ev.get(\"hunt_skipped\"):\n        lines.append(f\"- Note: {ev['hunt_skipped']}.\")\n    lines += [\"\", \"### Evidence (model claim, checked by code)\", \"\"]\n    if ev.get(\"quote\"):\n        lines += [\"Line from the origin PR's diff (code checks that this line is in that diff):\", \"\", \"```\",\n                  str(ev.get(\"quote\"))[:400], \"```\", \"\"]\n    if ev.get(\"reason\"):\n        lines += [f\"Reason given by the judge (model claim): {ev['reason']}\", \"\"]\nelif status == \"done\":\n    lines += [\n        \"- **Abstained.** The system names no origin PR for this fix.\",\n        \"- This is not a statement that no origin PR exists. Many fixes have no single causing PR\"\n        \" (for example an external API change).\",\n    ]\n    if ev.get(\"reason\"):\n        lines.append(f\"- Why: {ev['reason']}\")\n    lines.append(\"\")\nruns = (ev.get(\"judge_runs\") or []) if status == \"done\" else []\n\n\ndef run_origin(r):\n    if r.get(\"origin\"):\n        return \"#\" + str(r[\"origin\"])\n    if r.get(\"claimed\"):\n        why = \", \".join(REJECTED.get(x, x) for x in (r.get(\"rejected\") or []))\n        return f\"none (claimed #{r['claimed']}; rejected by code check\" + (f\": {why})\" if why else \")\")\n    return \"none\"\n\n\nif runs:\n    if not origin_pr:\n        lines += [\"Judge runs (not accepted: the rule needs 2 runs on one PR, and one of them at high confidence):\", \"\"]\n    lines += [\"| Judge run | Origin PR | Confidence | Accepted |\", \"| --- | --- | --- | --- |\"]\n    lines += [f\"| {r.get('run')} | {cell(run_origin(r))} | {cell(r.get('confidence') or '-')} | {'yes' if r.get('accepted') else 'no'} |\"\n              for r in runs]\n    lines.append(\"\")\nlines += [\"### Run facts\", \"\"]\nif kind == \"run\":\n    lines += [f\"- Cost: ${cost:.2f}, list-price equivalent on the Claude subscription. The cap of \"\n              f\"${float(job.get('cap_usd') or 3):.2f} per fix is checked before each stage; a running stage is not stopped.\",\n              \"- Same stages and rules as the holdout run; the input text and tool versions can differ.\"]\nelse:\n    lines.append(f\"- Cost: ${cost:.2f} (no model call in this execution).\" if kind != \"error\" else f\"- Cost so far: ${cost:.2f}.\")\nif kind in (\"refused\", \"error\") and error:\n    lines.append(f\"- Detail: {error}\")\nids = [f\"job {job['id']}\"] if job.get(\"id\") else []\nif trail.get(\"execution\"):\n    ids.append(f\"n8n execution {trail['execution']}\")\nif trail.get(\"startedAt\"):\n    ids.append(f\"started {trail['startedAt']}\")\nif ids:\n    lines.append(\"- \" + \" · \".join(ids))\nstamp = \"\".join(ch for ch in str(trail.get(\"startedAt\", \"\")) if ch.isdigit())[:14] or \"run\"\nsummary = {\"mode\": kind, \"originFound\": bool(origin_pr), \"originPr\": origin_pr, \"stage\": ans.get(\"stage\") if origin_pr else None,\n           \"status\": status, \"costUsd\": job.get(\"cost_usd\")}\nreturn [{\"json\": {\"note_md\": \"\\n\".join(lines) + \"\\n\", \"file_name\": f\"fix-{fix.get('number')}-{kind}-{stamp}-e{trail.get('execution', 0)}.md\", \"summary\": summary}}]\n"
+      },
+      "id": "591bc339-b8ff-5125-868d-5481751e11b4",
+      "name": "Write draft note",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "note_md",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "={{ $json.file_name }}"
+        }
+      },
+      "id": "cb68d935-02f7-5456-948a-ca8ab1b753d9",
+      "name": "Note to file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/home/node/.n8n-files/bug-attribution/{{ $('Write draft note').first().json.file_name }}",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "id": "75663d2d-0e5b-5a10-b0b8-c63a01b0db8c",
+      "name": "Save note (local only)",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2920,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Fix PR in (webhook)": {
+      "main": [
+        [
+          {
+            "node": "Fetch fix PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch fix PR": {
+      "main": [
+        [
+          {
+            "node": "Fetch fix diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch fix diff": {
+      "main": [
+        [
+          {
+            "node": "Find origin PR: start job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find origin PR: start job": {
+      "main": [
+        [
+          {
+            "node": "Find origin PR: poll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find origin PR: poll": {
+      "main": [
+        [
+          {
+            "node": "Job finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job finished?": {
+      "main": [
+        [
+          {
+            "node": "Job ran?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 20 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 20 s": {
+      "main": [
+        [
+          {
+            "node": "Find origin PR: poll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job ran?": {
+      "main": [
+        [
+          {
+            "node": "Origin PR named?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not run (refused or error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Origin PR named?": {
+      "main": [
+        [
+          {
+            "node": "Fetch origin PR",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Abstained (no origin PR)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch origin PR": {
+      "main": [
+        [
+          {
+            "node": "Collect facts for note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abstained (no origin PR)": {
+      "main": [
+        [
+          {
+            "node": "Collect facts for note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not run (refused or error)": {
+      "main": [
+        [
+          {
+            "node": "Collect facts for note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect facts for note": {
+      "main": [
+        [
+          {
+            "node": "Write draft note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write draft note": {
+      "main": [
+        [
+          {
+            "node": "Note to file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Note to file": {
+      "main": [
+        [
+          {
+            "node": "Save note (local only)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}
