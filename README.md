@@ -53,8 +53,9 @@ the named defect. The authors saw cubic's comments; they never saw l3's alerts.
 | Share of comments that were a repaired defect | 14 % | 30 % |
 | Blind audit (agent reads the code before and after) | 14 of 16 confirmed | 16 of 16 confirmed |
 | Same defect spot as the other system | 8 | 8 |
+| Both together, distinct repaired defects | 74 on 76 PRs | (cubic\* alone: 34) |
 
-The intervals overlap, so this is no ranking. The two systems find mostly different defects. l3 cost $3.89 per PR here.
+The intervals overlap, so this is no ranking. The two systems find mostly different defects. Used together, they found 74 distinct repaired defects (48 + 34 - 8). l3 cost $3.89 per PR here.
 Two "is this a real defect?" judges that saw only the code (no later change) failed their pre-registered check (8 and 14 of
 36 known real catches), so they are reported and not used.
 
