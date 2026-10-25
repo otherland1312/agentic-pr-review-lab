@@ -1,6 +1,6 @@
 # Agentic PR review lab
 
-Author: PI. Status: 17 October 2026.
+Author: PI. Status: 25 October 2026.
 
 This is an independent project. It uses only public data of the open-source repository
 [n8n-io/n8n](https://github.com/n8n-io/n8n). It is not made by n8n and n8n does not endorse it.
@@ -22,7 +22,45 @@ caused them.
 - BUILT = works and ran end to end; no quality number.
 - PLANNED = not built or not run.
 
-## Headline result (MEASURED, judge-scored)
+## Latest results, 25 October 2026 (MEASURED)
+
+Reviewer l3 (the current multi-agent reviewer: idea generators per package and per risk lens, then a replay test that must
+fail on the PR tree and pass on the base tree, then a tracer). Frozen by hash before every paid run.
+
+**1. Recall on fresh confirmed bugs.** 53 bug PRs merged after the model's training cutoff, labelled by the attribution
+system; blind code reviewers removed 14 labels before the result was opened. Denominator 39.
+
+| | Result | 95 % interval |
+|---|---|---|
+| l3 flagged the later-fixed bug at PR time | **11 of 39 (28 %)** | 15-45 % |
+| With 5 partial hits counted | 16 of 39 (41 %) | 26-58 % |
+| Judge null control | 0 "yes" in 53 checks | |
+| Cost | $6.17 per PR | |
+
+All 11 hits came with a replay test. In-sample, on the design PRs, l3 scored 65 %: the drop to 28 % on fresh PRs is the
+overfit, reported as such. Most misses (25 of 28) had no matching idea at all. cubic\* had flagged none of the 39 (5 partial);
+these are bugs that got through review, so this does not measure how many bugs cubic finds.
+
+**2. Head-to-head on 76 other merged PRs, at the commit that cubic\* reviewed first.** Both systems get the same rule and the
+same judge: a comment counts when the author later changed those lines before merge and the judge says the change repaired
+the named defect. The authors saw cubic's comments; they never saw l3's alerts.
+
+| | l3 | cubic\* |
+|---|---|---|
+| Comments per PR | 4.4 | 1.5 |
+| Repaired defects per 100 PRs | 63 (47-84) | 45 (31-63) |
+| PRs with at least one | 25 of 76 | 20 of 76 |
+| Share of comments that were a repaired defect | 14 % | 30 % |
+| Blind audit (agent reads the code before and after) | 14 of 16 confirmed | 16 of 16 confirmed |
+| Same defect spot as the other system | 8 | 8 |
+
+The intervals overlap, so this is no ranking. The two systems find mostly different defects. l3 cost $3.89 per PR here.
+Two "is this a real defect?" judges that saw only the code (no later change) failed their pre-registered check (8 and 14 of
+36 known real catches), so they are reported and not used.
+
+\* cubic as configured at that date; public data only. No cubic comment text and no author names are used.
+
+## Earlier result: step 5, 17 October 2026 (MEASURED, judge-scored)
 
 Test set: 23 merged n8n PRs whose later-fixed bug the attribution system traced to that PR, plus 10 clean PRs.
 A frozen model judge decides if a top-3 alert names the later-fixed bug. The set, prompts, judge and scoring were frozen
@@ -177,10 +215,10 @@ docstring before a paid run.
 
 ## Next steps (PLANNED)
 
-- Human audit of 4 step-5 items. After it, "judge-scored" can become "named the bug".
-- Check whether each labelled bug existed at PR time, then the final l1 vs l2a decision.
-- Execution check of the 4 l2a alerts on clean PRs: real problem or false alarm.
-- Round 2 of the reviewer on a new held-out set of escaped bugs from fixes after 3 October 2026.
+- Human audit of judge items (step 5 and the new set).
+- Attribution: drop the weak fallback path (9 of 19 right on the new labels; the judge path was 36 of 40) and add the checks
+  "is this a real bug fix?" and "was the bug older than the PR?"; test them on fixes that nobody has seen yet.
+- Reviewer: more idea diversity (UI and copy defects, PR intent checks), then a new fresh set, because the 39 are now used.
 
 ## License
 
