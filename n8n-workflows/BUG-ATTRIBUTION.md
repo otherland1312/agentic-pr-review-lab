@@ -1,7 +1,8 @@
 # Bug attribution (n8n workflow)
 
 One merged fix PR of n8n-io/n8n goes in. One draft note comes out: the PR that caused the bug (the "origin PR"),
-or an honest "abstained". The attribution is our frozen system v3. The note is a local file. It is never posted to GitHub.
+or an honest "abstained". The attribution is our frozen attribution check (attribution v3, see
+[method/RESULTS.md](../method/RESULTS.md#version-names)). The note is a local file. It is never posted to GitHub.
 
 Workflow name: "Bug attribution: which PR caused this bug?". A title sticky above the flow says: in, our part, out, never.
 

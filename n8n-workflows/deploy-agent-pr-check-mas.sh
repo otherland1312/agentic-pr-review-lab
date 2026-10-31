@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-(cd code && python3 -m unittest -q test_agent_pr_check_mas test_agent_pr_check)
+(cd code && python3 -m unittest -q test_agent_pr_check_mas test_agent_pr_check_l3v1 test_agent_pr_check)
 python3 build_agent_pr_check_mas.py
 mkdir -p drafts/agent-pr-check mas-service/run
 

@@ -1,0 +1,214 @@
+{
+ "plan_sha256": "07c88d6665eb2f68191ac899cac5d536f2896936c024b2588951b2e83e0635f8",
+ "n": 11,
+ "n_final": 11,
+ "counts": {
+  "DIFF": 0,
+  "REPO": 6,
+  "LATER": 3,
+  "LABEL_WRONG": 2
+ },
+ "agreement": "9/11",
+ "usd_total": 5.98,
+ "stop": null,
+ "W_end": 0.72,
+ "items": [
+  {
+   "pr": "36716",
+   "title": "fix(Email Trigger (IMAP) Node): Recover from silently dead connections by moving to imapflow",
+   "A": {
+    "category": "DIFF",
+    "confidence": 0.55,
+    "reason": "The diff visibly attaches the transport's error and close listeners only after the connect call resolves, so a reviewer who knows event-emitter conventions could see that startup errors emitted while connecting would go unhandled; confirming that the new driver really emits such errors needs knowledge of the library's internals."
+   },
+   "B": {
+    "category": "REPO",
+    "confidence": 0.6,
+    "reason": "The bug PR's rewrite attached the transport's error and close listeners only after the connect call resolved, whereas the old code wired them first. Seeing that this lets a startup error go unhandled requires knowing that the new third-party driver can still emit errors after its connect promise rejects, and that behaviour lives in dependency code outside the diff."
+   },
+   "agree": false,
+   "usd": 0.7205916,
+   "ADJ": {
+    "category": "REPO",
+    "confidence": 0.55,
+    "reason": "The diff shows the rewrite attaching the transport's error and close listeners only after the connect call finishes, where the old code attached them first, but whether that causes a failure depends on the new third-party driver still emitting errors after its connect promise has rejected, which is behaviour in pinned dependency code outside the diff."
+   },
+   "final": "REPO"
+  },
+  {
+   "pr": "40337",
+   "title": "feat(editor): Add a Chat with agent picker for n8n Chat variant B (no-changelog)",
+   "A": {
+    "category": "REPO",
+    "confidence": 0.5,
+    "reason": "The new agent picker leaves the page's existing project selection untouched when an agent is chosen; seeing the mismatch requires knowing how that project selector and its initial-project logic work elsewhere in the view, which the diff does not show."
+   },
+   "B": {
+    "category": "REPO",
+    "confidence": 0.5,
+    "reason": "The bug PR added the agent selection without syncing the page's existing project selector to the chosen agent's project; seeing that gap requires knowing how the project selector state is defined and resolved elsewhere in the view, outside the changed lines, though it could arguably be read as a later product refinement."
+   },
+   "agree": true,
+   "usd": 0.5488824,
+   "final": "REPO"
+  },
+  {
+   "pr": "39454",
+   "title": "fix(core): Keep node parameters when n8n Assistant cannot see them",
+   "A": {
+    "category": "LABEL_WRONG",
+    "confidence": 0.6,
+    "reason": "The later change adds a way to dismiss the new limited-mode banner, which is a UX enhancement driven by a product decision rather than a repair of a defect the original change introduced; the banner always showing was the intended behavior."
+   },
+   "B": {
+    "category": "LABEL_WRONG",
+    "confidence": 0.8,
+    "reason": "The later change only adds a way to dismiss the new banner, which is a usability enhancement reflecting a later product decision rather than a repair of a defect the original change introduced."
+   },
+   "agree": true,
+   "usd": 0.5876424,
+   "final": "LABEL_WRONG"
+  },
+  {
+   "pr": "36558",
+   "title": "chore: Bundle/2.x",
+   "A": {
+    "category": "DIFF",
+    "confidence": 0.55,
+    "reason": "The diff itself removes the explicit release of the host callbacks and claims garbage collection will handle them, so a reviewer who knew the sandbox library's callback lifetime could see that workflow data stays held after each evaluation ends."
+   },
+   "B": {
+    "category": "REPO",
+    "confidence": 0.55,
+    "reason": "The bug PR replaced explicitly released host callbacks with garbage-collected ones and dropped the cleanup, and the diff shows that change, but seeing that each finished call keeps its workflow data alive requires knowing how the third-party sandbox library delays freeing callbacks, which is not in the diff."
+   },
+   "agree": false,
+   "usd": 0.8240916,
+   "ADJ": {
+    "category": "REPO",
+    "confidence": 0.6,
+    "reason": "The diff visibly drops the explicit cleanup and claims garbage collection handles it, but seeing that each finished evaluation keeps its workflow data alive requires knowing that the third-party sandbox dependency delays freeing callbacks until its next call, a dependency contract outside the diff that already existed at PR time."
+   },
+   "final": "REPO"
+  },
+  {
+   "pr": "39919",
+   "title": "feat(editor): Add agent setup checklist",
+   "A": {
+    "category": "REPO",
+    "confidence": 0.6,
+    "reason": "Both defects show up only if the reviewer knows parts of the existing builder that sit outside the diff: the checklist appears while the assistant is still building or the agent is unsaved, and the test task's visibility does not match the real rule for when the agent can be previewed."
+   },
+   "B": {
+    "category": "REPO",
+    "confidence": 0.6,
+    "reason": "The bug PR introduced the checklist with visibility rules that ignored existing state elsewhere in the repository: whether the assistant was building or editing was locked, whether the agent was unsaved, and the backend-computed runnable flag that gates the preview; spotting these mismatches requires knowing the surrounding view and preview logic beyond the diff."
+   },
+   "agree": true,
+   "usd": 0.5439784,
+   "final": "REPO"
+  },
+  {
+   "pr": "40520",
+   "title": "feat(Databricks Node): Add the Lakebase Insert operation (no-changelog)",
+   "A": {
+    "category": "LATER",
+    "confidence": 0.55,
+    "reason": "The defect depends on how the external Data API actually describes auto-incrementing keys in its schema document: it leaves their defaults out. The PR assumed the opposite and admitted it had not been checked against a live project, so the mistake only showed up once real tables were used."
+   },
+   "B": {
+    "category": "LATER",
+    "confidence": 0.55,
+    "reason": "The rule this PR added marks a serial primary key as required because the external Data API's schema document leaves out sequence-generated defaults. That behavior is not visible in the diff or the repository; it only showed up when the form ran against a live project."
+   },
+   "agree": true,
+   "usd": 0.3877544,
+   "final": "LATER"
+  },
+  {
+   "pr": "39169",
+   "title": "feat: Add Gateway credits option to Agent web search",
+   "A": {
+    "category": "REPO",
+    "confidence": 0.55,
+    "reason": "The bug PR introduced the dropdown styling that caused horizontal scrolling and the icon overlapping the name, but spotting either problem requires knowing the select library's internal item, prefix and popper styles and the app's global popper width rules, none of which appear in the diff."
+   },
+   "B": {
+    "category": "REPO",
+    "confidence": 0.55,
+    "reason": "The bug PR's restyling introduced both the inset row margin that caused horizontal overflow and the prefix padding rule that let the icon overlap the label, but seeing either requires knowing how the third-party select component sizes its dropdown items and applies its prefix classes, which is outside the diff."
+   },
+   "agree": true,
+   "usd": 0.4518744,
+   "final": "REPO"
+  },
+  {
+   "pr": "40891",
+   "title": "feat(core): Enable the durable scheduler by default",
+   "A": {
+    "category": "LABEL_WRONG",
+    "confidence": 0.6,
+    "reason": "The fix changes a database node so it stops overwriting process-wide type parsers; that code predates this PR and was not touched by it, so although making the scheduler the default may have exposed the problem, the defect being repaired was not written by this change."
+   },
+   "B": {
+    "category": "LABEL_WRONG",
+    "confidence": 0.7,
+    "reason": "The fix stops a database integration node from globally overwriting shared timestamp parsing. That code predates the bug PR, which only switched a scheduler on by default and at most exposed the existing defect rather than writing it."
+   },
+   "agree": true,
+   "usd": 0.3452264,
+   "final": "LABEL_WRONG"
+  },
+  {
+   "pr": "39535",
+   "title": "feat(API): Add partial import of a selected workflow subset (no-changelog)",
+   "A": {
+    "category": "LATER",
+    "confidence": 0.68,
+    "reason": "Fixing the tag conflict handling was reasonable for the public selection import; it only caused lost tags once a later caller with different tag reconciliation needs started reusing this import path."
+   },
+   "B": {
+    "category": "LATER",
+    "confidence": 0.6,
+    "reason": "The fixed tag policy in the bug PR was a deliberate choice that still stands for the public endpoint, and it only became a defect once a later promotions Apply feature, built afterwards on the selection import, needed a different tag policy."
+   },
+   "agree": true,
+   "usd": 0.6729864,
+   "final": "LATER"
+  },
+  {
+   "pr": "40547",
+   "title": "feat(Databricks Node): Add the Lakebase Execute Function operation (no-changelog)",
+   "A": {
+    "category": "REPO",
+    "confidence": 0.72,
+    "reason": "Seeing the bug required knowing that the shared HTTP request helper, which lives outside the diff, silently drops an empty object body, so a no-argument function call went out with no body and the server rejected it."
+   },
+   "B": {
+    "category": "REPO",
+    "confidence": 0.8,
+    "reason": "The new operation passed an empty object as the request body, and seeing that this breaks requires knowing that the shared HTTP helper elsewhere in the repository silently drops an empty object body, which leaves a bodiless call that the server rejects."
+   },
+   "agree": true,
+   "usd": 0.4855184,
+   "final": "REPO"
+  },
+  {
+   "pr": "41398",
+   "title": "feat(core): Add skills hub CRUD tools to the MCP server (no-changelog)",
+   "A": {
+    "category": "LATER",
+    "confidence": 0.5,
+    "reason": "The rename looks like a response to how MCP clients treated the generic tool name after release, likely confusion or collision with the clients' own skills concept, which neither the diff nor the repository showed at review time."
+   },
+   "B": {
+    "category": "LATER",
+    "confidence": 0.5,
+    "reason": "The fix only renames a tool this PR added, probably because the generic name clashed with or confused external MCP clients, which reviewers could learn only from client behaviour after release and not from the diff or the repository."
+   },
+   "agree": true,
+   "usd": 0.4118144,
+   "final": "LATER"
+  }
+ ]
+}

@@ -1,225 +1,141 @@
 # Agentic PR review lab
 
-Author: PI. Status: 25 October 2026.
+Author: PI. Status: 30 October 2026.
 
 This is an independent project. It uses only public data of the open-source repository
-[n8n-io/n8n](https://github.com/n8n-io/n8n). It is not made by n8n and n8n does not endorse it.
-All runs used public n8n data and a local n8n instance. Nothing was posted to GitHub.
+[n8n-io/n8n](https://github.com/n8n-io/n8n). n8n did not make it and does not endorse it. All runs used a local n8n
+instance. Nothing was posted to GitHub.
 
-The repository has three parts:
+## Goal
 
-1. **Bug attribution.** For a merged fix PR (pull request), agents name the earlier PR that wrote the faulty code.
-   They abstain when the evidence is weak.
-2. **Multi-agent PR reviewer.** Agents review one PR with read access to the repository and report the top 3 alerts.
-3. **n8n workflows.** Both systems run as n8n workflows on a local n8n, together with n8n's CI (continuous integration) jobs.
+Find real bugs in n8n pull requests (PRs) before merge, with comments that a developer can check fast. Measure this on
+bugs that really got through review, that the system did not see during design, with a known denominator.
 
-The attribution system gives the ground truth for the reviewer test: bugs that escaped review, traced back to the PR that
-caused them.
+## What we built
 
-## Evidence labels
+1. **Bug attribution.** Input: a merged fix PR. Agents name the earlier PR that wrote the faulty code, or abstain when
+   the evidence is weak. Output: labelled test data: bugs that got through review, each traced to a PR (about 8 of
+   10 labels right).
+2. **Multi-agent PR reviewer.** Input: one PR. Agents write bug ideas. For each idea, a "prover" agent writes a test.
+   The harness runs the test on the PR tree and on the base tree. A finding is **test-backed** when the test fails on
+   the PR and passes on the base. Such a test shows the behaviour change that the alert names. It does not prove
+   that the change is a bug.
 
-- MEASURED = pre-registered or scored run with a known denominator.
-- BUILT = works and ran end to end; no quality number.
-- PLANNED = not built or not run.
+Both systems also run as n8n workflows on a local n8n, together with n8n's CI (continuous integration) jobs. The
+reviewer workflow has one paid live run so far. All agents run in containers without direct network access. The real
+token never enters an agent container. All model calls use a Claude subscription login, no API key.
 
-## Latest results, 25 October 2026 (MEASURED)
-
-Reviewer l3 (the current multi-agent reviewer: idea generators per package and per risk lens, then a replay test that must
-fail on the PR tree and pass on the base tree, then a tracer). Frozen by hash before every paid run.
-
-**1. Recall on fresh confirmed bugs.** 53 bug PRs merged after the model's training cutoff, labelled by the attribution
-system; blind code reviewers removed 14 labels before the result was opened. Denominator 39.
-
-| | Result | 95 % interval |
-|---|---|---|
-| l3 flagged the later-fixed bug at PR time | **11 of 39 (28 %)** | 15-45 % |
-| With 5 partial hits counted | 16 of 39 (41 %) | 26-58 % |
-| Judge null control | 0 "yes" in 53 checks | |
-| Cost | $6.17 per PR | |
-
-All 11 hits came with a replay test. In-sample, on the design PRs, l3 scored 65 %: the drop to 28 % on fresh PRs is the
-overfit, reported as such. Most misses (25 of 28) had no matching idea at all. cubic\* had flagged none of the 39 (5 partial);
-these are bugs that got through review, so this does not measure how many bugs cubic finds.
-
-**2. Head-to-head on 76 other merged PRs, at the commit that cubic\* reviewed first.** Both systems get the same rule and the
-same judge: a comment counts when the author later changed those lines before merge and the judge says the change repaired
-the named defect. The authors saw cubic's comments; they never saw l3's alerts.
-
-| | l3 | cubic\* |
-|---|---|---|
-| Comments per PR | 4.4 | 1.5 |
-| Repaired defects per 100 PRs | 63 (47-84) | 45 (31-63) |
-| PRs with at least one | 25 of 76 | 20 of 76 |
-| Share of comments that were a repaired defect | 14 % | 30 % |
-| Blind audit (agent reads the code before and after) | 14 of 16 confirmed | 16 of 16 confirmed |
-| Same defect spot as the other system | 8 | 8 |
-| Both together, distinct repaired defects | 74 on 76 PRs | (cubic\* alone: 34) |
-
-The intervals overlap, so this is no ranking. The two systems find mostly different defects. Used together, they found 74 distinct repaired defects (48 + 34 - 8). l3 cost $3.89 per PR here.
-Two "is this a real defect?" judges that saw only the code (no later change) failed their pre-registered check (8 and 14 of
-36 known real catches), so they are reported and not used.
-
-\* cubic as configured at that date; public data only. No cubic comment text and no author names are used.
-
-## Earlier result: step 5, 17 October 2026 (MEASURED, judge-scored)
-
-Test set: 23 merged n8n PRs whose later-fixed bug the attribution system traced to that PR, plus 10 clean PRs.
-A frozen model judge decides if a top-3 alert names the later-fixed bug. The set, prompts, judge and scoring were frozen
-by hash before the paid run.
-
-| Reviewer | Bug named in top 3 | 95 % interval | Clean PRs with an alert | Cost per PR |
-|---|---|---|---|---|
-| l2a (improved multi-agent) | **7 of 23 (30 %)** | 16-51 % | 4 of 10 | $8.0 |
-| l1 (first multi-agent) | 4 of 23 (17 %) | 7-37 % | 6 of 10 | $8.1 |
-| Single-agent baseline | 3 of 23 (13 %) | 5-32 % | 1 of 10 | $0.58 |
-
-Read these numbers with the caveats:
-
-- **Judge-scored.** A human audit of 4 items is pending. The word is "judge-scored", not "confirmed".
-- **Small n.** The l2a vs l1 difference is +3 (interval -7.5 to +33 percentage points). The l2a vs single-agent
-  difference is +4 (interval -0.8 to +36 points). Both intervals include 0: the difference is not yet statistically clear.
-- These bugs had already passed human review and n8n's AI reviewer.
-- l2a was designed on 12 other PRs and on mutants. The 23 test PRs were not in the design set (by plan; an independent check is pending).
-- Judge null control: the judge said "yes" 0 times in 44 checks against the fix of an unrelated PR.
-- Before the refuter step, all candidates held the bug on 9 of 23 PRs (l1), 9 of 23 (l2a) and 4 of 23 (single agent).
-  Finding the bug is less the limit than filtering it. The filter is where to invest next.
-- Cost: about $550 for step 5 (l1 $266, l2a $265, single agent $19; the judge is about $7 extra). This is the agent runs of
-  the three arms on the 23 bug PRs and 10 clean PRs (subscription use, priced at list price). No API key was used.
-- 2 step-5 deviations; see [method/F2-DEVIATIONS.md](method/F2-DEVIATIONS.md).
-
-Full numbers: [method/RESULTS.md](method/RESULTS.md). Pre-registration: [method/STEP5-PREREG.md](method/STEP5-PREREG.md).
-
-## Bug attribution result (MEASURED)
-
-- Holdout of 33 past fixes where the developer named the culprit PR: right in **23 of 24 answers**
-  (precision 0.96, Wilson 95 % interval 0.80-0.99). It abstained on 9.
-- Baselines on the same fixes: standard git-blame method SZZ (Sliwerski-Zimmermann-Zeller) right in 7 of 16;
-  an earlier single model judge right in 14 of 19.
-- Applied to 45 recent automatic n8n bug labels (67 fixes): 27 agree with the label (automatic), 4 traced to a different PR, 14 abstained. Cost $37.70.
-
-Caveats:
-
-- The 33 holdout fixes are older than the model's training cutoff.
-- "Agrees with the label (automatic)" means "the system found that this PR wrote the faulty code". It does not mean "the defect existed at PR time".
-- Only 4 of 45 labels pointed to another PR; 14 are abstentions. This does not show that the labels are often wrong.
-
-Method and development round: [method/ATTRIBUTION-ROUND-v3.md](method/ATTRIBUTION-ROUND-v3.md).
-
-## What each part does
-
-### `attribution/` (MEASURED)
-
-- `pool.py`, `pool_p1.py`: candidate PRs from git only (no LLM, large language model). All queries stop at the fix's parent commit.
-- `judge_v3.py`: a model judge reads the stripped fix text, the fix diff and the candidates. It picks the PR that wrote the
-  faulty code, or abstains.
-- `agent_p3.py`: an agent with bounded git tools runs when the judge abstains. A "trigger hunt" mode looks for a recent
-  PR that exposed an old fault.
-- `cascade_v3.py`, `rules.py`: the fixed rules that turn judge runs and agent answers into one answer.
-- `harness.py`: truth sets, text stripping (PR numbers and culprit sentences removed), git helpers.
-- `score_holdout.py`, `check_attr.py`, `silver_run.py`: the holdout scoring and the runs over unlabelled fixes.
-
-### `reviewer/` (MEASURED)
-
-Pipeline for one PR (`run.py`):
-
-1. S0: code precomputes facts about the PR (no model).
-2. A mapper agent maps the PR.
-3. Generator agents and specialist "lenses" (broken contracts, wrong logic) look for defects.
-4. Duplicates are merged.
-5. Refuter agents try to disprove each alert.
-6. The top 3 alerts are ranked.
-7. On request, a verifier agent writes a test and runs it in a container on the PR and on its base (`fa_verify.py`).
-
-- `prompts_l1.py`, `prompts_l2a.py`: role prompts of the two versions. l2a adds: check the PR's stated goal against its
-  code, treat code-comment claims as hypotheses, compare sibling code paths (`peer_sites.py`).
-- `single_agent.py`: the single-agent baseline.
-- `run_step5.py`, `judge_step5.py`, `score_step5.py`: the pre-registered step-5 run, the frozen judge and the scorer.
-- Guards: `sandbox.py` (agent containers without direct network), `egress_proxy.py` (allow-list proxy),
-  `api_proxy.py` (the real token never enters an agent container), `quota.py` and `blocks.py` (weekly and 5-hour quota
-  stops, cost caps, disk guard, resume per PR).
-- `eval/`: the shared judge harness (`evaluate.py`) and the alert ranking (`reviewers/`).
-
-### `n8n-workflows/` (BUILT, ran on a local n8n)
-
-- **Agent PR check** (`build_agent_pr_check.py`): for one PR, it plans and runs n8n's CI jobs in throwaway containers
-  (no LLM for CI), adds a single-agent review and writes a draft report.
-- **Agent PR check: multi-agent review** (`build_agent_pr_check_mas.py`, `mas-service/`): the same with the multi-agent
-  reviewer and an optional reproduction step.
-- **Bug attribution: which PR caused this bug?** (`build_bug_attribution.py`, `attr-service/`): for a fix PR, it names the
-  culprit PR in a read-only container.
-- `code/`: the Python Code nodes and their unit tests. The builders copy them into the workflow JSON.
-- All outputs are local draft files. The workflows send only GET requests to GitHub and have no GitHub credential.
-  All model calls use a Claude subscription login; no API key.
-
-Details: [AGENT-PR-CHECK.md](n8n-workflows/AGENT-PR-CHECK.md), [AGENT-PR-CHECK-MAS.md](n8n-workflows/AGENT-PR-CHECK-MAS.md),
-[BUG-ATTRIBUTION.md](n8n-workflows/BUG-ATTRIBUTION.md). These are working notes from the build; they keep the run history.
-
-### `process-model/` (BUILT)
-
-A local model of n8n's PR CI. It reads n8n's real workflow YAML files and decides which jobs run (`model.mjs`, `server.mjs`).
-`executor/` runs the jobs in containers. `bridge/` gives n8n one HTTP endpoint for the Claude CLI.
-Validation: 521 of 526 job decisions match GitHub on 15 PRs; see [process-model/VALIDATION.md](process-model/VALIDATION.md).
-
-## How to run
-
-### Without data, $0
-
-```sh
-cd n8n-workflows/code && python3 -m unittest -q test_agent_pr_check test_bug_attribution
+```
+PR + base -> P0 facts by code ($0): changed lines, "dossier" (readers and tests of the changed code)
+          -> P1 idea agents: one per package slice (the change in one package), plus lenses (agents with one
+             fixed view): readers, test-first, deleted code, risk;
+             each agent gets 1 of 10 general bug classes; a gap agent covers code that no idea touched
+          -> P2 merge duplicates, rank
+          -> P3 prover per idea writes a test; replay: fails on PR AND passes on base -> test-backed
+          -> P4 tracer: a quoted code path for ideas that no test can reach
+          -> P5 one alert per root cause, test-backed first, show the top 3
 ```
 
-The builders regenerate the workflow JSON files: `python3 build_agent_pr_check.py` (and the other two `build_*.py`).
-The JSON files in this repo have placeholder webhook ids (`<WEBHOOK_ID_n>`); a builder run writes real ones.
+## What we reached
 
-### Full stack
+All reviewer results are an **offline replay of merged PRs**. The PR authors never saw our alerts. All judges are
+Opus models. **No human checked the hits yet.** A **hit** = a frozen judge (fixed by sha256 hash before the run)
+says that an alert names the bug that a later fix repaired. **Set 1** (39 bug PRs) and **set 2** (24 other bug PRs)
+were merged after the model's training cutoff, were labelled by the attribution system, and were not used for design.
 
-The code expects the original project layout below one root folder. Set `PROJECT_ROOT` to that folder.
+![Share of bug PRs with a hit and cost per PR, per reviewer version](docs/cost-and-hits.svg)
 
-| Original path below `PROJECT_ROOT` | In this repo |
-|---|---|
-| `research/2026-10-04-phase2/v3/mas-exec/` | `reviewer/` |
-| `research/2026-10-04-phase2/v3/reviewer-eval/` | `reviewer/eval/` |
-| `research/2026-10-04-phase2/v3/attr-judge/` | `attribution/` |
-| `n8n/` | `n8n-workflows/` |
-| `process-model/` | `process-model/` |
-| `bench-work/n8n-history` | not included: a full git clone of n8n-io/n8n |
-| `upstream/n8n` | not included: a checkout of n8n-io/n8n |
-| `ci-work/` | not included: work folder for trees and CI runs |
-| `research/2026-10-04-defect-backtest/data/`, `research/2026-10-04-phase2/checks/` | not included: PR metadata and evaluation data |
+| Result | Number | 95 % interval |
+|---|---|---|
+| Reviewer, set 2, current version: hits (Opus judge), all alerts (pre-registered primary) | 9 of 24 (38 %) | 19-59 % |
+| Reviewer, set 2, current version: hits (Opus judge) in the top 3 shown | 6 of 24 (25 %) | 10-47 % |
+| Reviewer, set 1, earlier version: hits (Opus judge), all alerts | 11 of 39 (28 %) | 15-45 % |
+| Hits that are test-backed, set 1 and set 2 pooled | 19 of 20 (set 1: 11 of 11; set 2: 8 of 9) | |
+| Judge null control (alerts paired with an unrelated bug) | 0 "yes" of 53 (set 1), 0 of 24 (set 2) | |
+| Attribution, holdout: past fixes with a culprit that the developer named | 23 of 24 answers right (0.96); abstained on 9 of 33 | 0.80-0.99 |
+| Attribution, set-1 labels / set-2 labels (checked by Opus code reviewers) | 45 of 59 (0.76) / 25 of 30 (0.83) | 0.64-0.85 / 0.66-0.93 |
 
-Steps for the n8n workflows:
+- **Versions.** The set-1 result came from an earlier version (reviewer v3). The set-2 result came from the current
+  version (reviewer v4 = v3 plus bug-class spread, two risk lenses and a cap of 3 shown comments). The difference
+  between the two is within noise. The code uses internal names (l3 = v3, l3.1 = v4, l3.2 = v5, l3.3 = v6), and
+  the reviewer file suffixes `_v1`, `_v2`, `_v3` mean v4, v5, v6 ([table](method/RESULTS.md#version-names)).
+- **Fewer comments.** The top-3 cap gives 3.0 shown comments per PR instead of 8.3, but it loses 4 of the 9 hits.
+- **Same-commit comparison** (earlier version, 76 other merged PRs): defects that the author repaired before merge,
+  per 100 PRs: ours 63 (41-88), cubic\* (the AI reviewer that n8n uses on its PRs) 45 (24-70). The intervals overlap,
+  so this is no ranking. Our reviewer wrote about 3 times more comments.
+  \* cubic as configured at that date; public data only. No cubic comment text is used.
+- **Cost.** $8.27 per PR (current version), about 0.5 % of a weekly subscription limit. Dollar values are
+  subscription use, priced at list price.
 
-1. Copy `n8n-workflows/.env.example` to `n8n-workflows/.env` and fill in the values.
-2. `cd n8n-workflows && docker compose up -d`.
-3. `./deploy-agent-pr-check.sh`, `./deploy-bug-attribution.sh`, `./deploy-agent-pr-check-mas.sh --restart`.
-4. Start a run: `curl -X POST localhost:5678/webhook/agent-pr-check -H 'content-type: application/json' -d '{"pr": 40218}'`.
+How we kept it honest (all numbers with method: [method/RESULTS.md](method/RESULTS.md)):
 
-The reviewer and attribution runs spend subscription quota. Each runner has quota gates and cost caps; read the runner's
-docstring before a paid run.
+- Before each scored run, the set, code, judge and analysis plan were frozen by sha256 hash. Each new version got a
+  new, unseen set. New prompt rules must be general bug classes; tests reject PR numbers and file names.
+- Precision in the same-commit comparison: 14 % of our comments were a repaired defect, 30 % of cubic's. The authors
+  saw cubic comments, not ours. This favours cubic.
+- Label check: Opus label reviewers rejected 9 of 10 planted wrong labels. Blind reviewers removed 14 of 53 labels
+  (set 1) and 5 of 31 (set 2) before the reviewer results were opened.
+- Null controls: hit judge 0 "yes" (table above); repair judge 0 "repaired" of 223 pairs with another PR's defect.
+
+## What did not work ([details](method/NEGATIVE-RESULTS.md))
+
+- **Overfit.** On its design PRs, reviewer v3 found 15 of 23 (65 %). On the unseen set 1, it found 28 %.
+- **More effort, more context (reviewer v5).** Effort "max" plus caller and callee code windows: 0 of 4 against 0 of 4
+  on 4 seen set-2 misses. The check failed ($75.24).
+- **Repo explorer (reviewer v6).** An agent collected callers, callees, types and tests from outside the diff. On the
+  6 set-2 misses that needed repo context, a blind Opus judge found the needed fact in 0 briefs (2 partial). NO-GO by
+  the frozen rule, so no A/B run. Cost $5.69 (about 0.4 % of a weekly limit). So, on these 6 PRs, a brief of callers,
+  callees, types and tests of the changed code was not sufficient. One run, one judge, in-sample.
+- **Attribution v4.** A defect gate and a verifier accepted too few right answers in the pre-check. Stopped.
+- **"Is this a real defect?" judges.** Two judges that saw only the code said "yes" on 8 and 14 of 36 known real
+  defects. The gate needed 24. We used a repair rule instead.
 
 ## Limits
 
-- The evaluation data (PR sets, labels, judge records, agent transcripts) is not in this repo. Some of it holds fix text and
-  PR author names. So the step-5 run can be read here, but not repeated without that data.
-- The files here are sanitized copies: absolute paths are replaced with `PROJECT_ROOT`. So their sha256 values differ
-  from the frozen hashes that the runners check before a paid run.
-- The variant `v0` of `run.py` needs `prompts_v0.py`, an older prompt file that is not included.
-- `reviewer/eval/evaluate.py` imports helper modules from the not-included research folders (`checks/`, `defect-backtest/`, `impact-pilot/`).
-- The workflows were tested on one host with n8n 2.41.3. The mas-service is a manual host process.
+- Small sets (n = 39, n = 24), so the intervals are wide. Model judges only; no human checked the hits yet.
+- Alerts of the current reviewer on clean PRs (PRs without a known bug) are not measured.
+- The attribution holdout fixes are older than the model's training cutoff (a memory probe recalled about 2 %).
+- Offline replay. The sets hold only bugs that got through human review and cubic, so they do not measure cubic.
+- One live n8n workflow run (merged PR #41937): $5.53, 16 minutes, 5 test-backed alerts, 3 shown. Nobody checked them.
+- The evaluation data (sets, labels, most judge records, transcripts) is not in this repo. You can read the runs,
+  but you cannot repeat them as they are.
 
-## Method practice
+## Next
 
-- Pre-registration: set, prompts, judge and scoring frozen by hash before each paid run. Deviations recorded with reasons.
-- Every design decision passed an adversarial review and an independent adjudicator.
-- Design data and test data were kept apart; the designers did not see fix text.
-- Agents and tests run in containers without direct network access; GitHub access is read-only.
+- A human check of the hits.
+- Set 3, a new unseen set: attribution ran on the 77 fixes (merged 26-29 Oct) that had a candidate bug PR, and
+  answered 23 (12 bug PRs before the label check). The label check and the reviewer run are not done.
 
-## Next steps (PLANNED)
+## Repository map
 
-- Human audit of judge items (step 5 and the new set).
-- Attribution: drop the weak fallback path (9 of 19 right on the new labels; the judge path was 36 of 40) and add the checks
-  "is this a real bug fix?" and "was the bug older than the PR?"; test them on fixes that nobody has seen yet.
-- Reviewer: more idea diversity (UI and copy defects, PR intent checks), then a new fresh set, because the 39 are now used.
+| Folder | Content |
+|---|---|
+| `reviewer/` | the reviewer, its runners and judges; file table: [reviewer/README.md](reviewer/README.md) |
+| `attribution/` | bug attribution: `cascade_v3.py` (current), `cascade_v4.py` (stopped), scoring |
+| `n8n-workflows/` | the n8n workflows (one is a CI sub-workflow; `build_*.py`, `deploy-*.sh`), host services `mas-service/`, `attr-service/`; notes: [AGENT-PR-CHECK-MAS.md](n8n-workflows/AGENT-PR-CHECK-MAS.md), [AGENT-PR-CHECK.md](n8n-workflows/AGENT-PR-CHECK.md), [BUG-ATTRIBUTION.md](n8n-workflows/BUG-ATTRIBUTION.md) |
+| `process-model/` | a local model of n8n's PR CI: which jobs run, and a container executor |
+| `method/` | `RESULTS.md`, `NEGATIVE-RESULTS.md`; design notes, pre-registrations: [method/records/](method/records/README.md) |
+
+## How to run
+
+From this repo alone, $0: `cd n8n-workflows/code && python3 -m unittest -q test_agent_pr_check test_bug_attribution`.
+
+The full stack needs the original layout below one folder, `PROJECT_ROOT` (`research/.../mas-exec/` = `reviewer/`,
+`.../attr-judge/` = `attribution/`, `.../reviewer-eval/` = `reviewer/eval/`, `.../newset2/` = `attribution/newset2/`,
+`n8n/` = `n8n-workflows/`), the evaluation data, and folders that are not included: a full n8n git clone
+(`bench-work/n8n-history`), `upstream/n8n`, `ci-work/`. The files
+here are sanitized copies, so their hashes differ from the frozen hashes that the runners check before a paid run.
+
+n8n workflows (the `build_*.py` scripts write the workflow JSON again; the JSON here has placeholder webhook ids):
+
+1. Copy `n8n-workflows/.env.example` to `n8n-workflows/.env` and fill in the values.
+2. `cd n8n-workflows && docker compose up -d`, then run the `deploy-*.sh` scripts (`deploy-agent-pr-check-mas.sh --restart`).
+3. On the host: `python3 mas-service/mas_service.py --allow-paid` (without the flag, each job is a $0 dry run).
+4. `curl -X POST localhost:5678/webhook/agent-pr-check-mas -H 'content-type: application/json' -d '{"pr": 41937, "reviewer": "l3.1", "operatorW": 0.6}'`
+   (`l3.1` = current version; `operatorW` = current use of the weekly limit, 0 to 1).
+
+Without n8n: `python3 reviewer/prcheck_run.py review <pr> --reviewer l3.1` gives a $0 plan; `--go` makes a paid run
+(cap $14 per PR).
 
 ## License
 

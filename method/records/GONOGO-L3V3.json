@@ -1,0 +1,73 @@
+{
+ "per_pr": {
+  "36716": {
+   "state": "OK",
+   "verdict": "no",
+   "targets": 6,
+   "kept": 12,
+   "targets_with_entry": 6,
+   "bytes": 4065,
+   "usd_explorer": 0.7,
+   "quote_pass": 1.0
+  },
+  "40337": {
+   "state": "OK",
+   "verdict": "no",
+   "targets": 6,
+   "kept": 24,
+   "targets_with_entry": 6,
+   "bytes": 7632,
+   "usd_explorer": 0.84,
+   "quote_pass": 1.0
+  },
+  "36558": {
+   "state": "OK",
+   "verdict": "partial",
+   "targets": 6,
+   "kept": 20,
+   "targets_with_entry": 5,
+   "bytes": 8114,
+   "usd_explorer": 1.05,
+   "quote_pass": 0.971
+  },
+  "39919": {
+   "state": "OK",
+   "verdict": "no",
+   "targets": 6,
+   "kept": 11,
+   "targets_with_entry": 4,
+   "bytes": 3923,
+   "usd_explorer": 0.5,
+   "quote_pass": 1.0
+  },
+  "39169": {
+   "state": "OK",
+   "verdict": "no",
+   "targets": 6,
+   "kept": 19,
+   "targets_with_entry": 4,
+   "bytes": 8056,
+   "usd_explorer": 1.17,
+   "quote_pass": 1.0
+  },
+  "40547": {
+   "state": "OK",
+   "verdict": "partial",
+   "targets": 6,
+   "kept": 21,
+   "targets_with_entry": 3,
+   "bytes": 7879,
+   "usd_explorer": 1.03,
+   "quote_pass": 1.0
+  }
+ },
+ "usd_explorer": 5.29,
+ "usd_judge": 0.3975,
+ "complete": true,
+ "decision": {
+  "decision": "NO-GO",
+  "yes": 0,
+  "n": 6,
+  "line": "brief does not carry the needed facts; no A/B run"
+ }
+}

@@ -19,9 +19,12 @@ Commands (PAID only with --go; without --go everything is $0: GitHub GET, git fe
     python3 prcheck_run.py review <pr> [--go] [--w-now W] [--result F]   -> without --go: prepare + S0 + plan; with --go: l1 run
     python3 prcheck_run.py result <key>                            -> top-3 ranked alerts as JSON ($0); key = <pr>-<sha8>
     python3 prcheck_run.py reproduce <key> <rank> [--go] [--w-now W] [--result F]   -> FA verifier + harness replay
+    python3 prcheck_run.py review <pr> --reviewer l3.1 [--go] [--w-now W] [--result F]   -> l3.1 (prcheck_l3v1.py): without
+                                                                   --go prepare + S0 + P0 plan ($0); with --go the l3.1 run, cap $14
+    python3 prcheck_run.py result <key> --reviewer l3.1           -> $0: test-backed top alerts (with test code) + untested list
 Rules: never posts to GitHub; GitHub calls are unauthenticated GETs. Only open PRs and PRs merged on or after 2026-10-04 are
 allowed; PRs in an evaluation set are refused too, with the same message."""
-import hashlib, json, os, re, subprocess, sys, threading, time, urllib.request
+import glob, hashlib, json, os, re, subprocess, sys, threading, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)) + '/'
 ROOT = os.environ.get('PROJECT_ROOT', '<PROJECT_ROOT>') + '/research/2026-10-04-phase2/v3/'
 CI_WORK = os.environ.get('PROJECT_ROOT', '<PROJECT_ROOT>') + '/ci-work/'
@@ -38,6 +41,7 @@ GH = 'https://api.github.com/repos/n8n-io/n8n'
 REMOTE = 'https://github.com/n8n-io/n8n.git'
 ROLES = ('GEN-1', 'GEN-2', 'L-contracts', 'L-logic')
 CAP_USD, MAX_REFUTE, FA_USD, DEDUP_RESERVE = 40.0, 16, 6.0, 2.0
+REVIEWERS = ('l1', 'l3.1')   # l3.1: prcheck_l3v1.py (new 2026-10-27); default l1 as before
 Q_MAX_AGE = 1800
 SWITCH = time.mktime((2026, 10, 15, 19, 0, 0, 0, 0, -1))   # Thu 15 Oct 19:00 local time (Europe/Berlin)
 W_BEFORE, W_AFTER = 1.0, 0.78   # owner 2026-10-15 18:32: use the rest of the week quota; no credit billing enabled
@@ -116,7 +120,23 @@ def eval_prs():
                     add(x)
     for p in (HERE + 'splits.json', ROOT + 'reviewer-dev/sets.json', HERE + 'refuter-test.json', HERE + 'detect-draw.json'):
         add(jload(p) or {})
-    return out
+    return out | eval_prs_later()
+
+
+def eval_prs_later():
+    """2026-10-27: the later evaluation sets (set 1 newset-run, set 2 newset2-run-v1, h2h/cubic h2h-run, idea checks, cubic
+    data). PR ids only (bug PRs, fix PRs, order, removed); no other field is read."""
+    out = set()
+    for f in ('newset-run/newset-set.json', 'newset2-run-v1/newset-set.json', 'h2h-run/newset-set.json'):
+        s = jload(HERE + f) or {}
+        out |= {str(x) for x in list(s.get('bugs') or {}) + list(s.get('fix_sha') or {}) + list(s.get('order') or [])}
+        out |= {str(c.get('pr') if isinstance(c, dict) else c) for c in (s.get('clean') or []) + (s.get('removed') or [])}
+        out |= {str(f) for b in (s.get('bugs') or {}).values() if isinstance(b, dict) for f in b.get('fixes') or []}
+    out |= {str(x.get('pr') if isinstance(x, dict) else x) for x in (jload(HERE + 'idea-check/REPORT.json') or {}).get('prs') or []}
+    for d in glob.glob(HERE + 'ideacheck-v2/out-l3-*/*/'):
+        out.add(os.path.basename(d.rstrip('/')))
+    out |= {os.path.basename(f)[:-5] for f in glob.glob(ROOT + 'reviewer-eval/cubic-data/*.json')}
+    return {x for x in out if x.isdigit()}
 
 
 # ---------------- GitHub + git (read only) ----------------
@@ -443,7 +463,7 @@ def check():
         d = jload(HERE + f) or {}
         bad = [k for k, v in (d.get('files') or {}).items() if os.path.exists(ROOT + k) and sha(ROOT + k) != v]
         print(f'{f}:', 'clean' if not bad else f'CHANGED {bad}')
-    print('own files in hash lists:', [n for n in ('prcheck_run.py',) if n in json.dumps(hv)])
+    print('own files in hash lists:', [n for n in ('prcheck_run.py', 'prcheck_l3v1.py') if n in json.dumps(hv)])
     assert open(HERE + 'prep.sh').read().count(PREP_LINE) == 1, 'prep.sh path line not found'
     R = load_R()
     print('run.py imported; MX patched:', R.SB.MX == MXP, '| OUT', R.OUT, '| S0D', R.S0D, '| cap', R.PR_CAP_USD,
@@ -468,12 +488,23 @@ def main(a):
         return check()
     try:
         env_check()
+        rv = opt('--reviewer') or 'l1'
+        if rv not in REVIEWERS:
+            raise SystemExit(f'refused: reviewer {rv!r} unknown (one of {", ".join(REVIEWERS)})')
         if cmd == 'prepare':
             out = prepare(a[1])
+        elif cmd == 'review' and rv == 'l3.1':   # new 2026-10-27: l3.1 per-PR run (prcheck_l3v1.py)
+            import prcheck_l3v1 as V
+            out = V.review(a[1], '--go' in a, w_now)
         elif cmd == 'review':
             out = review(a[1], '--go' in a, w_now)
+        elif cmd == 'result' and rv == 'l3.1':
+            import prcheck_l3v1 as V
+            out = V.result(a[1])
         elif cmd == 'result':
             out = result(a[1])
+        elif cmd == 'reproduce' and rv != 'l1':
+            raise SystemExit('refused: reproduce is for the l1 reviewer only (l3.1 tests each finding itself)')
         elif cmd == 'reproduce':
             out = reproduce(a[1], int(a[2]), '--go' in a, w_now)
         else:

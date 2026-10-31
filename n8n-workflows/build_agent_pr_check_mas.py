@@ -67,7 +67,7 @@ def if_true(name, pos, expression):
 PR_AND_PLAN = V1.PR_AND_PLAN.replace(
     "onlyJobs: b.onlyJobs }",
     "onlyJobs: b.onlyJobs, operatorW: (typeof b.operatorW === 'number' ? b.operatorW : null), "
-    "reproduce: b.reproduce === true }")
+    "reproduce: b.reproduce === true, reviewer: (typeof b.reviewer === 'string' ? b.reviewer : 'l1') }")
 assert PR_AND_PLAN != V1.PR_AND_PLAN
 
 # Node names (plain words; WORKFLOW-WORDING-REVIEW.md part B)
@@ -79,7 +79,8 @@ N_WANT, N_FS, N_FQ, N_FW, N_FP, N_FF, N_FR = ("Reproduce top finding?", "Reprodu
 N_EV, N_ANS = "Evidence comment (draft)", "Review answered?"
 
 REQ = f"$('{N_CIF}').first().json.request"
-MAS_START_BODY = f"={{{{ JSON.stringify({{ pr: {REQ}.pr, variant: 'l1', operatorW: {REQ}.operatorW }}) }}}}"
+MAS_START_BODY = (f"={{{{ JSON.stringify({{ pr: {REQ}.pr, reviewer: {REQ}.reviewer || 'l1', "
+                  f"operatorW: {REQ}.operatorW }}) }}}}")   # reviewer: "l1" (default) or "l3.1"; the service checks it
 MAS_ID_EXPR = f"$('{N_RS}').first().json.body.id"
 MAS_FINISHED = f"={{{{ {DONE}.includes($json.body?.status) || $runIndex >= {MAS_POLLS} }}}}"
 MAS_RESULT = """={{ (() => {
@@ -96,7 +97,7 @@ MAS_RESULT = """={{ (() => {
   return { ...base, review_request: undefined, mas };
 })() }}""" % {"cif": N_CIF, "rs": N_RS, "rp": N_RP, "done": DONE}
 REPRODUCE_WANTED = ("={{ $json.request.reproduce === true && $json.mas.status === 'done' && "
-                    "($json.mas.alerts || []).length > 0 }}")
+                    "($json.mas.reviewer || 'l1') === 'l1' && ($json.mas.alerts || []).length > 0 }}")   # l3.1 tests each finding
 FA_START_BODY = "={{ JSON.stringify({ pr: $json.request.pr, alert_index: 1, operatorW: $json.request.operatorW }) }}"
 FA_ID_EXPR = f"$('{N_FS}').first().json.body.id"
 FA_FINISHED = f"={{{{ {DONE}.includes($json.body?.status) || $runIndex >= {FA_POLLS} }}}}"
@@ -130,7 +131,8 @@ nodes = [
     V1.note("Note 5", [1700, NOTE_Y], 1200, NOTE_H, "## 5 Multi-agent review (ours)\nAgents work in a real checkout: 1 maps the "
             "change, 2 review it in general, 2 look for one bug class each (broken contracts, wrong logic). For each top finding, "
             "a separate agent tries to disprove it, and can write and run a test.\nLimits: $6 per agent, $40 per PR, weekly quota "
-            "check, one PR at a time.", 3),
+            "check, one PR at a time.\nOption `reviewer: \"l3.1\"`: our newer reviewer. Agents write ideas, then a test for each "
+            "idea; our harness runs each test on the PR and on its base. The draft shows test-backed findings first. Max $14 per PR.", 3),
     V1.note("Note 6", [2920, NOTE_Y], 1380, NOTE_H, "## 6 Reproduce top finding (optional)\nOnly if `reproduce: true`. One agent "
             "writes a test. Our harness runs it on the PR and on its base (measured). That the test matches the finding stays a "
             "model claim. Max $6.", 3),

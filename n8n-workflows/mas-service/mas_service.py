@@ -6,9 +6,10 @@
 It listens on a Unix socket (default: n8n/mas-service/run/mas.sock). The compose service "mas-relay" forwards
 http://mas-relay:8093 in the compose network to this socket. No port is published on the host.
 Without --allow-paid every job is a $0 dry run (fetch, prep, S0, plan; no agent). --stub gives fixed answers (for n8n tests).
-One job at a time. Each job is a subprocess: research/.../mas-exec/prcheck_run.py (it has the quota gate and the $20 cap).
+One job at a time. Each job is a subprocess: research/.../mas-exec/prcheck_run.py (quota gate; cap $40 for l1, $14 for l3.1).
 
-  POST /review     {"pr": 41069, "variant": "l1", "operatorW": 0.5}   -> 202 {"id", "status"} | 409 busy | 429 quota | 400
+  POST /review     {"pr": 41069, "reviewer": "l1", "operatorW": 0.5}  -> 202 {"id", "status"} | 409 busy | 429 quota | 400
+                   reviewer: "l1" (default, as before) or "l3.1" (prcheck_l3v1.py, cap $14); "variant" is the old name
   GET  /review/<id>                                                    -> status, phase, cost, top-3 alerts
   POST /reproduce  {"pr": 41069, "alert_index": 1, "operatorW": 0.5}   -> 202 {"id"} | 409 | 429 | 400 (key of the last done review)
   GET  /reproduce/<id>                                                 -> status, FA result
@@ -23,6 +24,8 @@ RUNNER = MAS + 'prcheck_run.py'
 JOBS = HERE + 'jobs/'
 DONE = ('done', 'dry-done', 'skipped', 'failed', 'refused', 'stopped')
 L1 = MAS + 'prcheck-out/l1/'
+OUT_OF = {'l1': L1, 'l3.1': MAS + 'prcheck-out/l3v1/'}   # agent spend per reviewer (usd_so_far)
+REVIEWERS = tuple(OUT_OF)
 LOCK = threading.Lock()
 CFG = {'paid': False, 'stub': False}
 sys.path.insert(0, MAS)
@@ -63,8 +66,8 @@ def busy():
     return None
 
 
-def spent(key):
-    a = f"{L1}{key}/agents" if key else None
+def spent(key, out=L1):
+    a = f"{out}{key}/agents" if key else None
     tot = 0.0
     for f in os.listdir(a) if a and os.path.isdir(a) else []:
         if f.endswith('.json') or '.failed' in f:
@@ -121,6 +124,23 @@ STUB_ALERTS = [
      'rerun': {'ok': True, 'why': None, 'kind': 'regression'}, 'trigger': 'STUB trigger', 'wrong_outcome': 'STUB outcome'},
     {'rank': 2, 'cand': 'L-logic-1', 'claim': 'STUB: second claim', 'file': 'packages/core/src/x.ts', 'line': 7, 'score': 60.0,
      'families': 1, 'verdict': 'UNREFUTED', 'confirmed_by_execution': False, 'rerun': None, 'trigger': 't', 'wrong_outcome': 'w'}]
+STUB_L3V1 = {
+    'reviewer': 'l3.1', 'usd': 0.0, 'secs': 1, 'n_ideas': 9, 'n_alerts_all': 4, 'n_shown': 3, 'lenses': ['DTO'],
+    'capped_agents': [], 'prompt_sha': 'stub', 'code_sha': 'stub', 'cap_usd': 14.0, 'n_tested': 1, 'n_untested': 3,
+    'alerts': [{'rank': 1, 'iid': 'Istub0001', 'tier': 'T', 'state': 'SHOWN-T',
+                'file': 'packages/core/src/execution-engine/node-execution-context/utils/validate-value-against-schema.ts',
+                'line': 42, 'problem': 'STUB: When a required field maps to null, the run goes on instead of a validation error.',
+                'evidence': 'test: /repo/packages/core/src/x.test.ts (regression; harness replay: fails on the PR tree, passes on the base tree)',
+                'impact': 'user-facing', 'test_file': '/repo/packages/core/src/x.test.ts', 'test_rel': 'packages/core/src/x.test.ts',
+                'test_code': "it('STUB', () => {\n  expect(validate(null)).toThrow();\n});", 'test_lines': 3, 'kind': 'regression',
+                'replay': 'fails on PR, passes on base (2 runs per side)', 'signature': ['Expected: throw', 'Received: undefined'],
+                'merged_iids': []}],
+    'untested': [{'iid': 'Istub0002', 'tier': 'U', 'state': 'SHOWN-U', 'file': 'packages/core/src/y.ts', 'line': 7,
+                  'problem': 'STUB: second finding', 'evidence': 'test (not fully proven): ...', 'why': 'in the top 3, but no tier-T test'},
+                 {'iid': 'Istub0003', 'tier': 'R', 'state': 'SHOWN-R', 'file': 'packages/core/src/z.ts', 'line': 9,
+                  'problem': 'STUB: traced finding', 'evidence': 'trace: 4 steps, quotes checked by code', 'why': 'in the top 3, but no tier-T test'},
+                 {'iid': 'Istub0004', 'tier': 'T', 'state': 'SHOWN-T / CAPPED', 'file': 'packages/core/src/w.ts', 'line': 3,
+                  'problem': 'STUB: fourth finding', 'evidence': 'test: ...', 'why': 'below the top 3'}]}
 
 
 def view(jid):
@@ -128,7 +148,9 @@ def view(jid):
     if not j:
         return None
     if CFG['stub'] and j['status'] == 'running':
-        if j['job'] == 'review':
+        if j['job'] == 'review' and j.get('reviewer') == 'l3.1':
+            j.update({'status': 'done', **STUB_L3V1, 'key': f"{j['pr']}-stub0000", 'note': 'STUB - not a real run'})
+        elif j['job'] == 'review':
             j.update({'status': 'done', 'usd': 0.0, 'secs': 1, 'lenses': ['GEN-1', 'GEN-2', 'L-contracts', 'L-logic'],
                       'n_candidates': 5, 'n_unique': 4, 'n_alertable': 2, 'verdict_counts': {'REFUTED': 2, 'UNREFUTED': 1,
                       'CONFIRMED_BY_EXECUTION': 1}, 'capped': [], 'audit': [], 'void_by_audit': False, 'prompt_sha': 'stub',
@@ -144,9 +166,10 @@ def view(jid):
     if j['status'] == 'running':
         j['phase'] = log_tail(jid, 1) or j.get('phase')
         if j['job'] == 'review':
-            keys = sorted((os.path.getmtime(L1 + k), k) for k in os.listdir(L1) if k.startswith(f"{j['pr']}-")) \
-                if os.path.isdir(L1) else []   # newest by mtime
-            j['usd_so_far'] = spent(keys[-1][1]) if keys else 0.0
+            out = OUT_OF.get(j.get('reviewer') or 'l1', L1)
+            keys = sorted((os.path.getmtime(out + k), k) for k in os.listdir(out) if k.startswith(f"{j['pr']}-")) \
+                if os.path.isdir(out) else []   # newest by mtime
+            j['usd_so_far'] = spent(keys[-1][1], out) if keys else 0.0
     j.pop('pid', None)
     return j
 
@@ -154,7 +177,7 @@ def view(jid):
 def last_review(pr):
     rs = [jload(JOBS + f) for f in sorted(os.listdir(JOBS)) if f.startswith(f'rev-{pr}-') and f.endswith('.json')
           and not f.endswith('.result.json')]
-    rs = [r for r in rs if r and r.get('status') == 'done']
+    rs = [r for r in rs if r and r.get('status') == 'done' and (r.get('reviewer') or 'l1') == 'l1']   # FA: l1 reviews only
     return rs[-1] if rs else None
 
 
@@ -213,9 +236,10 @@ class Handler(BaseHTTPRequestHandler):
                 if not ok:
                     return self.send(429, {'error': why, 'quota': info, 'status': 'refused'})
             if self.path == '/review':
-                if b.get('variant', 'l1') != 'l1':
-                    return self.send(400, {'error': 'only variant "l1" exists'})
-                rec = start('review', [pr], {'pr': pr, 'variant': 'l1', 'operatorW': w})
+                rv = b.get('reviewer', b.get('variant', 'l1'))
+                if rv not in REVIEWERS:
+                    return self.send(400, {'error': f'reviewer must be one of {", ".join(REVIEWERS)}'})
+                rec = start('review', [pr, '--reviewer', rv], {'pr': pr, 'reviewer': rv, 'variant': rv, 'operatorW': w})
             elif self.path == '/reproduce':
                 k = b.get('alert_index', 1)
                 if not isinstance(k, int) or not 1 <= k <= 3:
