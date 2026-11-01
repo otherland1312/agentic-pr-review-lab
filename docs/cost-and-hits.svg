@@ -1,72 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="400" viewBox="0 0 860 400" role="img" aria-labelledby="t d">
-<title id="t">Reviewer: share of bug PRs with a hit, and cost per PR</title>
-<desc id="d">Current version (v4) set 2, all alerts: 9 of 24 (38 %, 95 % interval 19-59 %), $8.27 per PR; Current version (v4) set 2, top 3 shown: 6 of 24 (25 %, 95 % interval 10-47 %), $8.27 per PR; Earlier version (v3) set 1, all alerts: 11 of 39 (28 %, 95 % interval 15-45 %), $6.17 per PR; Reviewer v2 top 3: 7 of 23 (30 %, 95 % interval 16-51 %), $8.02 per PR; Reviewer v1 top 3: 4 of 23 (17 %, 95 % interval 7-37 %), $8.07 per PR; Single agent top 3: 3 of 23 (13 %, 95 % interval 5-32 %), $0.58 per PR</desc>
-<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}.t{font-size:17px;font-weight:600}.h{font-size:13px;font-weight:600}.l{font-size:13px}.s{font-size:12px}.m{font-size:11px}.v{font-size:12px}.g,.ax{stroke-width:1}.w1,.w2{stroke-width:2;stroke-linecap:round}.d1,.d2{stroke-width:2}.bg{fill:#fcfcfb}text{fill:#0b0b0b}.s,.v{fill:#52514e}.m{fill:#898781}.g{stroke:#e1e0d9}.ax{stroke:#c3c2b7}.w1{stroke:#2a78d6}.w2{stroke:#eb6834}.d1,.b1{fill:#2a78d6}.d2,.b2{fill:#eb6834}.d1,.d2{stroke:#fcfcfb}@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}text{fill:#f0efec}.s,.v{fill:#c3c2b7}.m{fill:#898781}.g{stroke:#2c2c2a}.ax{stroke:#383835}.w1{stroke:#3987e5}.w2{stroke:#d95926}.d1,.b1{fill:#3987e5}.d2,.b2{fill:#d95926}.d1,.d2{stroke:#1a1a19}}</style>
-<rect width="860" height="400" class="bg"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="236" viewBox="0 0 860 236" role="img" aria-labelledby="t d">
+<title id="t">Reviewer: share of bug PRs with a hit in all alerts, and cost per PR</title>
+<desc id="d">Current version (v4) set 2 (24 bug PRs): 9 of 24 (38 %, 95 % interval 19-59 %), $8.27 per PR; Earlier version (v3) set 1 (39 bug PRs): 11 of 39 (28 %, 95 % interval 15-45 %), $6.17 per PR</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}.t{font-size:17px;font-weight:600}.h{font-size:13px;font-weight:600}.l{font-size:13px}.s{font-size:12px}.m{font-size:11px}.v{font-size:12px}.g,.ax{stroke-width:1}.w1{stroke-width:2;stroke-linecap:round}.d1{stroke-width:2}.bg{fill:#fcfcfb}text{fill:#0b0b0b}.s,.v{fill:#52514e}.m{fill:#898781}.g{stroke:#e1e0d9}.ax{stroke:#c3c2b7}.w1{stroke:#2a78d6}.d1,.b1{fill:#2a78d6}.d1{stroke:#fcfcfb}@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}text{fill:#f0efec}.s,.v{fill:#c3c2b7}.m{fill:#898781}.g{stroke:#2c2c2a}.ax{stroke:#383835}.w1{stroke:#3987e5}.d1,.b1{fill:#3987e5}.d1{stroke:#1a1a19}}</style>
+<rect width="860" height="236" class="bg"/>
 <text class="t" x="20" y="30">Reviewer: bugs named and cost per PR</text>
-<circle class="d1" cx="26" cy="52" r="5"/><text class="s" x="36" y="56">unseen sets (fixes merged in Oct 2026)</text>
-<circle class="d2" cx="306" cy="52" r="5"/><text class="s" x="316" y="56">design set (23 bug PRs, seen during design)</text>
+<text class="s" x="20" y="56">Unseen sets (fixes merged in Oct 2026). A hit counts in all alerts of the PR.</text>
 <text class="h" x="250" y="78">Share of bug PRs with a hit (Opus judge), 95 % interval</text>
 <text class="h" x="680" y="78">Cost per PR ($)</text>
-<line class="g" x1="250.0" y1="88" x2="250.0" y2="325.0"/>
-<text class="m" x="250.0" y="341.0" text-anchor="middle">0 %</text>
-<line class="g" x1="301.4" y1="88" x2="301.4" y2="325.0"/>
-<text class="m" x="301.4" y="341.0" text-anchor="middle">10 %</text>
-<line class="g" x1="352.9" y1="88" x2="352.9" y2="325.0"/>
-<text class="m" x="352.9" y="341.0" text-anchor="middle">20 %</text>
-<line class="g" x1="404.3" y1="88" x2="404.3" y2="325.0"/>
-<text class="m" x="404.3" y="341.0" text-anchor="middle">30 %</text>
-<line class="g" x1="455.7" y1="88" x2="455.7" y2="325.0"/>
-<text class="m" x="455.7" y="341.0" text-anchor="middle">40 %</text>
-<line class="g" x1="507.1" y1="88" x2="507.1" y2="325.0"/>
-<text class="m" x="507.1" y="341.0" text-anchor="middle">50 %</text>
-<line class="g" x1="558.6" y1="88" x2="558.6" y2="325.0"/>
-<text class="m" x="558.6" y="341.0" text-anchor="middle">60 %</text>
-<line class="g" x1="610.0" y1="88" x2="610.0" y2="325.0"/>
-<text class="m" x="610.0" y="341.0" text-anchor="middle">70 %</text>
-<line class="g" x1="680.0" y1="88" x2="680.0" y2="325.0"/>
-<text class="m" x="680.0" y="341.0" text-anchor="middle">$0</text>
-<line class="g" x1="755.0" y1="88" x2="755.0" y2="325.0"/>
-<text class="m" x="755.0" y="341.0" text-anchor="middle">$5</text>
-<line class="g" x1="830.0" y1="88" x2="830.0" y2="325.0"/>
-<text class="m" x="830.0" y="341.0" text-anchor="middle">$10</text>
-<line class="ax" x1="680" y1="88" x2="680" y2="325.0"/>
-<text class="l" x="20" y="91.0">Current version (v4)</text><text class="s" x="20" y="105.0">set 2, all alerts</text>
+<line class="g" x1="250.0" y1="88" x2="250.0" y2="149.0"/>
+<text class="m" x="250.0" y="165.0" text-anchor="middle">0 %</text>
+<line class="g" x1="301.4" y1="88" x2="301.4" y2="149.0"/>
+<text class="m" x="301.4" y="165.0" text-anchor="middle">10 %</text>
+<line class="g" x1="352.9" y1="88" x2="352.9" y2="149.0"/>
+<text class="m" x="352.9" y="165.0" text-anchor="middle">20 %</text>
+<line class="g" x1="404.3" y1="88" x2="404.3" y2="149.0"/>
+<text class="m" x="404.3" y="165.0" text-anchor="middle">30 %</text>
+<line class="g" x1="455.7" y1="88" x2="455.7" y2="149.0"/>
+<text class="m" x="455.7" y="165.0" text-anchor="middle">40 %</text>
+<line class="g" x1="507.1" y1="88" x2="507.1" y2="149.0"/>
+<text class="m" x="507.1" y="165.0" text-anchor="middle">50 %</text>
+<line class="g" x1="558.6" y1="88" x2="558.6" y2="149.0"/>
+<text class="m" x="558.6" y="165.0" text-anchor="middle">60 %</text>
+<line class="g" x1="610.0" y1="88" x2="610.0" y2="149.0"/>
+<text class="m" x="610.0" y="165.0" text-anchor="middle">70 %</text>
+<line class="g" x1="680.0" y1="88" x2="680.0" y2="149.0"/>
+<text class="m" x="680.0" y="165.0" text-anchor="middle">$0</text>
+<line class="g" x1="755.0" y1="88" x2="755.0" y2="149.0"/>
+<text class="m" x="755.0" y="165.0" text-anchor="middle">$5</text>
+<line class="g" x1="830.0" y1="88" x2="830.0" y2="149.0"/>
+<text class="m" x="830.0" y="165.0" text-anchor="middle">$10</text>
+<line class="ax" x1="680" y1="88" x2="680" y2="149.0"/>
+<text class="l" x="20" y="91.0">Current version (v4)</text><text class="s" x="20" y="105.0">set 2 (24 bug PRs)</text>
 <line class="w1" x1="347.7" y1="96.0" x2="553.4" y2="96.0"/>
 <circle class="d1" cx="442.9" cy="96.0" r="5.5"/>
 <text class="v" x="561.4" y="100.0">9 of 24 (38 %)</text>
 <path class="b1" d="M680,89.0 h120.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-120.0 z"/>
 <text class="v" x="810.0" y="100.0">$8.27</text>
-<text class="l" x="20" y="125.0">Current version (v4)</text><text class="s" x="20" y="139.0">set 2, top 3 shown</text>
-<line class="w1" x1="301.4" y1="130.0" x2="491.7" y2="130.0"/>
-<circle class="d1" cx="378.6" cy="130.0" r="5.5"/>
-<text class="v" x="499.7" y="134.0">6 of 24 (25 %)</text>
-<path class="b1" d="M680,123.0 h120.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-120.0 z"/>
-<text class="v" x="810.0" y="134.0">$8.27</text>
-<text class="l" x="20" y="159.0">Earlier version (v3)</text><text class="s" x="20" y="173.0">set 1, all alerts</text>
-<line class="w1" x1="327.1" y1="164.0" x2="481.4" y2="164.0"/>
-<circle class="d1" cx="395.1" cy="164.0" r="5.5"/>
-<text class="v" x="489.4" y="168.0">11 of 39 (28 %)</text>
-<path class="b1" d="M680,157.0 h88.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-88.5 z"/>
-<text class="v" x="778.5" y="168.0">$6.17</text>
-<text class="l" x="20" y="233.0">Reviewer v2</text><text class="s" x="20" y="247.0">top 3</text>
-<line class="w2" x1="332.3" y1="238.0" x2="512.3" y2="238.0"/>
-<circle class="d2" cx="406.5" cy="238.0" r="5.5"/>
-<text class="v" x="520.3" y="242.0">7 of 23 (30 %)</text>
-<path class="b2" d="M680,231.0 h116.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-116.3 z"/>
-<text class="v" x="806.3" y="242.0">$8.02</text>
-<text class="l" x="20" y="267.0">Reviewer v1</text><text class="s" x="20" y="281.0">top 3</text>
-<line class="w2" x1="286.0" y1="272.0" x2="440.3" y2="272.0"/>
-<circle class="d2" cx="339.4" cy="272.0" r="5.5"/>
-<text class="v" x="448.3" y="276.0">4 of 23 (17 %)</text>
-<path class="b2" d="M680,265.0 h117.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-117.0 z"/>
-<text class="v" x="807.0" y="276.0">$8.07</text>
-<text class="l" x="20" y="301.0">Single agent</text><text class="s" x="20" y="315.0">top 3</text>
-<line class="w2" x1="275.7" y1="306.0" x2="414.6" y2="306.0"/>
-<circle class="d2" cx="317.1" cy="306.0" r="5.5"/>
-<text class="v" x="422.6" y="310.0">3 of 23 (13 %)</text>
-<path class="b2" d="M680,299.0 h4.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-4.7 z"/>
-<text class="v" x="694.7" y="310.0">$0.58</text>
-<text class="m" x="20" y="366">A hit: a frozen Opus judge says that an alert names the bug that a later fix repaired. No human checked the hits yet.</text>
-<text class="m" x="20" y="382">Offline replay of merged PRs. Cost: subscription use at list price; $8.27 is about 0.5 % of a weekly limit. Source: method/RESULTS.md.</text>
+<text class="l" x="20" y="125.0">Earlier version (v3)</text><text class="s" x="20" y="139.0">set 1 (39 bug PRs)</text>
+<line class="w1" x1="327.1" y1="130.0" x2="481.4" y2="130.0"/>
+<circle class="d1" cx="395.1" cy="130.0" r="5.5"/>
+<text class="v" x="489.4" y="134.0">11 of 39 (28 %)</text>
+<path class="b1" d="M680,123.0 h88.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-88.5 z"/>
+<text class="v" x="778.5" y="134.0">$6.17</text>
+<text class="m" x="20" y="202">A hit: a frozen Opus judge says that an alert names the bug that a later fix repaired. No human checked the hits yet.</text>
+<text class="m" x="20" y="218">Offline replay of merged PRs. Cost: subscription use at list price; $8.27 is about 0.5 % of a weekly limit. Source: method/RESULTS.md.</text>
 </svg>

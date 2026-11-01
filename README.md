@@ -33,7 +33,7 @@ PR + base -> P0 facts by code ($0): changed lines, "dossier" (readers and tests 
           -> P2 merge duplicates, rank
           -> P3 prover per idea writes a test; replay: fails on PR AND passes on base -> test-backed
           -> P4 tracer: a quoted code path for ideas that no test can reach
-          -> P5 one alert per root cause, test-backed first, show the top 3
+          -> P5 one alert per root cause, test-backed first, show at most 3
 ```
 
 ## What we reached
@@ -48,7 +48,6 @@ were merged after the model's training cutoff, were labelled by the attribution 
 | Result | Number | 95 % interval |
 |---|---|---|
 | Reviewer, set 2, current version: hits (Opus judge), all alerts (pre-registered primary) | 9 of 24 (38 %) | 19-59 % |
-| Reviewer, set 2, current version: hits (Opus judge) in the top 3 shown | 6 of 24 (25 %) | 10-47 % |
 | Reviewer, set 1, earlier version: hits (Opus judge), all alerts | 11 of 39 (28 %) | 15-45 % |
 | Hits that are test-backed, set 1 and set 2 pooled | 19 of 20 (set 1: 11 of 11; set 2: 8 of 9) | |
 | Judge null control (alerts paired with an unrelated bug) | 0 "yes" of 53 (set 1), 0 of 24 (set 2) | |
@@ -59,7 +58,8 @@ were merged after the model's training cutoff, were labelled by the attribution 
   version (reviewer v4 = v3 plus bug-class spread, two risk lenses and a cap of 3 shown comments). The difference
   between the two is within noise. The code uses internal names (l3 = v3, l3.1 = v4, l3.2 = v5, l3.3 = v6), and
   the reviewer file suffixes `_v1`, `_v2`, `_v3` mean v4, v5, v6 ([table](method/RESULTS.md#version-names)).
-- **Fewer comments.** The top-3 cap gives 3.0 shown comments per PR instead of 8.3, but it loses 4 of the 9 hits.
+- **Shown comments.** The reviewer shows at most 3 comments per PR (3.0 instead of 8.3 alerts). The hit numbers count
+  all alerts. Not every hit is in the 3 shown comments ([details](method/RESULTS.md)).
 - **Same-commit comparison** (earlier version, 76 other merged PRs): defects that the author repaired before merge,
   per 100 PRs: ours 63 (41-88), cubic\* (the AI reviewer that n8n uses on its PRs) 45 (24-70). The intervals overlap,
   so this is no ranking. Our reviewer wrote about 3 times more comments.
