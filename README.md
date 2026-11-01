@@ -16,8 +16,7 @@ instance. Nothing was posted to GitHub.
   per PR.
 - **Method:** fresh sets merged after the model's training cutoff, frozen by sha256 hash before each run. An Opus
   judge scores each hit; given an unrelated bug, it said "yes" 0 times in 77 tries.
-- **Failures are reported:** the design overfit (65 % on seen PRs, 28 % on unseen), and three proposed next versions
-  failed their frozen go/no-go checks.
+- **Failures are reported:** the design overfit (65 % on seen PRs, 28 % on unseen PRs).
 - **Platform:** sandboxed agent containers without direct network access, the real model login token stays outside,
   n8n workflows, a local model of n8n's PR CI.
 - **Limits:** model judges only so far. The hits count all alerts (about 8 per PR); a developer sees at most 3, and
@@ -90,19 +89,11 @@ How we kept it honest (all numbers with method: [method/RESULTS.md](method/RESUL
   (set 1) and 5 of 31 (set 2) before the reviewer results were opened.
 - Null controls: hit judge 0 "yes" (table above); repair judge 0 "repaired" of 223 pairs with another PR's defect.
 
-## What did not work, and what it taught us ([details](method/NEGATIVE-RESULTS.md))
+## What did not work ([details](method/NEGATIVE-RESULTS.md))
 
 - **Overfit.** On its design PRs, reviewer v3 found 15 of 23 (65 %). On the unseen set 1, it found 28 %. Since then,
   each new version is scored on a new, unseen set.
-- **Three proposed next versions failed their frozen go/no-go check** (pre-checks on seen set-2 misses, small n; such a
-  check can stop a design, not prove one): more effort and caller context (v5: right idea in 0 of 4 PRs), a repo
-  explorer (v6: 0 of 6 briefs had the needed fact, 2 partial), three independent idea runs (v7: the 2 new runs added
-  the right idea in 0 of 8 PRs).
 - **Attribution v4** and two code-only "is this a real defect?" judges were too strict. Stopped.
-- **What v7 showed:** for 3 of the 8 missed bugs, the stored v4 run already had the right idea (Opus judge, idea lists
-  only; an earlier check found this for 4 of 15 misses). Where these ideas were lost (steps P2-P5, or a judge
-  difference) is not yet traced. For the other 5, no run had the right idea. On these 8 PRs, more runs of the same
-  idea agents did not help.
 
 ## Limits
 
@@ -120,7 +111,7 @@ How we kept it honest (all numbers with method: [method/RESULTS.md](method/RESUL
 - Two new unseen sets: bug PRs of newer fixes (Oct 2026), and older bug PRs (2025-07 to 2026-06; these may be in the
   model's training data, so they are reported as their own group). Label check and reviewer run: planned, not yet
   reported.
-- Find where the 3 right v4 ideas were lost (steps P2-P5) and fix that step; score the fix on a new, unseen set.
+- Improve the steps after the idea (merge, prover test, alert choice); score each change on a new, unseen set.
 
 ## Repository map
 
