@@ -1,10 +1,26 @@
 # Agentic PR review lab
 
-Author: PI. Status: 30 October 2026.
+Author: PI. Status: 1 November 2026.
 
 This is an independent project. It uses only public data of the open-source repository
 [n8n-io/n8n](https://github.com/n8n-io/n8n). n8n did not make it and does not endorse it. All runs used a local n8n
 instance. Nothing was posted to GitHub.
+
+## In short
+
+- **What:** a multi-agent PR reviewer for n8n. Each bug idea gets a test that must fail on the PR and pass on the base.
+  Plus a bug attribution system that builds the test data: bugs that got through review, each traced to its PR.
+- **Result:** on 24 merged n8n PRs whose bug got through human review (none used in design), the reviewer named the
+  bug in 9 (95 % interval 19-59 %). An earlier version named 11 of 39 on another such set. 19 of all 20 hits (9 + 11)
+  came with a test that fails on the PR and passes on the base. Cost about $8 per PR.
+- **Method:** fresh sets merged after the model's training cutoff, frozen by sha256 hash before each run. An Opus
+  judge scores each hit blind; given an unrelated bug, it said "yes" 0 times in 77 tries.
+- **Failures are reported:** the design overfit (65 % on seen PRs, 28 % on unseen), and three later ideas failed
+  their frozen go/no-go checks.
+- **Platform:** sandboxed agent containers without direct network access, the real token stays outside, n8n workflows,
+  a local model of n8n's PR CI.
+- **Limits:** model judges only so far (a human check is in progress). The hits count all alerts (about 8 per PR); a
+  developer sees at most 3. False alerts on clean PRs are not measured for the current version.
 
 ## Goal
 
@@ -56,14 +72,11 @@ were merged after the model's training cutoff, were labelled by the attribution 
 
 - **Versions.** The set-1 result came from an earlier version (reviewer v3). The set-2 result came from the current
   version (reviewer v4 = v3 plus bug-class spread, two risk lenses and a cap of 3 shown comments). The difference
-  between the two is within noise. The code uses internal names (l3 = v3, l3.1 = v4, l3.2 = v5, l3.3 = v6), and
-  the reviewer file suffixes `_v1`, `_v2`, `_v3` mean v4, v5, v6 ([table](method/RESULTS.md#version-names)).
+  between the two is within noise. Internal code names: [table](method/RESULTS.md#version-names).
 - **Shown comments.** The reviewer shows at most 3 comments per PR (3.0 instead of 8.3 alerts). The hit numbers count
   all alerts. Not every hit is in the 3 shown comments ([details](method/RESULTS.md)).
-- **Same-commit comparison** (earlier version, 76 other merged PRs): defects that the author repaired before merge,
-  per 100 PRs: ours 63 (41-88), cubic\* (the AI reviewer that n8n uses on its PRs) 45 (24-70). The intervals overlap,
-  so this is no ranking. Our reviewer wrote about 3 times more comments.
-  \* cubic as configured at that date; public data only. No cubic comment text is used.
+- **Other reviewers.** A same-commit comparison with cubic (the AI reviewer that n8n uses on its PRs) is in
+  [method/RESULTS.md](method/RESULTS.md). It is no ranking.
 - **Cost.** $8.27 per PR (current version), about 0.5 % of a weekly subscription limit. Dollar values are
   subscription use, priced at list price.
 
@@ -71,24 +84,20 @@ How we kept it honest (all numbers with method: [method/RESULTS.md](method/RESUL
 
 - Before each scored run, the set, code, judge and analysis plan were frozen by sha256 hash. Each new version got a
   new, unseen set. New prompt rules must be general bug classes; tests reject PR numbers and file names.
-- Precision in the same-commit comparison: 14 % of our comments were a repaired defect, 30 % of cubic's. The authors
-  saw cubic comments, not ours. This favours cubic.
 - Label check: Opus label reviewers rejected 9 of 10 planted wrong labels. Blind reviewers removed 14 of 53 labels
   (set 1) and 5 of 31 (set 2) before the reviewer results were opened.
 - Null controls: hit judge 0 "yes" (table above); repair judge 0 "repaired" of 223 pairs with another PR's defect.
 
-## What did not work ([details](method/NEGATIVE-RESULTS.md))
+## What did not work, and what it taught us ([details](method/NEGATIVE-RESULTS.md))
 
-- **Overfit.** On its design PRs, reviewer v3 found 15 of 23 (65 %). On the unseen set 1, it found 28 %.
-- **More effort, more context (reviewer v5).** Effort "max" plus caller and callee code windows: 0 of 4 against 0 of 4
-  on 4 seen set-2 misses. The check failed ($75.24).
-- **Repo explorer (reviewer v6).** An agent collected callers, callees, types and tests from outside the diff. On the
-  6 set-2 misses that needed repo context, a blind Opus judge found the needed fact in 0 briefs (2 partial). NO-GO by
-  the frozen rule, so no A/B run. Cost $5.69 (about 0.4 % of a weekly limit). So, on these 6 PRs, a brief of callers,
-  callees, types and tests of the changed code was not sufficient. One run, one judge, in-sample.
-- **Attribution v4.** A defect gate and a verifier accepted too few right answers in the pre-check. Stopped.
-- **"Is this a real defect?" judges.** Two judges that saw only the code said "yes" on 8 and 14 of 36 known real
-  defects. The gate needed 24. We used a repair rule instead.
+- **Overfit.** On its design PRs, reviewer v3 found 15 of 23 (65 %). On the unseen set 1, it found 28 %. Since then,
+  every change is tested on unseen PRs only.
+- **Three ideas to beat v4 failed their frozen go/no-go check** (seen set-2 misses, small n):
+  more effort and caller context (v5: 0 of 4), a repo explorer (v6: 0 of 6 briefs had the needed fact),
+  three independent idea runs (v7: 0 new hits on 8 misses).
+- **Attribution v4** and two code-only "is this a real defect?" judges were too strict. Stopped.
+- **What v7 taught us:** for 3 of the 8 bugs that v4 missed, v4 already had the right idea. It lost it in the steps
+  after the idea (merge, prover test, gate). More ideas do not help; the next work is in these steps.
 
 ## Limits
 
@@ -102,9 +111,11 @@ How we kept it honest (all numbers with method: [method/RESULTS.md](method/RESUL
 
 ## Next
 
-- A human check of the hits.
-- Set 3, a new unseen set: attribution ran on the 77 fixes (merged 26-29 Oct) that had a candidate bug PR, and
-  answered 23 (12 bug PRs before the label check). The label check and the reviewer run are not done.
+- A human check of the hits (in progress).
+- Two new unseen sets after a blind label check: 8 bug PRs (fixes merged Oct 2026) and 16 older bug PRs (2025-07 to
+  2026-06; these may be in the model's training data, so they are reported as their own group). Old n8n trees need
+  Node 24, so the reviewer now has a Node 24 runtime. The reviewer run on these 24 PRs is planned, not done.
+- Improve the step after the idea (prover test and gate), tested on unseen PRs only.
 
 ## Repository map
 

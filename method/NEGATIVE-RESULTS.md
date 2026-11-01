@@ -1,8 +1,8 @@
 # Negative results
 
-Status: 30 October 2026. This file lists the things that did not work. All judges and graders are Opus models.
+Status: 1 November 2026. This file lists the things that did not work. All judges and graders are Opus models.
 Names: see [RESULTS.md](RESULTS.md#version-names). v3 = reviewer v3 (test-backed). v4 = reviewer v4, the current
-reviewer. v5 and v6 = two proposed next reviewer versions that failed their checks (sections 2 and 3).
+reviewer. v5, v6 and v7 = three proposed next reviewer versions that failed their checks (sections 2, 3 and 3b).
 
 ## 1. The reviewer v3 design overfit: 65 % to 28 %
 
@@ -50,6 +50,21 @@ Design: [records/DESIGN-L3V3.md](records/DESIGN-L3V3.md).
 - Result: 0 "yes", 2 "partial", 4 "no" of 6. Decision: NO-GO. No A/B run. Cost $5.69 (about 0.4 % of a weekly limit).
 - Limits: 6 PRs, in-sample, one explorer run, one model judge. Record: [records/GONOGO-L3V3.json](records/GONOGO-L3V3.json).
 - Reading and details: [RESULTS.md](RESULTS.md), section 6.
+
+## 3b. Reviewer v7 experiment (three independent idea runs): NO-GO (0 of 8)
+
+v7 = v4 plus two more independent runs of all idea agents, then a rank by how many runs found the idea. Run 1 is the
+stored v4 run. Design: [records/DESIGN-L3V4.md](records/DESIGN-L3V4.md).
+
+- Smoke on 1 seen set-1 PR: the parts worked. Run 1 got the same inputs and gave the same 25 ideas as v4.
+  The three runs shared only 17-21 % of their ideas. Cost per PR about 2.4 times v4.
+- Go/no-go on 8 set-2 PRs that v4 missed, frozen before the check: a blind Opus judge compared each run's idea list
+  with the fix, plus a null item with an unrelated fix. Rule: GO only if runs 2 or 3 name the bug in at least 2 PRs
+  where run 1 does not.
+- Result: 0 such PRs. Null items: all 0. Decision: NO-GO. No A/B run. Cost $83.26 (about 5.6 % of a weekly limit).
+- Finding: in 3 of the 8 PRs, run 1 (= v4) already had the right idea, but v4 did not make it an alert. So these bugs
+  were lost after the idea step (merge, prover test, gate), not for lack of ideas.
+- Limits: 8 PRs, in-sample, idea level, one model judge. Record: [records/GONOGO-L3V4.json](records/GONOGO-L3V4.json).
 
 ## 4. Attribution v4 experiment (defect gate and verifier): stopped after its pre-check
 
