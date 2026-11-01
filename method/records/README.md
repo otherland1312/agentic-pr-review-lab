@@ -18,6 +18,7 @@ before their run and are not edited here.
 | [L3V3-ADJ.md](L3V3-ADJ.md) | Full adjudication of the two model reviews of the v6 design. |
 | [GONOGO-L3V3.json](GONOGO-L3V3.json) | Go/no-go record of the v6 experiment: per-PR verdicts, cost, decision NO-GO. |
 | [DESIGN-L3V4.md](DESIGN-L3V4.md) | Design of the reviewer v7 experiment (code name l3.4, three independent idea runs), with its adjudication in section 13. |
+| [L3V4-ADJ.md](L3V4-ADJ.md) | Full adjudication of the two model reviews of the v7 design, with the go/no-go spec in section 2. |
 | [GONOGO-L3V4.json](GONOGO-L3V4.json) | Go/no-go record of the v7 experiment: per-PR idea grades by run, null grades, cost, decision NO-GO. |
 | [ATTRIBUTION-ROUND-v3.md](ATTRIBUTION-ROUND-v3.md) | Changes of attribution v3, written before its run. Frozen. |
 | [ATTRIBUTION-V4.md](ATTRIBUTION-V4.md) | Design and pre-check result of the attribution v4 experiment (stopped). |

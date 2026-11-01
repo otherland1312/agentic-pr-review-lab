@@ -37,6 +37,7 @@ The code keeps the internal names. This table maps them. The files and folders k
 | Reviewer v4 (current) | v3 plus bug-class spread, INTENT and UI-TEXT lenses, top-3 cap | l3.1 | `l3v1.py`, `prompts_l3v1.py`, `prcheck_l3v1.py`, `fresh_run_v1.py`, `tests_l3v1.py`; `method/records/DESIGN-L3V1.md` |
 | Reviewer v5 experiment (failed) | v4 plus repeated idea runs, effort max, caller and callee context | l3.2 | `l3v2.py`, `prompts_l3v2.py`, `fresh_run_v2.py`, `tests_l3v2.py`; `method/records/DESIGN-L3V2*.md` |
 | Reviewer v6 experiment (NO-GO) | v4 plus a repo explorer agent that writes a short, code-checked brief of facts outside the diff | l3.3 | `l3v3.py`, `prompts_l3v3.py`, `fresh_run_v3.py`, `tests_l3v3.py`, `tests_fresh_v3.py`, `run_w92.py`; `method/records/DESIGN-L3V3.md`, `L3V3-ADJ.md`, `GONOGO-L3V3.json` |
+| Reviewer v7 experiment (NO-GO) | v4 plus two more independent runs of all idea agents, rank by run agreement | l3.4 | code not in this repo; `method/records/DESIGN-L3V4.md`, `L3V4-ADJ.md`, `GONOGO-L3V4.json` |
 | Attribution v1 | single model judge (a baseline on the holdout) | v1 | not in this repo |
 | Attribution v2 | model judge over a candidate pool (the baseline of the v3 round) | v2 | `attribution/judge_v2.py` |
 | Attribution v3 (current) | v2 plus bug fixes, an agent rule with a code-validated trigger, and a trigger hunt | v3 | `attribution/cascade_v3.py`, `judge_v3.py`, `agent_p3.py`; `method/records/ATTRIBUTION-ROUND-v3.md` |

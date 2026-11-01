@@ -60,11 +60,14 @@ stored v4 run. Design: [records/DESIGN-L3V4.md](records/DESIGN-L3V4.md).
   The three runs shared only 17-21 % of their ideas. Cost per PR about 2.4 times v4.
 - Go/no-go on 8 set-2 PRs that v4 missed, frozen before the check: a blind Opus judge compared each run's idea list
   with the fix, plus a null item with an unrelated fix. Rule: GO only if runs 2 or 3 name the bug in at least 2 PRs
-  where run 1 does not.
+  where run 1 does not, and in at least 2 more PRs than on the null items. Spec:
+  [records/L3V4-ADJ.md](records/L3V4-ADJ.md), section 2.
 - Result: 0 such PRs. Null items: all 0. Decision: NO-GO. No A/B run. Cost $83.26 (about 5.6 % of a weekly limit).
-- Finding: in 3 of the 8 PRs, run 1 (= v4) already had the right idea, but v4 did not make it an alert. So these bugs
-  were lost after the idea step (merge, prover test, gate), not for lack of ideas.
-- Limits: 8 PRs, in-sample, idea level, one model judge. Record: [records/GONOGO-L3V4.json](records/GONOGO-L3V4.json).
+- Finding: in 3 of the 8 PRs, run 1 (= v4) already had the right idea, but v4 had no hit on these PRs. Section 2
+  found the same for 4 of the 15 set-2 misses, so this is not new. The record has idea grades only. Where these ideas
+  were lost (steps P2-P5, or a difference between the idea judge and the alert judge) is not yet traced. In the other
+  5 PRs, no run had the right idea.
+- Limits: 8 PRs, in-sample, idea level, one model judge; 3 agents stopped at their budget. Record: [records/GONOGO-L3V4.json](records/GONOGO-L3V4.json).
 
 ## 4. Attribution v4 experiment (defect gate and verifier): stopped after its pre-check
 
