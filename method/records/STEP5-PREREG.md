@@ -57,7 +57,7 @@ Hashes: review/STEP5-HASHES.json (F3). The author read no step-1 verdict, no fix
 - Keep rule l2a over l1 (IMPROVE-DECISION section 4, exact): d_exists >= +2 AND d_code >= 0 AND unreproduced flagged clean
   PRs l2a <= l1 + 1 (of 10) AND cost (mean $ per paired PR, mapper subtracted in both arms) <= 1.15 x l1 AND health
   (parse_fail + agent_errors + infra + audit) <= l1 + 1. Exists n < 12: descriptive only. Gain only outside the code class:
-  "M1 effect only". Interval of the paired difference includes 0: the application text says "no measured improvement".
+  "M1 effect only". Interval of the paired difference includes 0: the report text says "no measured improvement".
   If the outcome changes with "partial" as a hit: DEFINITION-SENSITIVE in the first line; the owner decides.
 - False alarms (10 clean PRs): strict count (>= 1 top-3 alert) for all three arms. Unreproduced (DD G-FA-d rule): l1 alert =
   unreproduced; l2a top-3 alert shared with l1 (same file, line +-10), not verified (cap) or not reproduced = unreproduced.

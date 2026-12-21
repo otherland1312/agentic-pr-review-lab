@@ -342,7 +342,7 @@ def install(tag='newset'):
     prep_mod, ana = sys.modules['prep'], sys.modules['analysis']
     meta = ns_meta()
 
-    # owner 2026-10-22 "start now ... its okay": weekly stop raised for the new-set run only (W was 0.86 before the
+    # operator decision 2026-10-22: weekly stop raised for the new-set run only (W was 0.86 before the
     # reset); a quota stop does not count as an attempt, the run resumes after the reset
     L3.W_STOP = NS_W_STOP
     # set source (l3)

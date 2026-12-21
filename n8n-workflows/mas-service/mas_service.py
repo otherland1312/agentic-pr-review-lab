@@ -237,6 +237,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(429, {'error': why, 'quota': info, 'status': 'refused'})
             if self.path == '/review':
                 rv = b.get('reviewer', b.get('variant', 'l1'))
+                rv = {'v1': 'l1', 'v4': 'l3.1'}.get(rv, rv)   # public names
                 if rv not in REVIEWERS:
                     return self.send(400, {'error': f'reviewer must be one of {", ".join(REVIEWERS)}'})
                 rec = start('review', [pr, '--reviewer', rv], {'pr': pr, 'reviewer': rv, 'variant': rv, 'operatorW': w})

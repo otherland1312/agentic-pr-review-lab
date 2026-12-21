@@ -44,7 +44,7 @@ CAP_USD, MAX_REFUTE, FA_USD, DEDUP_RESERVE = 40.0, 16, 6.0, 2.0
 REVIEWERS = ('l1', 'l3.1')   # l3.1: prcheck_l3v1.py (new 2026-10-27); default l1 as before
 Q_MAX_AGE = 1800
 SWITCH = time.mktime((2026, 10, 15, 19, 0, 0, 0, 0, -1))   # Thu 15 Oct 19:00 local time (Europe/Berlin)
-W_BEFORE, W_AFTER = 1.0, 0.78   # owner 2026-10-15 18:32: use the rest of the week quota; no credit billing enabled
+W_BEFORE, W_AFTER = 1.0, 0.78   # usage stop lines, set by the operator
 PREP_LINE = 'G=$PROJECT_ROOT/bench-work/n8n-history; C=$PROJECT_ROOT/ci-work; W=$C/mx'
 sys.path.insert(0, HERE)
 import quota as Q   # noqa: E402  (light: stdlib only)

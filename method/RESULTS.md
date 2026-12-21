@@ -1,6 +1,6 @@
 # Results
 
-Status: 30 October 2026. This file gives aggregate numbers only. Two records hold per-PR rows (public PR numbers and
+Status: 14 December 2026. This file gives aggregate numbers only. Two records hold per-PR rows (public PR numbers and
 titles): [records/ceiling/RESULT.json](records/ceiling/RESULT.json) (with grader reasons, which are model text) and
 [records/GONOGO-L3V3.json](records/GONOGO-L3V3.json) (verdicts and cost). Other per-PR rows, judge reasons and fix
 text are not published.
@@ -10,8 +10,10 @@ General rules for all numbers below:
 - All reviewer results are an **offline replay of merged PRs**. No author saw an alert of our reviewer.
 - All judges, label reviewers and audits are **Opus models**. No human checked the hits yet.
 - cubic\* = cubic as configured at that date; public data only. We use no cubic comment text and no author names.
-- Intervals are 95 %: Clopper-Pearson (CP) for recall, Wilson for precision, exact Poisson for "per 100 PRs".
-- Cost is subscription use, priced at list price. No API key was used.
+- Intervals are 95 %: Clopper-Pearson (CP) for shares, exact Poisson for "per 100 PRs". Section 7 (superseded) keeps
+  the Wilson intervals that its pre-registration used. Reviewer results of different sets are never pooled.
+- Cost is the share of a weekly subscription limit. We count $15 (list price) as 1 %. This is an estimate, and the real
+  share can be higher. No API key was used.
 
 Names:
 
@@ -22,7 +24,7 @@ Names:
   it on the PR tree and on the base tree. All versions: see [Version names](#version-names).
 - **Hit** = the frozen judge (`judge_l3.py` on top of `judge_step5.py`) gives grade 2: an alert names the bug that the
   later fix repaired. **Partial** = grade 1.
-- **Set 1**, **set 2** = fresh sets of bug PRs, merged after the model's training cutoff, not used for design.
+- **Set 1**, **set 2**, **set 4** = fresh sets of bug PRs, merged after the model's training cutoff, not used for design.
   The attribution system traced each later fix to the bug PR.
 
 ### Version names
@@ -35,9 +37,10 @@ The code keeps the internal names. This table maps them. The files and folders k
 | Reviewer v2 | v1 with improved prompts | l2a | `prompts_l2a.py`, `run_step5.py` |
 | Reviewer v3 | test-backed: a prover writes a test per idea; replay on PR and base | l3 | `l3_run.py`, `prompts_l3.py`, `l3_dossier.py`, `judge_l3.py`, `newset_run.py`, `fresh_run.py`, `tests_l3.py` |
 | Reviewer v4 (current) | v3 plus bug-class spread, INTENT and UI-TEXT lenses, top-3 cap | l3.1 | `l3v1.py`, `prompts_l3v1.py`, `prcheck_l3v1.py`, `fresh_run_v1.py`, `tests_l3v1.py`; `method/records/DESIGN-L3V1.md` |
-| Reviewer v5 experiment (failed) | v4 plus repeated idea runs, effort max, caller and callee context | l3.2 | `l3v2.py`, `prompts_l3v2.py`, `fresh_run_v2.py`, `tests_l3v2.py`; `method/records/DESIGN-L3V2*.md` |
-| Reviewer v6 experiment (NO-GO) | v4 plus a repo explorer agent that writes a short, code-checked brief of facts outside the diff | l3.3 | `l3v3.py`, `prompts_l3v3.py`, `fresh_run_v3.py`, `tests_l3v3.py`, `tests_fresh_v3.py`, `run_w92.py`; `method/records/DESIGN-L3V3.md`, `L3V3-ADJ.md`, `GONOGO-L3V3.json` |
+| Reviewer v5 experiment (failed) | v4 plus repeated idea runs, effort max, caller and callee context | l3.2 | `reviewer/archive/l3v2.py`, `reviewer/archive/prompts_l3v2.py`, `reviewer/archive/fresh_run_v2.py`, `reviewer/archive/tests_l3v2.py`; `method/records/DESIGN-L3V2*.md` |
+| Reviewer v6 experiment (NO-GO) | v4 plus a repo explorer agent that writes a short, code-checked brief of facts outside the diff | l3.3 | `reviewer/archive/l3v3.py`, `reviewer/archive/prompts_l3v3.py`, `reviewer/archive/fresh_run_v3.py`, `reviewer/archive/tests_l3v3.py`, `reviewer/archive/tests_fresh_v3.py`, `reviewer/archive/run_w92.py`; `method/records/DESIGN-L3V3.md`, `L3V3-ADJ.md`, `GONOGO-L3V3.json` |
 | Reviewer v7 experiment (NO-GO) | v4 plus two more independent runs of all idea agents, rank by run agreement | l3.4 | code not in this repo; `method/records/DESIGN-L3V4.md`, `L3V4-ADJ.md`, `GONOGO-L3V4.json` |
+| Reviewer v8 experiment (NO-GO) | v4 plus a knowledge base of facts from the /base tree (docs, comments, config), each with a code-checked quote | l3.5 | code not in this repo; `method/records/DESIGN-L3V5.md`, `L3V5-ADJ.md`, `PREREG-L3V5.json`, `GONOGO-L3V5.json` |
 | Attribution v1 | single model judge (a baseline on the holdout) | v1 | not in this repo |
 | Attribution v2 | model judge over a candidate pool (the baseline of the v3 round) | v2 | `attribution/judge_v2.py` |
 | Attribution v3 (current) | v2 plus bug fixes, an agent rule with a code-validated trigger, and a trigger hunt | v3 | `attribution/cascade_v3.py`, `judge_v3.py`, `agent_p3.py`; `method/records/ATTRIBUTION-ROUND-v3.md` |
@@ -45,6 +48,48 @@ The code keeps the internal names. This table maps them. The files and folders k
 
 Note: in reviewer file names, `_v1`, `_v2` and `_v3` (for example `fresh_run_v1.py`) mean revisions 1, 2 and 3 of
 reviewer v3, so reviewer v4, v5 and v6. In the n8n request, `"reviewer": "l3.1"` selects reviewer v4.
+
+## Main result: reviewer v4 and one plain agent on set 4 (pre-registered)
+
+Question: does reviewer v4 find the known bug more often than one plain agent? Set 4 (code name newset4): 34 bug PRs,
+merged on or after 1 July 2026; their fixes were merged from 29 Oct to 12 Nov 2026. Set, code, judge and plan were
+frozen by hash before the run (17 Nov 2026). Both arms ran on the same 34 PRs, with the same trees and sandbox.
+
+The **plain agent** (code name base1) is one Opus agent, effort high: at most 100 turns, $10 and 1 hour. It gets the PR
+text, the diff and the code-computed facts (test commands), but no dossier. It can report at most 10 bugs.
+
+| Measure | Reviewer v4 | Plain agent |
+|---|---|---|
+| Hits | **14 of 34 (41 %)** | **11 of 34 (32 %)** |
+| 95 % CP | 25-59 % | 17-51 % |
+| Alerts per PR, mean / median (total) | 6.4 / 6 (218) | 1.7 / 2 (57) |
+| Cost per PR, agents | about 0.5 % of a weekly limit ($7.60) | about 0.08 % of a weekly limit ($1.21) |
+| Judge null control (alerts paired with an unrelated bug) | 0 "yes" of 34 | 0 "yes" of 28 |
+
+| Paired per PR (primary) | Plain agent hit | Plain agent miss |
+|---|---|---|
+| **v4 hit** | 10 | 4 |
+| **v4 miss** | 1 | 19 |
+
+- McNemar exact p = 0.375. Verdict by the frozen rule: **no difference shown**. This does not mean "equal". With 34
+  PRs, the test has 80 % power only for a gap of about 30 points.
+- Alert volume: v4 is scored on all alerts, the plain agent on its first 7 (the v4 mean, rounded up; this cut nothing).
+  The plan wanted about equal volume. v4 wrote about 4 times more alerts, and this can favour v4.
+- The plain agent had 2 void runs. They count as misses. The null control covers only PRs with alerts.
+- A harder, secondary null control (a fix in the same area, but another bug; v4 alerts): 0 "yes" of 34 (CP 0-10 %).
+- Labels: section 4. 34 of 51 bug PRs stayed after the label check (32 right, 2 unsure).
+- Limits: one run per arm; only the one known bug is graded; **false alerts are not measured**; no human check of hits
+  or labels; the judge sees the PR number and the fix text; bugs that were fixed fast.
+
+Smaller groups of v4 (run v4n24, 12 Nov 2026), for description only. Each has fewer than 10 PRs. Never pooled.
+
+| Group | Hits | 95 % CP | Limit |
+|---|---|---|---|
+| Set 3 (newset3) | 3 of 8 | 9-76 % | label check not validated: the label reviewers accepted too many planted wrong labels |
+| Older bugs, group N | 6 of 9 | 30-93 % | before the model's training cutoff: the model can know these bugs |
+| Older bugs, group R | 3 of 6 | 12-88 % | as group N; these fixes were also used in earlier attribution runs |
+
+One more PR of these groups could not be built, so it did not run.
 
 ## 1. Reviewer v4 (current) on set 2 (pre-registered)
 
@@ -60,8 +105,8 @@ comments per PR. With n = 24, a difference of about 2 hits from the v3 rate (11 
 | Partial hits | 2 (all alerts), 2 (top 3) | |
 | Comments per PR | 8.25 (all), 2.96 (top 3) | |
 | Hits lost by the top-3 cap | 4 of 9 | |
-| Judge null control (alerts paired with an unrelated bug) | 0 "yes" of 24 | |
-| Cost | $8.27 per PR; run $198.5 | |
+| Judge null control (alerts paired with an unrelated bug), shown comments only | 0 "yes" of 24 | |
+| Cost | about 0.5 % of a weekly limit per PR ($8.27); run $198.5 | |
 
 Reading:
 
@@ -86,7 +131,7 @@ Amendments during the run (a higher total cost cap, the label check) are recorde
 | Hits with a replay test | 11 of 11 | |
 | Shown alerts per bug PR | mean 7.15, median 7, max 15 | |
 | Judge null control | 0 "yes" of 53 PRs | |
-| Cost | $6.17 per PR (median $6.60, max $8.92); total $240.6 = 14.2-16.0 % of a weekly limit | |
+| Cost | total 14.2-16.0 % of a weekly limit ($240.6); $6.17 per PR (median $6.60, max $8.92) | |
 
 Where the 28 misses were lost: no matching idea 25, test gate 1, proof 1, intent check 1.
 So the idea stage is the main loss, not the test stage.
@@ -115,27 +160,32 @@ The authors saw cubic comments. They never saw our alerts. This favours cubic.
 | Model audit of all catches (an agent reads the code before and after) | the audit agent agreed on 41, not on 6, unsure on 1 (of 48) | agreed on 31, not on 3 (of 34) |
 
 - Same spot (same file, near line): 8. Together: 74 distinct repaired defects on 76 PRs (97 per 100, 77-122).
-- The bootstrap interval is wider because catches cluster in some PRs. The README uses it.
+- The bootstrap interval is wider because catches cluster in some PRs.
 - The intervals overlap. So this is no ranking. The two systems find mostly different defects.
 - Repair-judge null control (defect text swapped to another PR): 0 false "repaired" of 223 (CP 0-1.6 %).
-- Reviewer v3 cost: $3.89 per PR (about 0.2-0.4 % of a weekly limit per PR).
+- Reviewer v3 cost: about 0.2-0.4 % of a weekly limit per PR ($3.89).
 - Two "is this a real defect?" judges that saw only the code (no later change) failed their pre-registered check.
   See [NEGATIVE-RESULTS.md](NEGATIVE-RESULTS.md).
 
 ## 4. Bug attribution
 
-| Set | Result | 95 % Wilson | Limit |
+| Set | Result | 95 % CP | Limit |
 |---|---|---|---|
-| Holdout: 33 past fixes with a developer-named culprit | 23 of 24 answers right (0.96); abstained on 9 | 0.80-0.99 | fixes older than the model cutoff (a memory probe recalled about 2 %); easier label type |
-| Set 1 labels: 59 answer pairs (53 bug PRs), checked by Opus code reviewers | 45 of 59 right (0.76); judge path 36 of 40 | 0.64-0.85 | |
-| Set 2 labels, variant without the fallback rule (pre-registered) | 22 of 25 right (0.88); 41 of 135 fixes answered | 0.70-0.96 | |
-| Set 2 labels, variant with the fallback rule (used for set 2) | 25 of 30 right (0.83); 47 of 135 fixes answered | 0.66-0.93 | the fallback path alone: 3 of 5 |
-| Judge path, set 1 and set 2 pooled | 58 of 65 (0.89) | 0.79-0.95 | |
+| Holdout: 33 past fixes with a developer-named culprit | 23 of 24 answers right (0.96); abstained on 9 | 0.79-1.00 | fixes older than the model cutoff (a memory probe recalled about 2 %); easier label type |
+| Set 1 labels: 59 answer pairs (53 bug PRs), checked by Opus code reviewers | 45 of 59 right (0.76); judge path 36 of 40 | 0.63-0.86 | |
+| Set 2 labels, variant without the fallback rule (pre-registered) | 22 of 25 right (0.88); 41 of 135 fixes answered | 0.69-0.97 | |
+| Set 2 labels, variant with the fallback rule (used for set 2) | 25 of 30 right (0.83); 47 of 135 fixes answered | 0.65-0.94 | the fallback path alone: 3 of 5 |
+| Set 4 labels, variant without the fallback rule (pre-registered) | 28 of 38 right (0.74); 61 of 194 fixes answered | 0.57-0.87 | judge path 26 of 33 |
+| Set 4 labels, variant with the fallback rule (used for set 4) | 32 of 49 right (0.65), 2 unsure; 76 of 194 fixes answered | 0.50-0.78 | the fallback path alone: 4 of 11, 2 unsure |
 
 - Set 2 labels: 1 more label was UNSURE and is not counted. If it is counted as wrong, the precision is 0.81
   (with the fallback rule) and 0.85 (without it).
 - Set 2 = fixes merged 18-23 Oct 2026. Two Opus code reviewers per batch and an adjudicator checked the labels. They
   did not know which items were planted. They rejected 9 of 10 planted wrong labels.
+- Set 4 = fixes merged from 29 Oct to 12 Nov 2026. The same label check method; the label reviewers rejected 8 of 10
+  planted wrong labels. Answers outside the set (bug PR too old or used before) were not checked. 17 of 51 labels were
+  wrong and left the set before the reviewer run. Attribution cost about 8 % of a weekly limit ($120.59).
+- On set 4, the fallback rule was mostly wrong. The label check is necessary.
 - "Right" means "this PR wrote the faulty code". It does not mean "the defect existed at PR time".
 - Baselines on the holdout: the git-blame method SZZ (Sliwerski-Zimmermann-Zeller) right in 7 of 16; an earlier
   single model judge right in 14 of 19.
@@ -235,3 +285,36 @@ Published benchmarks use other sets and other hit rules. The numbers are not com
 - The design notes hold two internal triage estimates: a "share of reachable bugs" and a gate-demotion estimate
   (see [NEGATIVE-RESULTS.md](NEGATIVE-RESULTS.md)). Both use seen data and model graders. They are not results.
 - The step-5 numbers (section 7) were the headline of the first version of this repo. v3 and v4 replace them.
+
+## 11. Risk step: does a model tier find risky PRs?
+
+Question: can one model call sort PRs so that "low" needs no extra person and "high" needs two? Test of 14 December 2026.
+Plan, code and data were frozen by hash before the one test run. Two pass rules were fixed before it.
+
+- Bug PRs: 73 PRs of set 1 (39) and set 4 (34), defined as one group for this new question. The reviewer results of these
+  sets stay separate. Random PRs: 120 merged PRs, drawn by code from the same months. They can hold unknown bugs.
+- Final tier = the higher of the code rules and the model tier. Tuning used other PRs (24 bug PRs, 40 random PRs; 3 runs).
+- Size baseline: the smallest PRs get "low", the largest get "high". The limits are set so that size clears the same share
+  of random PRs as the step, and flags at least the same share.
+
+| Share of PRs | Random PRs | Bug PRs | Bug PRs, size baseline |
+|---|---|---|---|
+| "low" (no extra person) | 23 of 120 (19 %, 13-27 %) | 6 of 73 (8 %, 3-17 %) | 0 of 73 (0 %, 0-5 %) |
+| "high" (two people) | 2 of 120 (2 %, 0-6 %) | 1 of 73 (1 %, 0-7 %) | 10 of 73 (14 %, 7-24 %) |
+
+- Per set: "low" set 1 3 of 39 (8 %, 2-21 %), set 4 3 of 34 (9 %, 2-24 %). "High": set 1 1 of 39 (3 %, 0-13 %), set 4 0 of 34
+  (0 %, 0-10 %).
+- Rule for "low": at least 15 % of random PRs, at most half that share of bug PRs, and size not better. Only the last part failed.
+- Rule for "high": Fisher p below 0.05 and a higher share of bug PRs than of random PRs, both also without "chore: Bundle" PRs; at most
+  10 % of random PRs; and size does not flag more bug PRs. Only the 10 % part passed.
+- **Both rules failed.** "Low" cleared fewer bug PRs than random PRs, but size cleared none (paired exact test p = 0.031).
+  "High" found no difference (Fisher p = 1.0), and size flagged more bug PRs (paired p = 0.012).
+- The code rules alone also show no difference: no rule applies to 70 of 120 random PRs and to 41 of 73 bug PRs.
+- A hint on tuning data ("high" on 5 of 24 bug PRs, 0 of 40 random PRs) did not hold on the test data.
+- A second run on 20 random PRs changed no tier. No answer was invalid.
+- Decision: the workflow shows the rules, the size and a hint. It does not suggest a number of people. After the test, the tier was
+  removed from its prompt. This new prompt has no test.
+- Limits: the bug PRs are larger and more often features than random PRs. Our bug labels start from the changed lines, so large
+  PRs enter the set more easily. This favours the size baseline. Its limits were set on the test random PRs, which also helps it.
+  Two rules, no correction for two tests. The bug PRs were known from earlier runs, but not used for this step.
+- Cost: $66, about 4.4 % of a weekly limit, with tuning. About $0.11 per PR.

@@ -14,7 +14,7 @@ Rules (pre-registered in review/STEP5-PREREG.md; constants in THRESHOLDS):
 - Wilson 95 % per arm and denominator. Paired difference: Newcombe (1998) method 10 interval on PRs done in both arms.
 - Keep rule l2a over l1 (paired, same PRs): d_exists >= +2 AND d_code >= 0 AND unreproduced flagged clean PRs l2a <= l1 + 1
   (of 10) AND cost (mapper subtracted in both arms) <= 1.15 x l1 AND health <= l1 + 1. Exists n < 12 -> descriptive only.
-  Gain only outside the code class -> "M1 effect only". Paired interval includes 0 -> application text "no measured improvement".
+  Gain only outside the code class -> "M1 effect only". Paired interval includes 0 -> report text "no measured improvement".
 - Unreproduced flagged clean PR (DD G-FA-d rule): l1: >= 1 top-3 alert; l2a: >= 1 top-3 alert that is shared with l1, not
   verified (cap) or not reproduced by the frozen FA verifier. Strict counts (>= 1 alert) for all three arms.
 - Baseline: descriptive (l1 vs baseline, l2a vs baseline on (b)); it never enters the keep rule."""
@@ -302,7 +302,7 @@ def keep_rule(rows, fa_ok, cost_ok, health_ok, partial=False):
            'ci95_exists_diff': pe['ci95'], 'exists': pe, 'code': pc, 'stated': ps, 'guards': {'fa': fa_ok, 'cost': cost_ok, 'health': health_ok}}
     res['m1_only'] = pe['delta_hits'] > 0 and pc['delta_hits'] <= 0
     res['ci_includes_0'] = pe['ci95'][0] <= 0 <= pe['ci95'][1]
-    res['application_text'] = 'no measured improvement' if res['ci_includes_0'] else 'measured improvement (paired interval excludes 0)'
+    res['report_text'] = 'no measured improvement' if res['ci_includes_0'] else 'measured improvement (paired interval excludes 0)'
     if pe['n'] < THRESHOLDS['exists_n_min']:
         return {**res, 'outcome': 'DESCRIPTIVE ONLY', 'why': f"exists n = {pe['n']} < {THRESHOLDS['exists_n_min']}: no keep decision"}
     conds = {'d_exists >= +2': pe['delta_hits'] >= THRESHOLDS['d_exists_min'], 'd_code >= 0': pc['delta_hits'] >= THRESHOLDS['d_code_min'],
@@ -373,7 +373,7 @@ def readout(root=MAS, after_f3=False, write=True, root_attr=ROOT + 'attr-judge/'
     L = ['step 5: l1 SKELETON configuration (mapper, GEN-1, GEN-2, GEN-fill, L-contracts, L-logic, refuters top 16; not full l1), '
          'l2a skeleton, single-agent baseline; one run per arm' + ('; DEFINITION-SENSITIVE: the keep outcome changes when "partial" '
                                                                    'counts; owner decides' if sens else '')]
-    L.append(f"KEEP RULE (hit = judge yes): {y['outcome']} - {y['why']}" + (f"; application text: {y['application_text']}" if 'application_text' in y else ''))
+    L.append(f"KEEP RULE (hit = judge yes): {y['outcome']} - {y['why']}" + (f"; report text: {y['report_text']}" if 'report_text' in y else ''))
     L.append(f"Keep rule with yes + partial: {yp['outcome']} - {yp['why']}")
     for a in ARMS:
         ka, _ = hits(rows, a)

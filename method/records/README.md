@@ -20,5 +20,10 @@ before their run and are not edited here.
 | [DESIGN-L3V4.md](DESIGN-L3V4.md) | Design of the reviewer v7 experiment (code name l3.4, three independent idea runs), with its adjudication in section 13. |
 | [L3V4-ADJ.md](L3V4-ADJ.md) | Full adjudication of the two model reviews of the v7 design, with the go/no-go spec in section 2. |
 | [GONOGO-L3V4.json](GONOGO-L3V4.json) | Go/no-go record of the v7 experiment: per-PR idea grades by run, null grades, cost, decision NO-GO. |
+| [DESIGN-L3V5.md](DESIGN-L3V5.md) | Design of the v8 experiment (code name l3.5): v4 plus a knowledge base from the /base tree. |
+| [L3V5-ADJ.md](L3V5-ADJ.md) | Panel adjudication of the v8 design: the staged plan and the go/no-go rule. |
+| [PREREG-L3V5.json](PREREG-L3V5.json) | Hashes of all v8 code, prompts and decision code, written before the first paid call. |
+| [GONOGO-L3V5.json](GONOGO-L3V5.json) | Go/no-go record of the v8 experiment: 0 of 8 real "yes", 0 null "yes", decision NO-GO. |
+| [AGENT-PR-CHECK-MAS-LOG.md](AGENT-PR-CHECK-MAS-LOG.md) | Old work log of the multi-agent n8n workflow: fix rounds, stub runs, reviewer v1 mode. |
 | [ATTRIBUTION-ROUND-v3.md](ATTRIBUTION-ROUND-v3.md) | Changes of attribution v3, written before its run. Frozen. |
 | [ATTRIBUTION-V4.md](ATTRIBUTION-V4.md) | Design and pre-check result of the attribution v4 experiment (stopped). |

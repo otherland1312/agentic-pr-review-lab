@@ -1,8 +1,17 @@
 # Negative results
 
-Status: 1 November 2026. This file lists the things that did not work. All judges and graders are Opus models.
+Status: 14 December 2026. This file lists the things that did not work. All judges and graders are Opus models.
 Names: see [RESULTS.md](RESULTS.md#version-names). v3 = reviewer v3 (test-backed). v4 = reviewer v4, the current
-reviewer. v5, v6 and v7 = three proposed next reviewer versions that failed their checks (sections 2, 3 and 3b).
+reviewer. v5, v6, v7 and v8 = four proposed next reviewer versions that failed their checks (sections 2, 3, 3b
+and 3c).
+
+## 0. Reviewer v4 shows no measurable gain over one plain agent
+
+- On the same 34 fresh bug PRs (set 4), v4 named the bug in 14 and one plain Opus agent named it in 11. Paired exact test:
+  p = 0.375, "no difference shown". The test has about 80 % power for a
+  30-point gap and about 50 % for a 20-point gap, so this is not "equal".
+- v4 cost about 6 times more per PR and wrote about 4 times more alerts.
+- Both missed the same 19 bugs. Details: [RESULTS.md](RESULTS.md), main result.
 
 ## 1. The reviewer v3 design overfit: 65 % to 28 %
 
@@ -69,6 +78,17 @@ stored v4 run. Design: [records/DESIGN-L3V4.md](records/DESIGN-L3V4.md).
   5 PRs, no run had the right idea.
 - Limits: 8 PRs, in-sample, idea level, one model judge; 3 agents stopped at their budget. Record: [records/GONOGO-L3V4.json](records/GONOGO-L3V4.json).
 
+## 3c. Reviewer v8 experiment (knowledge base): NO-GO (0 of 8)
+
+v8 = v4 plus a knowledge base: facts from the docs, comments and config of the base tree, each with a code-checked
+quote. Design: [records/DESIGN-L3V5.md](records/DESIGN-L3V5.md).
+
+- Go/no-go on 8 seen PRs with missed bugs, frozen before the check: a blind Opus judge saw the fix diff and the facts.
+  The null items had lower-ranked facts of the same PR. Rule: GO only with at least 2 "yes", and at least 2 more than
+  on the null items. Spec: [records/L3V5-ADJ.md](records/L3V5-ADJ.md), section 5.
+- Result: 0 "yes" of 8; null items 0. Decision: NO-GO. No A/B run. Cost about 0.16 % of a weekly limit.
+- Limits: 8 PRs, in-sample, one model judge. Record: [records/GONOGO-L3V5.json](records/GONOGO-L3V5.json).
+
 ## 4. Attribution v4 experiment (defect gate and verifier): stopped after its pre-check
 
 Goal: attribution v4 should answer more fixes than attribution v3 at about the same precision. Attribution v4
@@ -109,3 +129,13 @@ alert in the all-alerts list. It is no longer dropped.
 
 - The top-3 cap of v4 loses 4 of the 9 all-alert hits on set 2. The ranking features are weak.
 - A "share of reachable bugs" number in the internal notes uses seen data and model graders. It is not a result.
+
+## 8. Our model risk tier did worse than PR size in one test
+
+We wanted a step that says how many people must approve a PR. On 73 bug PRs and 120 random PRs, the model tier failed both
+pass rules, and simple PR size did better. Our label method and the choice of the size limits favour the size baseline.
+
+The idea came from the [process that Anthropic describes](https://claude.dev/blog/solving-code-review-at-anthropic/) for its own
+repos. They say that they ["tuned and tested our classifiers on historic data, with a set held
+out"](https://claude.dev/blog/our-prs-doubled-every-45-days/). We had 64 tuning PRs from another repo. So our result says nothing
+about theirs. Details: [RESULTS.md](RESULTS.md#11-risk-step-does-a-model-tier-find-risky-prs), section 11.

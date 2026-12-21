@@ -1,4 +1,4 @@
-"""Attribution check of the reviewer check-set bug labels (owner 2026-10-12, step 1 of APPLICATION-MESSAGE.md).
+"""Attribution check of the reviewer check-set bug labels (2026-10-12).
 Frozen attribution v3 (judge_v3 + agent_p3 + cascade_v3 logic, unchanged; same driver pattern as silver_run.py) over every fix
 of the 45 bug PRs of reviewer-dev/sets.json 'check' (Jul-Aug analysis half; not sealed). Blind: v3 gets only the fix, never
 the labelled PR. Own result files (results-*-checkattr-*). The agent runs on ALL judge abstentions (no sample).

@@ -91,7 +91,7 @@ def quota_gate(operator_w=None, now=None, reading=None):
     it is old. Only a reading younger than 30 min counts alone; else the operator must give W. The operator's W can
     only raise W, never lower it."""
     now = now or dt.datetime.now(dt.timezone.utc)
-    limit = 0.93 if now < RESET else 0.78   # owner 2026-10-15 11:40: "run now" (demo runs up to his 0.93 week limit)
+    limit = 0.93 if now < RESET else 0.78   # usage stop line, set by the operator
     last_reset = RESET if now >= RESET else RESET - dt.timedelta(days=7)
     r = quota_reading() if reading is None else reading
     floor = r if r and dt.datetime.fromtimestamp(r["mtime"], dt.timezone.utc) >= last_reset else None

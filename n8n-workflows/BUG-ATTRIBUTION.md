@@ -6,6 +6,8 @@ or an honest "abstained". The attribution is our frozen attribution check (attri
 
 Workflow name: "Bug attribution: which PR caused this bug?". A title sticky above the flow says: in, our part, out, never.
 
+![The workflow in the n8n editor](../docs/img/n8n-bug-attribution.png)
+
 | # | Node | What it does |
 | - | ---- | ------------ |
 | 1 | `Fix PR in (webhook)` | `POST /webhook/bug-attribution`, `{"fix_pr": 25146}`. Optional: `mode`, `operator_W` |
@@ -26,9 +28,9 @@ Workflow name: "Bug attribution: which PR caused this bug?". A title sticky abov
 - `mode`: `replay` = stored answer of an earlier frozen v3 run (sets holdout, checkattr, dev, silver), $0, no model call.
   `run` = fresh run. `auto` (default) = replay if a complete stored answer exists, else run. A replay from set dev is in-sample.
 - Gates for a fresh run: the fix must be in the local clone `bench-work/n8n-history` (master ends at #40237, 4 Oct).
-  Quota: refuse if W >= 0.93 before Thu 15 Oct 19:00 (Berlin; owner decision 15 Oct, was 0.88) or W >= 0.78 after (`mas-exec/quota.py`). A reading taken
-  after the last weekly reset is a lower limit for W, also when it is old. Without a reading younger than 30 min, the
-  operator must give `operator_W`. `operator_W` can only raise W. One job at a time.
+  Quota: refuse when the use of the weekly limit (W, 0 to 1) reaches a stop line set in `attr-service/attr_service.py`
+  (`quota.py` reads W; the copy in this repo is `reviewer/quota.py`). Without a reading younger than 30 min, the operator must give `operator_W`. `operator_W` can only raise W.
+  One job at a time.
 - Cost cap $3 per fix: the check occurs only before each stage (reserve: judge run $0.20, agent or hunt $2.00).
   A running stage is not stopped. The highest agent cost seen is $1.80. A skipped stage is shown as "skipped by cost cap".
 - Subscription only: `claude -p` with `CLAUDE_CODE_OAUTH_TOKEN` (same as claude-bridge). The service removes
@@ -51,17 +53,3 @@ Workflow name: "Bug attribution: which PR caused this bug?". A title sticky abov
 - Frozen files: `sha256sum -c ROUND-v3.sha256` is OK for judge_v3, agent_p3, rules, pool, pool_p1, harness. `cascade_v3.py`
   fails on the first line and matches the second line: the documented scoring-only `--corrected` change in `__main__`
   (ROUND-v3.md). `ROUND-v3.md` itself fails (edited after hashing; not by this work). No `n8nflow` result file exists.
-
-## Fix round (review 2026-10-15, items 1-9)
-- (1) Mounts read-only; the 6 `*.cpython-311.pyc` files that the container wrote into `attr-judge/__pycache__/`
-  (15 Oct 10:00:30, uid 1000) are deleted. A check in the container: attr-judge, service code and root are not writable;
-  an append to a stored result file fails; no new `.pyc` file. (2) REPLAY / FRESH RUN first line, mode in file name and summary,
-  canvas note on `auto`. (3) Role-aware label, holdout 23 of 24 right and 9 of 33 abstained, in-sample label for dev.
-  (4) This file. (5) Quota lower limit. (6) Cost-cap wording. (7) "host" changed to "container". (8) Candidate letters
-  changed to PR numbers (mapping checked: 108 of 108 stored judge claims); runs marked "Accepted yes/no", rejected claims
-  shown. (9) Caveat sentence in fresh-run notes and here.
-
-## Wording round (review 2026-10-15; built and tested, not deployed)
-- Plain node names and sticky texts; title sticky; sticky 1 widened (340) and shortened. A refused or failed job takes
-  its own branch `Not run (refused or error)`, and its note starts with REFUSED or ERROR, never "abstained".
-- Note: measured holdout numbers apart from the model claim; "Known case" line in every mode; raw codes in plain words; no "n/a" lines.

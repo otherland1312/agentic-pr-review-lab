@@ -1,5 +1,5 @@
 # Local stack for the n8n workflows of this repo.
-# PROJECT_ROOT (in .env) = the root of the original project layout; see the README, section "Project layout".
+# PROJECT_ROOT (in .env) = the root of the original project layout; see docs/RUN.md.
 # The services expect these paths below PROJECT_ROOT: n8n/ (this folder), process-model/, research/, bench-work/, ci-work/, upstream/n8n.
 #   docker compose up -d                   # starts n8n (http://localhost:5678) and the helper services
 name: agentic-pr-pilot
@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:5678:5678"
-    env_file: .env
+    # No env_file here: .env holds the model login token, and n8n does not need it.
     environment:
       N8N_HOST: localhost
       WEBHOOK_URL: http://localhost:5678/ # approval links in the email point here
@@ -18,9 +18,8 @@ services:
       TZ: Europe/Berlin
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_PERSONALIZATION_ENABLED: "false"
-      # Lets workflow expressions read the non-secret PILOT_* settings from .env.
-      # Secrets (GitHub token, Anthropic key, SMTP password) live in n8n credentials, not in env.
-      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      # Workflows cannot read environment variables.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
       # Code nodes (Python and JavaScript) run in the separate `runners` container.
       N8N_RUNNERS_MODE: external
       N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 0.0.0.0
@@ -28,6 +27,7 @@ services:
     volumes:
       - ./data:/home/node/.n8n
       - ./:/pilot:ro # workflow JSON for `n8n import:workflow`
+      - /dev/null:/pilot/.env:ro # hides the token file from n8n
       # The only writable folder for file nodes (n8n 2.x default N8N_RESTRICT_FILE_ACCESS_TO=~/.n8n-files).
       # "Agent PR check" stores its draft comments here: n8n/drafts/agent-pr-check/.
       - ./drafts:/home/node/.n8n-files
