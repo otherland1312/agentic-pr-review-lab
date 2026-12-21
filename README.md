@@ -19,17 +19,9 @@ plain agent, and we could not show that it finds more bugs.
 
 ## How the reviewer works
 
-```mermaid
-flowchart LR
-  PR["n8n PR"] --> CI["Run n8n's CI jobs<br/>locally"]
-  CI --> F["Facts by code:<br/>changed lines, readers, tests"]
-  subgraph BOX["Sandbox: no direct network, dummy token"]
-    I["Agents write<br/>bug ideas"] --> T["One agent per idea<br/>writes a test"]
-  end
-  F --> I
-  T --> R["Harness runs the test<br/>on the PR and on the base"]
-  R -- "fails on PR,<br/>passes on base" --> D["Draft comment:<br/>at most 3 alerts"]
-```
+<p align="center">
+<img src="docs/img/reviewer-flow.svg" width="900" alt="Code collects facts about the PR. In a sandbox, agents write bug ideas and one test per idea. A harness keeps an idea only if its test fails on the PR and passes on the base. A person reads the draft; nothing is posted to GitHub.">
+</p>
 
 The draft keeps measured facts (CI and test results) apart from model claims. A test-backed alert shows a behaviour change. It
 does not prove that the change is a bug. Nothing is posted to GitHub.

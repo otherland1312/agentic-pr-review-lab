@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390" role="img" aria-labelledby="title desc">
+<!-- figure-style:start v1 (managed: edit ~/.claude/skills/figure-style/style-block.svg, then run apply_style.py) -->
+<style>
+  /* Roles: blue = AI agents, amber = humans, green = automatic or passed, neutral = code and infrastructure, grey dashed = planned or optional */
+  .bg { fill: #ffffff; }
+  .grp { fill: #f4f6fb; stroke: #c9d1e3; stroke-width: 1.5; }
+  .box { fill: #ffffff; stroke: #c9d1e3; stroke-width: 1.5; }
+  .gate { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .store { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .agent { fill: #e6edff; stroke: #2f62e8; stroke-width: 1.5; }
+  .agent-in { fill: #ffffff; stroke: #2f62e8; stroke-width: 1.2; }
+  .human { fill: #fff1d9; stroke: #b86a00; stroke-width: 1.5; }
+  .ok { fill: #dcf7ea; stroke: #0b8f55; stroke-width: 1.5; }
+  .plan { fill: none; stroke: #8a93ab; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
+  .t { font-size: 13px; }
+  .b { font-size: 14px; font-weight: 600; }
+  .h1 { font-size: 16px; font-weight: 700; }
+  .s { font-size: 11.5px; fill: #566180; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #566180; }
+  .c-agent { fill: #2f62e8; } .c-human { fill: #b86a00; } .c-ok { fill: #0b8f55; } .c-plan { fill: #8a93ab; }
+  .a { stroke: #0d1b4a; stroke-width: 1.5; fill: none; }
+  .a-agent { stroke: #2f62e8; stroke-width: 1.8; fill: none; }
+  .a-human { stroke: #b86a00; stroke-width: 1.8; fill: none; }
+  .a-ok { stroke: #0b8f55; stroke-width: 1.8; fill: none; }
+  .a-plan { stroke: #8a93ab; stroke-width: 1.5; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+  .hd { fill: #0d1b4a; } .hd-agent { fill: #2f62e8; } .hd-human { fill: #b86a00; } .hd-ok { fill: #0b8f55; } .hd-plan { fill: #8a93ab; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #0d1117; }
+    .grp { fill: #151b2e; stroke: #30363d; }
+    .box, .gate, .store, .agent-in { fill: #0d1117; }
+    .box { stroke: #30363d; }
+    .gate, .store { stroke: #e6edf3; }
+    .agent { fill: #172554; stroke: #82a6ff; } .agent-in { stroke: #82a6ff; }
+    .human { fill: #3a2a0c; stroke: #ffbf55; }
+    .ok { fill: #0f3a2a; stroke: #3ee39a; }
+    .plan { stroke: #7480a3; }
+    text { fill: #e6edf3; }
+    .s, .m { fill: #9ba7c0; }
+    .c-agent { fill: #82a6ff; } .c-human { fill: #ffbf55; } .c-ok { fill: #3ee39a; } .c-plan { fill: #7480a3; }
+    .a { stroke: #e6edf3; } .a-agent { stroke: #82a6ff; } .a-human { stroke: #ffbf55; } .a-ok { stroke: #3ee39a; } .a-plan { stroke: #7480a3; }
+    .hd { fill: #e6edf3; } .hd-agent { fill: #82a6ff; } .hd-human { fill: #ffbf55; } .hd-ok { fill: #3ee39a; } .hd-plan { fill: #7480a3; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker>
+  <marker id="ah-agent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-agent"/></marker>
+  <marker id="ah-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-human"/></marker>
+  <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-ok"/></marker>
+  <marker id="ah-plan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-plan"/></marker>
+</defs>
+<!-- figure-style:end -->
+<title id="title">How the reviewer works</title>
+<desc id="desc">Code collects facts about the PR. In a sandbox, agents write bug ideas and one test per idea. A harness keeps an idea only if its test fails on the PR and passes on the base. A person reads the draft; nothing is posted to GitHub.</desc>
+<rect class="bg" x="0" y="0" width="980" height="390" rx="12"/>
+
+<rect class="box" x="20" y="66" width="120" height="74" rx="12"/>
+<text class="b" x="36" y="96">n8n PR</text>
+<text class="s" x="36" y="116">one merged PR</text>
+<line class="a" x1="140" y1="103" x2="178" y2="103" marker-end="url(#ah)"/>
+
+<rect class="box" x="180" y="66" width="170" height="74" rx="12"/>
+<text class="b" x="196" y="96">n8n's CI jobs</text>
+<text class="s" x="196" y="116">run locally</text>
+<line class="a" x1="350" y1="103" x2="388" y2="103" marker-end="url(#ah)"/>
+
+<rect class="box" x="390" y="66" width="190" height="74" rx="12"/>
+<text class="b" x="406" y="96">Facts by code</text>
+<text class="s" x="406" y="116">changed lines, readers,</text>
+<text class="s" x="406" y="131">tests</text>
+
+<rect class="grp" x="610" y="20" width="350" height="140" rx="16"/>
+<text class="h1" x="626" y="46">Sandbox</text>
+<text class="s" x="700" y="45">no direct network, dummy token</text>
+<line class="a" x1="580" y1="103" x2="624" y2="103" marker-end="url(#ah)"/>
+
+<rect class="agent" x="626" y="66" width="150" height="74" rx="12"/>
+<text class="b c-agent" x="642" y="96">Idea agents</text>
+<text class="s" x="642" y="116">write bug ideas</text>
+<line class="a-agent" x1="776" y1="103" x2="792" y2="103" marker-end="url(#ah-agent)"/>
+
+<rect class="agent" x="794" y="66" width="150" height="74" rx="12"/>
+<text class="b c-agent" x="810" y="96">Test agents</text>
+<text class="s" x="810" y="116">one test per idea</text>
+<line class="a-agent" x1="869" y1="140" x2="869" y2="218" marker-end="url(#ah-agent)"/>
+
+<rect class="box" x="730" y="220" width="230" height="74" rx="12"/>
+<text class="b" x="746" y="250">Harness runs each test</text>
+<text class="s" x="746" y="270">on the PR and on the base</text>
+<line class="a" x1="730" y1="257" x2="712" y2="257" marker-end="url(#ah)"/>
+
+<polygon class="gate" points="600,202 710,257 600,312 490,257"/>
+<text class="b" x="600" y="253" text-anchor="middle">Fails on PR,</text>
+<text class="b" x="600" y="271" text-anchor="middle">passes on base?</text>
+
+<line class="a-ok" x1="490" y1="257" x2="452" y2="257" marker-end="url(#ah-ok)"/>
+<text class="s c-ok" x="471" y="248" text-anchor="middle">yes</text>
+<rect class="ok" x="250" y="220" width="200" height="74" rx="12"/>
+<text class="b c-ok" x="266" y="250">Draft comment</text>
+<text class="s" x="266" y="270">at most 3 alerts</text>
+
+<line class="a dash" x1="600" y1="312" x2="600" y2="328" marker-end="url(#ah)"/>
+<text class="s" x="612" y="325">no</text>
+<rect class="box" x="530" y="330" width="140" height="40" rx="12"/>
+<text class="t" x="600" y="355" text-anchor="middle">Idea dropped</text>
+
+<line class="a-human" x1="250" y1="257" x2="222" y2="257" marker-end="url(#ah-human)"/>
+<rect class="human" x="20" y="220" width="200" height="74" rx="12"/>
+<text class="b c-human" x="36" y="250">A person reads it</text>
+<text class="s" x="36" y="270">nothing is posted to GitHub</text>
+</svg>

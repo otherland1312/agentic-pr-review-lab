@@ -7,14 +7,9 @@ can go wrong. It is a local file. The workflow never writes to GitHub and never 
 
 ## Flow
 
-```mermaid
-flowchart LR
-  A["PR number"] --> B["Read PR, files and n8n's OWNERS<br/>(GET only)"]
-  B --> C["Code rules<br/>(no model)"]
-  C --> D["One model question:<br/>what can go wrong?"]
-  D --> E["Note for the reviewer"]
-  E --> F{"Does a rule ask<br/>for a person?"}
-```
+<p align="center">
+<img src="../docs/img/risk-flow.svg" width="900" alt="The workflow reads the PR with GET requests only. Fixed code rules decide if a person must look. One model question says what can go wrong. The note goes to the reviewer; the workflow never approves a PR.">
+</p>
 
 - **Code rules** (`code/risk_input.py`): paths that `OWNERS` marks as `required`, CI, database migrations, login and access,
   credentials, package files, container images, enterprise-licensed files, and each file that the model cannot
