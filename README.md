@@ -63,6 +63,29 @@ different sets are never added together.
 - **Failures stay visible:** reviewer v3 found 65 % on PRs that we used for design, and 28 % on unseen PRs. This and other failures are in
   [NEGATIVE-RESULTS.md](method/NEGATIVE-RESULTS.md).
 
+## What did not work
+
+Each attempt had a pass rule that we wrote down before the check. Most checks used PRs that we had already seen. Such a check can stop a change, but it cannot prove one. Details and records: [NEGATIVE-RESULTS.md](method/NEGATIVE-RESULTS.md).
+
+| Date | Attempt | Idea | Result | Cost |
+|---|---|---|---|---|
+| Oct 2026 | Reviewer v1 → v2 | better prompts for the first multi-agent reviewer | 7 of 23 against 4 of 23; the interval includes 0. The refuter step dropped right ideas: before it, both had the bug on 9 of 23 | $531 (both arms) |
+| Oct 2026 | Reviewer v3 | a test per idea, run on the PR and on the base | design PRs 65 %, unseen set 1 only 28 %: the design overfit | |
+| Oct 2026 | Reviewer v4 | v3 plus bug-class spread and two new lenses | 38 % on set 2 against 28 % for v3: within noise | |
+| Nov 2026 | Reviewer v4 against one plain agent | is the multi-agent pipeline worth it? | 14 against 11 of 34, p = 0.375: no difference shown, at 6 times the cost per PR | $311 (both arms, with judge) |
+| Nov 2026 | Reviewer v5 | maximum effort plus caller and callee code | 0 of 4 against 0 of 4: FAIL | $75 |
+| Nov 2026 | Reviewer v6 | an explorer agent writes facts from the code around the change | needed fact in 0 of 6 briefs: NO-GO | $6 |
+| Nov 2026 | Reviewer v7 | three independent idea runs | 0 of 8 new right ideas: NO-GO | $83 |
+| Nov 2026 | Reviewer v8 | a knowledge base of rules that the repo writes down | 0 of 8: NO-GO | $2 |
+| Nov 2026 | Keep ideas that a test gate stopped (first try) | an untested alert instead of a drop | gain only in the all-alerts count, rule written after the data: not reported | $0 |
+| Dec 2026 | Show rule C2 | a second distinct alert at one code line is not hidden | +2 hits, but the top 3 changed on 3 PRs with a hit: NO-GO by its rule | $4 (with C1) |
+| Dec 2026 | Show rule C1 | a test that fails on the PR and passes on the base is kept at a lower rank when a strictness gate fails | 3 new hits on seen PRs, 0 of 20 on the null control: passed, but only on the cases that led to the rule. It waits for an unseen set | (with C2) |
+| Nov 2026 | Attribution v4 | a defect gate and a verifier | too few new answers in the pre-check: stopped | |
+| Nov 2026 | Two "is it a real defect?" judges | count defects from the code alone | 8 and 14 of 36 known defects, gate 24: both failed | |
+| Dec 2026 | Model risk tier | how many people must approve a PR | worse than PR size on 73 bug PRs: hint only | |
+
+What we learned: most misses need knowledge that the diff and the code do not show, such as product intent, conventions and outside systems. More effort, more agents and more runs did not find them. Where v4 had the right idea and still missed, the loss was in a code step after the idea (a test gate, a test that cannot show the bug, the show rules), not in a model verdict.
+
 ## Limits
 
 - Small sets and one run per PR. Model judges and model labels only; **no human checked the hits yet**.
