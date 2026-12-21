@@ -15,7 +15,7 @@ has n8n workflows around its PRs, a sandbox for the agents, and a benchmark made
 **Main lesson:** a clean test is worth more than more agents. The multi-agent reviewer costs about 6 times more than one
 plain agent, and we could not show that it finds more bugs.
 
-![Share of bug PRs with a hit, and cost per PR in US dollars at API list price](docs/cost-and-hits.svg)
+![Share of bug PRs with a hit, and cost per PR in US dollars at API list price](docs/hits-and-cost-usd.svg)
 
 ## How the reviewer works
 
