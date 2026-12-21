@@ -1,6 +1,6 @@
 # Negative results
 
-Status: 14 December 2026. This file lists the things that did not work. All judges and graders are Opus models.
+Status: 21 December 2026. This file lists the things that did not work. All judges and graders are Opus models.
 Names: see [RESULTS.md](RESULTS.md#version-names). v3 = reviewer v3 (test-backed). v4 = reviewer v4, the current
 reviewer. v5, v6, v7 and v8 = four proposed next reviewer versions that failed their checks (sections 2, 3, 3b
 and 3c).
@@ -124,6 +124,26 @@ alert in the all-alerts list. It is no longer dropped.
   shown top-3 slot, and each PR would get more untested alerts.
 - So the gain is in the primary metric (all alerts), not in what a developer sees. The rule was written after the
   data was seen. We do not report this estimate as a result.
+
+## 6b. Show rules C1 and C2 (21 December 2026)
+
+A loss trace of v4 on sets 2 and 4 found 7 PRs where v4 had the right idea and lost it after the idea step: at a test
+gate, in a test that could not show the bug, or in the show rules. Two show-rule changes came from it. Both are general
+rules, checked at $0 by a replay of the stored v4 runs (58 PRs). A replay with no change gave exactly the stored output.
+Only the new alerts went to the frozen judge ($3.89).
+
+- **C1:** a test that fails on the PR and passes on the base, but fails a strictness gate (it mocks changed code, or a
+  cited quote is not found), or that cannot run on the base, becomes a lower-rank alert instead of a drop. At most 2
+  per PR. Result: 24 new alerts on 20 PRs, 3 new hit PRs, null control 0 of 20, top 3 changed on 4 of 58 PRs (one shown
+  hit moved out of the top 3). **Passed by its rule.** The 3 new hits are the cases that led to the rule, so this shows
+  only that the rule works as written. It is the same idea as section 6, now with a cap and a written rule. It runs
+  only on an unseen set, as a secondary line beside v4.
+- **C2:** when two alerts at one code line name different defects and both have a failing test, the second is not
+  hidden. Result: 2 new hit PRs and no lost hit, but the top 3 changed on 3 PRs that had a top-3 hit. The rule written
+  before the check forbids that. **NO-GO.** We do not change the rule after the result.
+- Not tested: a second test attempt when the first test cannot show the bug (about $4 to check).
+- Limit: together, these changes reach at most 3 of the 19 set-4 bugs that both v4 and the plain agent missed. 10 of
+  the 19 had no right idea at all.
 
 ## 7. Smaller points
 
