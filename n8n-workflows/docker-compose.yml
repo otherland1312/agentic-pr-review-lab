@@ -1,0 +1,136 @@
+# Local stack for the n8n workflows of this repo.
+# PROJECT_ROOT (in .env) = the root of the original project layout; see docs/RUN.md.
+# The services expect these paths below PROJECT_ROOT: n8n/ (this folder), process-model/, research/, bench-work/, ci-work/, upstream/n8n.
+#   docker compose up -d                   # starts n8n (http://localhost:5678) and the helper services
+name: agentic-pr-pilot
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.41.3
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    # No env_file here: .env holds the model login token, and n8n does not need it.
+    environment:
+      N8N_HOST: localhost
+      WEBHOOK_URL: http://localhost:5678/ # approval links in the email point here
+      GENERIC_TIMEZONE: Europe/Berlin
+      TZ: Europe/Berlin
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      # Workflows cannot read environment variables.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      # Code nodes (Python and JavaScript) run in the separate `runners` container.
+      N8N_RUNNERS_MODE: external
+      N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 0.0.0.0
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN}
+    volumes:
+      - ./data:/home/node/.n8n
+      - ./:/pilot:ro # workflow JSON for `n8n import:workflow`
+      - /dev/null:/pilot/.env:ro # hides the token file from n8n
+      # The only writable folder for file nodes (n8n 2.x default N8N_RESTRICT_FILE_ACCESS_TO=~/.n8n-files).
+      # "Agent PR check" stores its draft comments here: n8n/drafts/agent-pr-check/.
+      - ./drafts:/home/node/.n8n-files
+
+  # Task runners for Code nodes. The Python runner allows no imports and has no network
+  # access to the outside through the nodes; it only sees each node's input items.
+  runners:
+    image: n8nio/runners:2.41.3
+    restart: unless-stopped
+    environment:
+      N8N_RUNNERS_TASK_BROKER_URI: http://n8n:5679
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN}
+      N8N_RUNNERS_AUTO_SHUTDOWN_TIMEOUT: "15"
+    depends_on:
+      - n8n
+
+  # As-is model of n8n's PR CI (../process-model): evaluates n8n's real workflow YAMLs
+  # with n8n's own ci-filter, janitor, OWNERS and size code. Read-only repo mount.
+  process-model:
+    image: node:24-alpine
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    ports:
+      - "127.0.0.1:8090:8090"
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8090"
+      N8N_REPO: /repo
+    volumes:
+      - ../process-model:/app:ro
+      - ../upstream/n8n:/repo:ro
+      - ../process-model-data:/data
+
+  # Executes the model's job plans on real checkouts in throwaway runner containers
+  # (image n8n-ci-runner:26.5.1 = node 26.5.1 + pnpm 12.4.2, like n8n's CI). Holds the Docker
+  # socket, like the gate; ci-work is mounted at the same path so nested bind mounts resolve.
+  ci-executor:
+    build:
+      context: ../process-model
+      dockerfile: executor/Dockerfile
+    restart: unless-stopped
+    working_dir: /app
+    ports:
+      - "127.0.0.1:8091:8091"
+    environment:
+      CI_WORK: ${PROJECT_ROOT}/ci-work
+    volumes:
+      - ../process-model:/app:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${PROJECT_ROOT}/ci-work:${PROJECT_ROOT}/ci-work
+
+  # Claude on the subscription for n8n workflows: http://claude-bridge:8092/complete.
+  # No published port: reachable only from containers in this compose network.
+  # CLAUDE_CODE_OAUTH_TOKEN comes from `claude setup-token`, entered into .env by the operator.
+  claude-bridge:
+    build: ../process-model/bridge
+    restart: unless-stopped
+    environment:
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
+      BRIDGE_PARALLEL: "3"
+
+  # Our frozen bug attribution v3 for the workflow "Bug attribution": http://attr-service:8093/attribute.
+  # No published port. Claude on the subscription (same token as claude-bridge). The frozen code needs its
+  # files at the host paths, so they are mounted at the same paths, all read-only. Write access only to
+  # attr-service/jobs and attr-service/results (own result files + symlinks to the stored ones; C.HERE there).
+  attr-service:
+    build: ./attr-service
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp
+      - /home/node:uid=1000,gid=1000,mode=0700
+    environment:
+      TZ: Europe/Berlin
+      PROJECT_ROOT: ${PROJECT_ROOT}
+      PYTHONDONTWRITEBYTECODE: "1"
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
+    volumes:
+      - ./attr-service:${PROJECT_ROOT}/n8n/attr-service:ro
+      - ./attr-service/jobs:${PROJECT_ROOT}/n8n/attr-service/jobs
+      - ./attr-service/results:${PROJECT_ROOT}/n8n/attr-service/results
+      - ../research/2026-10-04-phase2/v3/attr-judge:${PROJECT_ROOT}/research/2026-10-04-phase2/v3/attr-judge:ro
+      - ../bench-work/n8n-history:${PROJECT_ROOT}/bench-work/n8n-history:ro
+      - ../research/2026-10-04-defect-backtest/data:${PROJECT_ROOT}/research/2026-10-04-defect-backtest/data:ro
+      - ../research/2026-10-04-phase2/v3/dataset-study/B/text_old.json:${PROJECT_ROOT}/research/2026-10-04-phase2/v3/dataset-study/B/text_old.json:ro
+      - ../research/2026-10-04-phase2/v3/mas-exec/quota.py:${PROJECT_ROOT}/research/2026-10-04-phase2/v3/mas-exec/quota.py:ro
+      - ../research/2026-10-04-phase2/v3/mas-exec/transcripts:${PROJECT_ROOT}/research/2026-10-04-phase2/v3/mas-exec/transcripts:ro
+
+  # Relay to mas-service (our multi-agent reviewer, a host process: n8n/mas-service/mas_service.py) for the
+  # "Agent PR check (MAS)" workflow: http://mas-relay:8093 -> Unix socket n8n/mas-service/run/mas.sock.
+  # No published port. Uses the local claude-bridge image only for its python3. Start: docker compose up -d --no-deps mas-relay
+  mas-relay:
+    image: agentic-pr-pilot-claude-bridge
+    pull_policy: never
+    restart: unless-stopped
+    user: "1000:1000"
+    entrypoint: ["python3", "/app/relay.py"]
+    environment:
+      MAS_SOCKET: /run/mas/mas.sock
+      PORT: "8093"
+    volumes:
+      - ./mas-service/relay.py:/app/relay.py:ro
+      - ./mas-service/run:/run/mas

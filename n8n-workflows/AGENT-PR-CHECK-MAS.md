@@ -1,0 +1,77 @@
+# Agent PR check: multi-agent review (n8n workflow)
+
+One PR of github.com/n8n-io/n8n goes in. One draft evidence comment comes out, as a local file. The workflow runs
+n8n's CI jobs for the PR and then the multi-agent reviewer (reviewer v4, the current version). It never writes to
+GitHub: it has no GitHub credential and sends only GET requests.
+
+The full work log of this workflow (fix rounds, stub runs, earlier reviewer v1 mode) is in
+[../method/records/AGENT-PR-CHECK-MAS-LOG.md](../method/records/AGENT-PR-CHECK-MAS-LOG.md).
+
+![The workflow in the n8n editor](../docs/img/n8n-agent-pr-check-mas.png)
+
+## Flow
+
+```
+webhook (PR number)
+  -> fetch PR and diff (GitHub GET only)
+  -> CI plan and CI jobs (same stages and sub-workflow as "Agent PR check", see AGENT-PR-CHECK.md)
+  -> reviewer service on the host: prepare PR tree and base tree, run reviewer v4
+       P0 facts by code -> P1 idea agents -> P2 merge -> P3 a test per idea, run on PR and base
+       -> P4 tracer -> P5 at most 3 shown alerts
+  -> draft evidence comment as a local file
+```
+
+## Draft evidence comment
+
+1. A 3-line summary: CI result, top alert, cost.
+2. The CI section ("Measured and computed"): which jobs ran, which failed, which were skipped and why.
+3. "Test-backed findings": at most 3 alerts. Each has the problem, the test file and code, and the measured result
+   of the test on the PR and on the base.
+4. A folded section "More findings below the top 3 (N)": the other alerts.
+
+The text keeps measured facts (CI results, test results) apart from model claims.
+
+## Safety
+
+- All agents run in containers without direct network access. A proxy outside the container holds the real login
+  token. The agents get a dummy token only.
+- Paid runs only with an explicit flag (`--allow-paid` on the service, `--go` on the command line). Without it, each
+  job is a $0 dry run (fetch, prepare, plan; no agent).
+- Cost cap: $14 per PR. A weekly-limit stop line in the code ends the run before the cap when the subscription use is
+  too high. No `ANTHROPIC_*` key may be in the environment; all model calls use the subscription login.
+- Only open PRs and PRs merged on or after 4 Oct 2026 that are in no evaluation set are allowed. All other PRs get
+  one generic refusal, so a live run cannot leak or change an evaluation set.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `build_agent_pr_check_mas.py` -> `agent-pr-check-mas.json` | Builds the workflow (webhook `POST /webhook/agent-pr-check-mas`) |
+| `code/evidence_mas_tail.py` | Reviewer part of the draft. It is appended to the CI part from `code/evidence_comment.py` |
+| `mas-service/mas_service.py` | Host service, one job at a time: `POST /review`, `GET /review/<id>`, `GET /health` |
+| `mas-service/relay.py` | Relay from the n8n compose network to the host service socket (no published port) |
+| `../reviewer/prcheck_run.py`, `../reviewer/prcheck_l3v1.py` | Runner for one live PR with reviewer v4 |
+| `deploy-agent-pr-check-mas.sh` | Tests, build, import, publish |
+| `code/test_agent_pr_check_l3v1.py`, `code/test_agent_pr_check_mas.py` | Tests: routing, draft layout, environment check, cap, quota refusal |
+
+## How to run
+
+1. `./deploy-agent-pr-check-mas.sh --restart` when n8n is idle.
+2. On the host: `python3 mas-service/mas_service.py --allow-paid`.
+3. `curl -X POST localhost:5678/webhook/agent-pr-check-mas -H 'content-type: application/json' -d '{"pr": 41937, "reviewer": "v4"}'`
+
+Without `reviewer`, the service runs the first reviewer (v1). Optional: `operatorW`, the current use of the weekly
+subscription limit (0 to 1). The service needs it when it cannot read a fresh value itself.
+
+## Result so far
+
+One paid run (merged PR #41937, 27 Oct 2026): $5.53, 16 minutes, 9 ideas, 5 alerts with a test that fails on the PR
+and passes on the base, 3 shown. Nobody checked yet if the 3 shown alerts are real bugs.
+
+## Open problems
+
+- The host service is a manual process (no system service). If it stops, polls get an error.
+- The relay has no shared secret: each container in the compose network can start a job (inside the gates).
+- The reviewer uses the merge commit; CI uses the head commit. For an open PR, the merge commit changes when the base
+  moves.
+- The prepared trees are not cleaned up.

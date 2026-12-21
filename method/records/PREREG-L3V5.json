@@ -1,0 +1,111 @@
+{
+ "records": [
+  {
+   "by": "designer (S0, coordinator-relayed adjudication)",
+   "date": "2026-11-12 20:38:45",
+   "status": "frozen",
+   "files": {
+    "kb_build.py": "ddc045e9a5f44bebe217f68ddc986a836c97afc67a245ca82c8953469aa0f971",
+    "l3v5.py": "50e0054fac85e3025684226e46ba9881d096a2f10c11a787ee4d5556fe39b5a0",
+    "fresh_run_v5.py": "6ad048f8c18f35d7d44c58df47b5d07025494c71b8c5ba93bdbe4ec4071e15a5",
+    "tests_l3v5.py": "ae35d9b268039ccb3b843d88dab7c43dd312ed9c221c934c776aa490820eaab8",
+    "DESIGN-L3V5.md": "d3031034279a080cb6477e61c0c7d6b73ae2cc47f7b5aab59eb7772b4f0568ff",
+    "review/L3V5-ADJ.md": "849359f3c59789b48353a06c5d9e0c91a8425cf264391079dfeab592cc1c231b"
+   },
+   "texts": {
+    "EXTRACT_SYS": "206d277a5642a42ccbba137ad7ea80296ff553f1dc6f08f6b8a0feb5f6a52725",
+    "P5_all_texts": "661ccdb126a74f5f0f54a141a1ecc558d77c4fa36802bdf7ea18142d802da401",
+    "GONOGO_SYS": "704e3f9804a20cdf385972d5587daa93d1a5cb0ba3e31c1b829bba866057b131",
+    "SEC_HEAD": "1727a8581a44b1070c13d796d533c0d67179d54eb9aba3d82f02c8bc681e7207",
+    "IDEA_HEAD": "7c7bd725feee62d0012049cbb5bf1b93fe060dc3c4d52bae3787cdb0a2783d63"
+   },
+   "decision_sha": "3d70614614f2c70c9443d4dddd415a834d24e242666cb57d79300051f5ff26a6",
+   "decision_const": {
+    "ALPHA": 0.1,
+    "G3_FACTOR": 1.15,
+    "G4_NOISE_DELTA": 0.5,
+    "CLEAN_OVERRIDE_MAX": 1,
+    "N_MIN": 10,
+    "GO1": [
+     2,
+     2
+    ],
+    "GO3": [
+     3,
+     2
+    ],
+    "NOT_SHOWN_LINE": "If the KB has no effect, b > c comes in about 4 of 10 runs.",
+    "POWER_LINE": "At n = 18 the power for a plausible effect is about 2-7 %. The test shows only a large effect. A REJECT does not show that the KB has no value.",
+    "ORD_SEED": "20261112-l3v5-ord",
+    "NULL_SEED": "20261112-l3v5-null",
+    "TOP_UNITS": 100,
+    "NULL_UNITS": 40,
+    "RARITY_MAX": 20,
+    "CAPS": [
+     6000,
+     20,
+     2000,
+     6,
+     3,
+     6
+    ],
+    "WEIGHTS": [
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "extract": [
+    "claude-sonnet-5-5",
+    "medium",
+    0.4,
+    40000,
+    "20261112-l3v5-batch"
+   ],
+   "skip_rx": "(^|/)(node_modules|dist|build|coverage|\\.turbo|\\.git|vendor|vendored|third[_-]party)/|pnpm-lock\\.yaml$|CHANGELOG\\.md$|\\.snap$|(^|/)(locales?|i18n)/|\\.ee(\\.|/)|(^|/)(AGENTS|CLAUDE)\\.md$|^\\.(claude|cursor)/|^\\.agents/(?!review-rules/)|copilot-instructions|(^|/)docs/generated/|^packages/@n8n/typeorm/",
+   "kclasses": {
+    "DECISION": "a stated design choice and its reason",
+    "INVARIANT": "a property that must stay true over time or on all paths",
+    "CONTRACT": "what a function, API type, event, stored format or setting promises or requires, and who depends on it",
+    "CONVENTION": "a repository rule for how a kind of change is done",
+    "EXTERNAL": "behaviour of an outside system or library as this repository documents it",
+    "RUNTIME": "a fact about the build or the runtime environment",
+    "POLICY": "an access, privacy or security rule"
+   },
+   "seeds": {
+    "POOL": "20261112-l3v5-gonogo",
+    "SMOKE": "20261112-l3v5-smoke",
+    "JUDGE": "20261112-l3v5-judge",
+    "ORD": "20261112-l3v5-ord",
+    "NULL": "20261112-l3v5-null"
+   },
+   "pool": [
+    "33604",
+    "37251",
+    "38930",
+    "39316",
+    "40051",
+    "40281",
+    "40291",
+    "40496",
+    "40696"
+   ],
+   "pool_n": 8,
+   "caps": {
+    "S1": 3.0,
+    "S2": 5.0,
+    "S3": 5.0
+   },
+   "w_stop": 0.98,
+   "s1_pass_min": 0.9,
+   "v4_freezes": {
+    "review/L3-FREEZE.json": "88a17cb2191b314639ec5f0d522bb98106968596ac6ec227a02e0e47f1e7fb82",
+    "newset2-run-v1/FREEZE.json": "68a9617c77a011e4e91fba5beea93d206e6a09e3f67b4dd6dee55d6231091a57",
+    "v4n24-run/FREEZE.json": "6d4b98a84c04f11fa94d615621f9b8bc2241ad652d4f1e8ab24f40120c5a2bdf",
+    "FREEZE-N24-AMEND.json": "e76fdf375a67f98692ff919e7c2f5f9a4edaf9423d3d14cf1b6ca32a70558b6c"
+   },
+   "prereg_sha256": "de6c73208b205d2a35f804d3a6b4a3d65f34e4f92e0ec6ae5a3f39cd83b13a5d"
+  }
+ ]
+}

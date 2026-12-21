@@ -1,0 +1,107 @@
+# Agentic PR review lab
+
+**Agents that check n8n pull requests, and a test bench that shows if they really help.**
+
+[n8n-io/n8n](https://github.com/n8n-io/n8n) is the test subject: a real monorepo with many merged PRs each day. This lab
+has n8n workflows around its PRs, a sandbox for the agents, and a benchmark made from bugs that got through review.
+
+| Built | What it does | What the test showed |
+|---|---|---|
+| **[Test bench](method/RESULTS.md)** | Traces each later bug fix to the PR that caused it. Freezes set, code and judge by hash before a run. | Reviewer v3 fell from 65 % on design PRs to 28 % on unseen PRs. Without fresh sets, we would believe the 65 % |
+| **[PR reviewer](n8n-workflows/AGENT-PR-CHECK-MAS.md)** | Agents write bug ideas, then a test for each idea. The test must fail on the PR and pass on the base (the code before the PR). | Named the bug in **14 of 34** unseen PRs. One plain agent: 11 of 34. No difference shown |
+| **[Risk check](n8n-workflows/AGENT-PR-RISK.md)** | Reads a PR and tells the reviewer which rules apply, what can go wrong and where to look first. | A first version with risk tiers failed its one test; PR size did better (the test setup favours size). So it gives facts and a hint, no tier |
+| **[Agent sandbox](reviewer/sandbox.py)** | Review agents run in containers without direct network. A proxy outside holds the real token. | Used for all runs of the current reviewer |
+
+**Main lesson:** a clean test is worth more than more agents. The multi-agent reviewer costs about 6 times more than one
+plain agent, and we could not show that it finds more bugs.
+
+![Share of bug PRs with a hit, and cost per PR in % of a weekly limit](docs/cost-and-hits.svg)
+
+## How the reviewer works
+
+```mermaid
+flowchart LR
+  PR["n8n PR"] --> CI["Run n8n's CI jobs<br/>locally"]
+  CI --> F["Facts by code:<br/>changed lines, readers, tests"]
+  subgraph BOX["Sandbox: no direct network, dummy token"]
+    I["Agents write<br/>bug ideas"] --> T["One agent per idea<br/>writes a test"]
+  end
+  F --> I
+  T --> R["Harness runs the test<br/>on the PR and on the base"]
+  R -- "fails on PR,<br/>passes on base" --> D["Draft comment:<br/>at most 3 alerts"]
+```
+
+The draft keeps measured facts (CI and test results) apart from model claims. A test-backed alert shows a behaviour change. It
+does not prove that the change is a bug. Nothing is posted to GitHub.
+
+The same flow as an n8n workflow (screenshot of the local n8n editor):
+
+![The multi-agent review workflow in the n8n editor: PR in, fetch, CI plan, CI jobs, review, test, draft comment, result](docs/img/n8n-agent-pr-check-mas.png)
+
+## Results
+
+A **hit** = a frozen model judge says that an alert names the bug that a later fix repaired. The PRs of sets 1, 2
+and 4 were merged after the model's training cutoff, and no set was used to design the version that it scored. Reviewer results of
+different sets are never added together.
+
+| Result | Number | 95 % interval |
+|---|---|---|
+| **Reviewer v4 (current), set 4** | **14 of 34 (41 %)** | 25-59 % |
+| **One plain agent, set 4** | **11 of 34 (32 %)** | 17-51 % |
+| Set 4, same PRs: both / only v4 / only plain agent / neither | 10 / 4 / 1 / 19 (p = 0.375) | |
+| Reviewer v4, set 2 | 9 of 24 (38 %) | 19-59 % |
+| Reviewer v3, set 1 | 11 of 39 (28 %) | 15-45 % |
+| Judge control on set 4 (alerts with an unrelated bug): "yes" | 0 of 34 (v4), 0 of 28 (plain agent) | |
+| Bug attribution, fixes where the developer named the cause (older than the cutoff; the model recalled about 2 % from memory) | 23 of 24 answers right; no answer on 9 of 33 | 79-100 % |
+
+- **Hits count all alerts** (about 6 per PR on set 4). A developer sees at most 3. On set 2, some hits were not among these 3.
+- **No difference shown is not "equal".** A true gap of 20 points would show only about half of the time.
+- **v4 wrote about 4 times more alerts** than the plain agent. This can favour v4.
+- **Set 3** has only 8 PRs and a label check that was not valid, so it is only in the [full results](method/RESULTS.md).
+- **Cost on set 4, per PR:** v4 about 0.5 % of a weekly subscription limit ($7.60 at list price), plain agent about 0.08 %
+  ($1.21). All runs used a Claude subscription. We count $15 as 1 %, an estimate.
+
+## How the test stays honest
+
+- **Frozen first:** set, code, judge and plan get a sha256 hash before each scored run. Each new version gets a new
+  set. The hashes prove that files did not change; the freeze dates are our own record.
+- **Judge control:** the judge also gets alerts paired with an unrelated bug. It must say "no".
+- **Label check:** model reviewers check each bug label, with planted wrong labels between them. They removed 17 of 51 on set 4.
+- **No overfit by design:** prompt rules must be general bug classes. Tests reject PR numbers and file names in prompts.
+- **Failures stay visible:** reviewer v3 found 65 % on PRs that we used for design, and 28 % on unseen PRs. This and other failures are in
+  [NEGATIVE-RESULTS.md](method/NEGATIVE-RESULTS.md).
+
+## Limits
+
+- Small sets and one run per PR. Model judges and model labels only; **no human checked the hits yet**.
+- False alerts of the current reviewer on PRs without a known bug: the run is done, the human rating is open.
+- Offline replay of merged PRs. The PR authors never saw an alert. The sets hold only bugs that got through human review and cubic
+  (the AI reviewer that n8n uses), so they do not measure cubic.
+- The reviewer workflow has one paid live run (merged PR #41937): 16 minutes, 5 test-backed alerts, 3 shown. Nobody checked them.
+- The CI containers are not the agent sandbox: they run PR code as root, with network and a shared cache. Do not use them for PRs
+  that you do not trust.
+- The evaluation data is not in this repo, so you can read the runs but not repeat them.
+
+## Next
+
+1. Human rating of the hits and of the alerts on PRs without a known bug.
+2. Sort the 19 set 4 bugs that both arms missed: was there no idea, or was it lost later?
+3. With a team: a pilot on open PRs. First measure: the share of comments that developers act on.
+
+## Find your way
+
+| Folder | Content |
+|---|---|
+| [`n8n-workflows/`](n8n-workflows/) | the workflows: [multi-agent review](n8n-workflows/AGENT-PR-CHECK-MAS.md), [CI and one-call review](n8n-workflows/AGENT-PR-CHECK.md), [risk check](n8n-workflows/AGENT-PR-RISK.md), [bug attribution](n8n-workflows/BUG-ATTRIBUTION.md) |
+| [`reviewer/`](reviewer/README.md) | the reviewer, its sandbox, runners and judges |
+| `attribution/` | bug attribution: from a fix back to the PR that caused the bug |
+| `process-model/` | a local model of n8n's PR CI: which jobs run, and a container executor |
+| [`method/`](method/RESULTS.md) | all results, negative results, design records |
+| [`docs/RUN.md`](docs/RUN.md) | how to run the tests ($0) and the full stack |
+
+Plans, hash files and panel reviews of each run are in a separate audit repo. It is not public yet.
+
+---
+
+Independent project, December 2026, with public data only; n8n did not make it and does not endorse it.
+[MIT licence](LICENSE).

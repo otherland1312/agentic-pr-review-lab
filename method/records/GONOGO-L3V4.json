@@ -1,0 +1,205 @@
+{
+ "prs": [
+  "38283",
+  "40891",
+  "39935",
+  "41398",
+  "39169",
+  "34680",
+  "40520",
+  "38698"
+ ],
+ "per_pr": {
+  "38283": {
+   "p1_complete": true,
+   "usd": 10.5,
+   "n_ideas": {
+    "r1": 19,
+    "r2": 17,
+    "r3": 21
+   },
+   "stopped_at_budget": 0,
+   "open_budget": 0,
+   "void": 0,
+   "grades": {
+    "r1": 2,
+    "r2": 1,
+    "r3": 0
+   },
+   "null_grades": {
+    "r1": 0,
+    "r2": 0,
+    "r3": 0
+   }
+  },
+  "40891": {
+   "p1_complete": true,
+   "usd": 8.64,
+   "n_ideas": {
+    "r1": 20,
+    "r2": 20,
+    "r3": 21
+   },
+   "stopped_at_budget": 0,
+   "open_budget": 0,
+   "void": 0,
+   "grades": {
+    "r1": 0,
+    "r2": 0,
+    "r3": 0
+   },
+   "null_grades": {
+    "r1": 0,
+    "r2": 0,
+    "r3": 0
+   }
+  },
+  "39935": {
+   "p1_complete": true,
+   "usd": 11.93,
+   "n_ideas": {
+    "r1": 18,
+    "r2": 22,
+    "r3": 21
+   },
+   "stopped_at_budget": 2,
+   "open_budget": 0,
+   "void": 0,
+   "grades": {
+    "r1": 1,
+    "r2": 1,
+    "r3": 1
+   },
+   "null_grades": {
+    "r1": 0,
+    "r2": 0,
+    "r3": 0
+   }
+  },
+  "41398": {
+   "p1_complete": true,
+   "usd": 10.76,
+   "n_ideas": {
+    "r1": 16,
+    "r2": 21,
+    "r3": 16
+   },
+   "stopped_at_budget": 1,
+   "open_budget": 0,
+   "void": 0,
+   "grades": {
+    "r1": 0,
+    "r2": 0,
+    "r3": 0
+   },
+   "null_grades": {
+    "r1": 0,
+    "r2": 0,
+    "r3": 0
+   }
+  },
+  "39169": {
+   "p1_complete": true,
+   "usd": 9.72,
+   "n_ideas": {
+    "r1": 17,
+    "r2": 19,
+    "r3": 16
+   },
+   "stopped_at_budget": 0,
+   "open_budget": 0,
+   "void": 0,
+   "grades": {
+    "r1": 0,
+    "r2": 0,
+    "r3": 0
+   },
+   "null_grades": {
+    "r1": 0,
+    "r2": 0,
+    "r3": 0
+   }
+  },
+  "34680": {
+   "p1_complete": true,
+   "usd": 10.08,
+   "n_ideas": {
+    "r1": 24,
+    "r2": 23,
+    "r3": 24
+   },
+   "stopped_at_budget": 0,
+   "open_budget": 0,
+   "void": 0,
+   "grades": {
+    "r1": 2,
+    "r2": 2,
+    "r3": 2
+   },
+   "null_grades": {
+    "r1": 0,
+    "r2": 0,
+    "r3": 0
+   }
+  },
+  "40520": {
+   "p1_complete": true,
+   "usd": 5.79,
+   "n_ideas": {
+    "r1": 20,
+    "r2": 20,
+    "r3": 21
+   },
+   "stopped_at_budget": 0,
+   "open_budget": 0,
+   "void": 0,
+   "grades": {
+    "r1": 0,
+    "r2": 0,
+    "r3": 0
+   },
+   "null_grades": {
+    "r1": 0,
+    "r2": 0,
+    "r3": 0
+   }
+  },
+  "38698": {
+   "p1_complete": true,
+   "usd": 10.74,
+   "n_ideas": {
+    "r1": 19,
+    "r2": 23,
+    "r3": 22
+   },
+   "stopped_at_budget": 0,
+   "open_budget": 0,
+   "void": 0,
+   "grades": {
+    "r1": 2,
+    "r2": 1,
+    "r3": 1
+   },
+   "null_grades": {
+    "r1": 0,
+    "r2": 0,
+    "r3": 0
+   }
+  }
+ },
+ "usd_agents": 78.16,
+ "usd_judge": 5.102,
+ "usd_total": 83.26,
+ "pct_w_total": 5.55,
+ "complete": true,
+ "decision": {
+  "decision": "NO-GO",
+  "M1": 0,
+  "M1_null": 0,
+  "n": 8,
+  "run1_grade2": 3,
+  "partial_any_run": 3,
+  "line": "NO-GO: no A/B run; v4 stays frozen."
+ },
+ "decision_sha256": "0a7f35cd7f14a5dbb6be6b3e835291529dbad339e6d5ec7e5ed70b57fbf5f92c"
+}

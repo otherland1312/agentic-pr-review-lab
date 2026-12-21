@@ -1,0 +1,10 @@
+{
+ "decision": "NO-GO",
+ "real_yes": 0,
+ "null_yes": 0,
+ "n": 8,
+ "line": "NO-GO: stop; v4 stays; the newset4 v4 run goes alone. A revised variant needs a new pool.",
+ "complete": true,
+ "usd": 1.0464,
+ "decision_sha": "3d70614614f2c70c9443d4dddd415a834d24e242666cb57d79300051f5ff26a6"
+}
