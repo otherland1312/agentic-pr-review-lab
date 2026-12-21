@@ -20,4 +20,4 @@ n8n workflows (the `build_*.py` scripts write the workflow JSON again; the JSON 
 4. `curl -X POST localhost:5678/webhook/agent-pr-check-mas -H 'content-type: application/json' -d '{"pr": 41937, "reviewer": "v4"}'`
 
 Without n8n: `python3 reviewer/prcheck_run.py review <pr> --reviewer l3.1` (the code name of v4) gives a $0 plan; `--go` makes a paid run
-(cap about 0.9 % of a weekly limit, $14, per PR).
+(cap $14 per PR at API list price).
