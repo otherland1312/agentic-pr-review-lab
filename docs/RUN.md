@@ -17,7 +17,7 @@ n8n workflows (the `build_*.py` scripts write the workflow JSON again; the JSON 
 1. Copy `n8n-workflows/.env.example` to `n8n-workflows/.env` and fill in the values.
 2. `cd n8n-workflows && docker compose up -d`, then run the `deploy-*.sh` scripts (`deploy-agent-pr-check-mas.sh --restart`).
 3. On the host: `python3 mas-service/mas_service.py --allow-paid` (without the flag, each job is a $0 dry run).
-4. `curl -X POST localhost:5678/webhook/agent-pr-check-mas -H 'content-type: application/json' -d '{"pr": 41937, "reviewer": "v4"}'`
+4. `curl -X POST localhost:5678/webhook/agent-pr-check-mas -H 'content-type: application/json' -d '{"pr": 48273}'` (reviewer v4 is the default)
 
 Without n8n: `python3 reviewer/prcheck_run.py review <pr> --reviewer l3.1` (the code name of v4) gives a $0 plan; `--go` makes a paid run
 (cap $14 per PR at API list price).

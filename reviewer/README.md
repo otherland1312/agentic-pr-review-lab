@@ -25,5 +25,5 @@ Most runners need the research folders that are not in this repo (see [../docs/R
 | `archive/run_w92.py` | runs a frozen v6 or attribution driver with a changed usage stop line (set in memory; frozen files unchanged) | v6 | history |
 | `run.py`, `prompts.py`, `prompts_l1.py`, `prompts_l2a.py`, `peer_sites.py`, `detect_hashes.py` | first multi-agent reviewers (mapper, generators, lenses, refuters) | v1 (l1), v2 (l2a) | history: superseded |
 | `run_step5.py`, `score_step5.py`, `step5_capraise.py`, `single_agent.py`, `blocks.py`, `eval_sets.py` | step-5 run of v1, v2 and a single-agent baseline | v1, v2 | history: superseded |
-| `fa_verify.py`, `fa_oracle.py`, `fa_tip.py`, `fa_items.py`, `prompts_fa.py` | finding check: an agent writes a test for one v1 finding (optional reproduce step of the v1 workflow) | v1 | history |
+| `fa_verify.py`, `fa_oracle.py`, `fa_tip.py`, `fa_items.py`, `prompts_fa.py` | finding check: an agent writes a test for one v1 finding (the reproduce step of the v1 workflow; removed from the workflow on 21 Dec 2026) | v1 | history |
 | `eval/` | shared evaluation harness and alert ranking; older baseline reviewers | all | shared |

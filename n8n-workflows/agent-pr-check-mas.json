@@ -5,7 +5,7 @@
     {
       "parameters": {
         "content": "## Agent PR check: multi-agent review\n**In:** one n8n PR. **Our part:** run n8n's CI jobs locally, then a multi-agent review that tests its own findings. **Out:** a local draft comment that keeps measured facts and model claims apart. **Never:** posts or writes to GitHub.",
-        "width": 5560,
+        "width": 4160,
         "height": 260,
         "color": 7
       },
@@ -84,7 +84,7 @@
     },
     {
       "parameters": {
-        "content": "## 5 Multi-agent review (ours)\nAgents work in a real checkout: 1 maps the change, 2 review it in general, 2 look for one bug class each (broken contracts, wrong logic). For each top finding, a separate agent tries to disprove it, and can write and run a test.\nLimits: $6 per agent, $40 per PR, weekly quota check, one PR at a time.\nOption `reviewer: \"l3.1\"`: our newer reviewer. Agents write ideas, then a test for each idea; our harness runs each test on the PR and on its base. The draft shows test-backed findings first. Max $14 per PR.",
+        "content": "## 5 Multi-agent review (ours, reviewer v4)\nAgents work in a real checkout. They write bug ideas, then one test for each idea. Our harness runs each test on the PR and on its base. A finding is test-backed if its test fails on the PR and passes on the base. The draft shows at most 3 alerts, test-backed first.\nLimits: max $14 per PR, weekly quota check, one PR at a time.\nOption `reviewer: \"v1\"`: our first reviewer (no tests, max $40).",
         "width": 1200,
         "height": 700,
         "color": 3
@@ -100,10 +100,10 @@
     },
     {
       "parameters": {
-        "content": "## 6 Reproduce top finding (optional)\nOnly if `reproduce: true`. One agent writes a test. Our harness runs it on the PR and on its base (measured). That the test matches the finding stays a model claim. Max $6.",
-        "width": 1380,
+        "content": "## 6 Draft comment + save\nSummary, CI measured, review findings (measured vs model claim), not checked, trail. Local file only. Never posted to GitHub.",
+        "width": 640,
         "height": 700,
-        "color": 3
+        "color": 4
       },
       "id": "7cabcc2e-dfa6-5fd0-979d-f01cad3a5153",
       "name": "Note 6",
@@ -116,33 +116,17 @@
     },
     {
       "parameters": {
-        "content": "## 7 Draft comment + save\nSummary, CI measured, review findings (measured vs model claim), not checked, trail. Local file only. Never posted to GitHub.",
-        "width": 640,
+        "content": "## 7 Result\nGreen nodes = the workflow ran. The CI result is the branch taken at \"CI clean?\"; the review result is the branch taken at \"Review answered?\".",
+        "width": 500,
         "height": 700,
-        "color": 4
+        "color": 2
       },
       "id": "d16260dd-95de-54e2-9e26-2f4c90766fb7",
       "name": "Note 7",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4320,
-        40
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 8 Result\nGreen nodes = the workflow ran. The CI result is the branch taken at \"CI clean?\"; the review result is the branch taken at \"Review answered?\".",
-        "width": 500,
-        "height": 700,
-        "color": 2
-      },
-      "id": "790e092d-253a-554e-a018-cc2c2420989b",
-      "name": "Note 8",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        4980,
+        3580,
         40
       ]
     },
@@ -243,7 +227,7 @@
     {
       "parameters": {
         "mode": "raw",
-        "jsonOutput": "={{ (() => {\n  const p = $('Fetch PR').first().json;\n  const b = $('PR in').first().json.body || {};\n  return {\n    request: { pr: Number(b.pr), maxJobs: b.maxJobs, budgetMinutes: b.budgetMinutes, jobTimeoutMinutes: b.jobTimeoutMinutes, onlyJobs: b.onlyJobs, operatorW: (typeof b.operatorW === 'number' ? b.operatorW : null), reproduce: b.reproduce === true, reviewer: (typeof b.reviewer === 'string' ? b.reviewer : 'l1') },\n    pr: { number: p.number, title: p.title, body: p.body || '', url: p.html_url, state: p.state, mergedAt: p.merged_at,\n          draft: p.draft, headSha: p.head.sha, baseSha: p.base.sha, baseRef: p.base.ref,\n          author: { login: p.user.login, type: p.user.type }, labels: p.labels.map(l => l.name),\n          additions: p.additions, deletions: p.deletions, changedFiles: p.changed_files },\n    files: $('Fetch diff').first().json.body.map(f => ({ filename: f.filename, status: f.status, additions: f.additions, deletions: f.deletions, patch: f.patch || null })),\n    plan: $json,\n    trail: { execution: $execution.id, startedAt: $now.toISO() },\n  };\n})() }}",
+        "jsonOutput": "={{ (() => {\n  const p = $('Fetch PR').first().json;\n  const b = $('PR in').first().json.body || {};\n  return {\n    request: { pr: Number(b.pr), maxJobs: b.maxJobs, budgetMinutes: b.budgetMinutes, jobTimeoutMinutes: b.jobTimeoutMinutes, onlyJobs: b.onlyJobs, operatorW: (typeof b.operatorW === 'number' ? b.operatorW : null), reviewer: (typeof b.reviewer === 'string' ? b.reviewer : 'l3.1') },\n    pr: { number: p.number, title: p.title, body: p.body || '', url: p.html_url, state: p.state, mergedAt: p.merged_at,\n          draft: p.draft, headSha: p.head.sha, baseSha: p.base.sha, baseRef: p.base.ref,\n          author: { login: p.user.login, type: p.user.type }, labels: p.labels.map(l => l.name),\n          additions: p.additions, deletions: p.deletions, changedFiles: p.changed_files },\n    files: $('Fetch diff').first().json.body.map(f => ({ filename: f.filename, status: f.status, additions: f.additions, deletions: f.deletions, patch: f.patch || null })),\n    plan: $json,\n    trail: { execution: $execution.id, startedAt: $now.toISO() },\n  };\n})() }}",
         "options": {}
       },
       "id": "cc5a9ec6-c023-57a3-a516-eb91aeda3486",
@@ -325,7 +309,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ pr: $('Summarise CI results').first().json.request.pr, reviewer: $('Summarise CI results').first().json.request.reviewer || 'l1', operatorW: $('Summarise CI results').first().json.request.operatorW }) }}"
+        "jsonBody": "={{ JSON.stringify({ pr: $('Summarise CI results').first().json.request.pr, reviewer: $('Summarise CI results').first().json.request.reviewer || 'l3.1', operatorW: $('Summarise CI results').first().json.request.operatorW }) }}"
       },
       "id": "5932a1d2-7fe3-591d-a72b-e09410cfe949",
       "name": "Multi-agent review: start",
@@ -468,205 +452,15 @@
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "9115b264-5fb7-5135-8a8b-a0f74803263f",
-              "leftValue": "={{ $json.request.reproduce === true && $json.mas.status === 'done' && ($json.mas.reviewer || 'l1') === 'l1' && ($json.mas.alerts || []).length > 0 }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "id": "42280d34-dc77-5803-98ec-387bdaa24e39",
-      "name": "Reproduce top finding?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        2980,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "http://mas-relay:8093/reproduce",
-        "options": {
-          "timeout": 30000,
-          "response": {
-            "response": {
-              "fullResponse": true,
-              "neverError": true
-            }
-          }
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ pr: $json.request.pr, alert_index: 1, operatorW: $json.request.operatorW }) }}"
-      },
-      "id": "7105546c-ceef-5bd4-a666-96b94cdb206e",
-      "name": "Reproduce: start",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        3180,
-        300
-      ],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "44b618d9-5e76-5461-8ffc-d495d71e6adf",
-              "leftValue": "={{ $json.statusCode === 202 && !!$json.body?.id }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "id": "3efe9527-26d4-50da-a7ed-5de19cdc0a92",
-      "name": "Reproduction started?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        3380,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "resume": "timeInterval",
-        "amount": 60,
-        "unit": "seconds"
-      },
-      "id": "07ef3075-4bb6-50c0-8c60-57e4f95f2d60",
-      "name": "Wait 60 s (reproduce)",
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        3580,
-        160
-      ],
-      "webhookId": "<WEBHOOK_ID_3>"
-    },
-    {
-      "parameters": {
-        "method": "GET",
-        "url": "=http://mas-relay:8093/reproduce/{{ $('Reproduce: start').first().json.body.id }}",
-        "options": {
-          "timeout": 30000,
-          "response": {
-            "response": {
-              "fullResponse": true,
-              "neverError": true
-            }
-          }
-        }
-      },
-      "id": "06cce7ee-9d4b-56e3-86b0-4778a6d5c3db",
-      "name": "Reproduce: poll",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        3780,
-        160
-      ],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "3941c15c-4fb4-584e-b0df-b2f63faddc1b",
-              "leftValue": "={{ ['done', 'dry-done', 'skipped', 'failed', 'refused', 'stopped'].includes($json.body?.status) || $runIndex >= 150 }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "id": "5ea85e0e-1482-5b64-bdc7-2836e08718d0",
-      "name": "Reproduction finished?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        3980,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "mode": "raw",
-        "jsonOutput": "={{ (() => {\n  const base = $('Review result').first().json;\n  let fa = null;\n  if ($('Reproduce: poll').isExecuted) {\n    const b = $('Reproduce: poll').last().json.body || {};\n    fa = { ...b };\n    if (!['done', 'dry-done', 'skipped', 'failed', 'refused', 'stopped'].includes(b.status)) fa.status = 'unfinished (' + (b.status || 'no answer') + ')';\n  } else if ($('Reproduce: start').isExecuted) {\n    const s = $('Reproduce: start').first().json;\n    fa = { status: 'not started', error: (s.body && s.body.error) || (s.error && (s.error.message || JSON.stringify(s.error))) || ('HTTP ' + s.statusCode) };\n  }\n  return { ...base, fa };\n})() }}",
-        "options": {}
-      },
-      "id": "178e4840-f3dd-5877-9b77-41aff293e174",
-      "name": "Reproduction result",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        4180,
-        300
-      ]
-    },
-    {
-      "parameters": {
         "language": "pythonNative",
-        "pythonCode": "# Evidence comment (draft)\n# Builds the markdown comment. It keeps measured facts (GitHub API, CI plan, executed jobs) apart from\n# model claims (impact reviewer). The comment is a DRAFT: the workflow stores it and never posts it.\n# Input: one item from \"Review result\" = {request, pr, files, ci_selection, ci, review, review_error, review_meta, trail}.\n# Output: {comment_md, file_name, summary}.\nitem = _items[0][\"json\"]\npr = item.get(\"pr\") or {}\nfiles = item.get(\"files\") or []\nsel = item.get(\"ci_selection\") or {}\nci = item.get(\"ci\") or {}\nreview = item.get(\"review\") or {}\nmeta = item.get(\"review_meta\") or {}\ntrail = item.get(\"trail\") or {}\nICON = {\"passed\": \"✅ passed\", \"failed\": \"❌ failed\", \"timed out\": \"⏱ timed out\", \"not finished\": \"⏳ not finished\",\n        \"not applicable\": \"➖ not applicable (CI script missing at this commit)\"}\n\n\ndef minutes(ms):\n    s = round((ms or 0) / 1000)\n    if s >= 60:\n        return f\"{s // 60} min {s % 60:02d} s\"\n    return f\"{(ms or 0) / 1000:.1f} s\" if s < 10 else f\"{s} s\"\n\n\ndef cell(text):\n    return str(text).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n\n\nauthor = pr.get(\"author\") or {}\nhead = (pr.get(\"headSha\") or \"\")[:10]\nlines = [\n    \"> **Draft only.** Made by the n8n workflow \\\"Agent PR check\\\". It is not posted to GitHub.\",\n    \"> Measured facts and model claims are in separate sections. The reviewer is advisory only.\",\n    \"\",\n    f\"## Agent PR check: #{pr.get('number')} {pr.get('title', '')}\",\n    \"\",\n    f\"Head `{head}` · author @{author.get('login')} ({author.get('type')}) · {len(files)} files, \"\n    f\"+{pr.get('additions', 0)} −{pr.get('deletions', 0)} · {pr.get('url', '')}\",\n    \"\",\n    \"### Measured and computed (no LLM)\",\n    \"\",\n]\n\nresults = ci.get(\"results\") or []\nstatus = ci.get(\"status\", \"not run\")\nselected = sel.get(\"selected\") or []\nskipped_steps = {e.get(\"key\"): e.get(\"skippedSteps\") or 0 for e in selected}\nfinished = [r for r in results if (r.get(\"outcome\") or r.get(\"status\")) in (\"passed\", \"failed\", \"timed out\", \"not applicable\")]\nnot_reached = ci.get(\"notReached\") or []\noutcomes = [(r.get(\"outcome\") or r.get(\"status\")) for r in results]\nci_clean = bool(selected) and status == \"done\" and not ci.get(\"unfinished\") and len(finished) == len(selected) and all(\n    o in (\"passed\", \"not applicable\") for o in outcomes) and \"passed\" in outcomes\nsetup_failure = ci.get(\"setupFailure\") or {}\nenv_failure = setup_failure.get(\"kind\") == \"environment\"\nif ci_clean:\n    verdict = \"✅ all selected jobs passed\"\nelif env_failure:\n    verdict = (\"⚠️ environment failure (not the PR): every job failed in under 60 s with the same last log line \"\n               f\"`{cell(setup_failure.get('line'))}`. These results say nothing about the PR\")\nelif setup_failure.get(\"kind\") == \"dependencies\":\n    verdict = (\"❌ setup failure: every job failed in under 60 s at the same point, and the PR changes dependency files, \"\n               f\"so the PR is a likely cause (`{cell(setup_failure.get('line'))}`)\")\nelse:   # say which: failed jobs, timed-out jobs, an unfinished run, or no job\n    names = lambda o: \", \".join(cell(r.get(\"name\")) for r in results if (r.get(\"outcome\") or r.get(\"status\")) == o)\n    n_failed = sum(1 for o in outcomes if o == \"failed\")\n    n_timeout = sum(1 for o in outcomes if o == \"timed out\")\n    parts = []\n    if n_failed:\n        parts.append(f\"{n_failed} of {len(selected)} jobs failed: {names('failed')}\")\n    if n_timeout:\n        parts.append(f\"{n_timeout} of {len(selected)} jobs timed out: {names('timed out')}\")\n    if status != \"done\" or ci.get(\"unfinished\") or len(finished) < len(selected):\n        parts.append(f\"the run did not finish ({len(finished)} of {len(selected)} jobs finished)\")\n    if not selected or not results:\n        parts.append(\"no job ran\")\n    if not parts:\n        parts.append(\"no selected job passed\")\n    verdict = \"❌ CI not clean: \" + \"; \".join(parts)\nlines += [\n    f\"**CI result here: {verdict}.** {len(finished)} of {len(selected)} selected jobs finished.\",\n    \"\",\n    f\"**CI plan** (code, no LLM: it reads n8n's GitHub workflow files; a plan, not a measurement): {sel.get('plannedTotal', 0)} jobs. \"\n    f\"{len(selected)} selected to run here, {len(sel.get('skipped') or [])} skipped by the cap or platform, \"\n    f\"{len(sel.get('notLocal') or [])} not run here (no local commands, e2e or GitHub API).\",\n    \"\",\n]\nif results:\n    lines += [f\"**Jobs run here** (throwaway containers on a checkout of `{head}`; run `{ci.get('runId', '')}`, status {status}):\", \"\",\n              \"| Job | Result | Time |\", \"| --- | --- | --- |\"]\n    for r in results:\n        result = ICON.get(r.get(\"outcome\") or r.get(\"status\"), cell(r.get(\"outcome\") or r.get(\"status\")))\n        if env_failure and (r.get(\"outcome\") or r.get(\"status\")) == \"failed\":\n            result = \"⚠️ failed (environment)\"\n        k = skipped_steps.get(r.get(\"key\"), 0)\n        if k:\n            result += f\" ({k} steps skipped)\"\n        lines.append(f\"| {cell(r.get('name'))} | {result} | {minutes(r.get('durationMs'))} |\")\n    lines.append(\"\")\nelse:\n    lines += [f\"**Jobs run here:** none (status: {status}{', ' + str(ci.get('error')) if ci.get('error') else ''}).\", \"\"]\nif ci.get(\"unfinished\"):\n    lines += [\"⚠️ The run did not finish inside the time limit. Results above are partial.\", \"\"]\nif ci.get(\"nodePinMissing\"):\n    lines += [\"⚠️ **Node pin not found** in the checkout: install or build failed on the image's Node. \"\n              \"The failure can come from a Node version mismatch, not from the PR.\", \"\"]\nif not_reached:\n    lines += [\"**Selected but not reached** (run unfinished or stopped): \" + \", \".join(cell(n) for n in not_reached), \"\"]\nif any(skipped_steps.values()):\n    lines += [\"\\\"steps skipped\\\" = steps of the GitHub job that call external actions or only report; they did not run here.\", \"\"]\n\nfailed = [r for r in results if (r.get(\"outcome\") or r.get(\"status\")) == \"failed\"]\nfor r in failed:\n    tail = \"\\n\".join(str(r.get(\"logTail\") or \"\").rstrip().split(\"\\n\")[-15:])\n    lines += [f\"<details><summary>Log tail: {cell(r.get('name'))}</summary>\", \"\", \"```text\", tail, \"```\", \"\", \"</details>\", \"\"]\n\nnot_run = (sel.get(\"skipped\") or []) + (sel.get(\"notLocal\") or [])\nif not_run:\n    lines += [\"<details><summary>Not run here, with reason (\" + str(len(not_run)) + \")</summary>\", \"\"]\n    for s in not_run:\n        lines.append(f\"- {cell(s.get('name') or s.get('key'))}: {cell(s.get('reason'))}\")\n    lines += [\"\", \"</details>\", \"\"]\n\ndef diff_lines(patch):\n    # New-file line numbers that the diff shows (context and added lines), as in \"Reviewer input\".\n    shown, new_line = set(), 0\n    for line in (patch or \"\").split(\"\\n\"):\n        if line.startswith(\"@@\"):\n            plus = line.split(\"+\", 1)[1] if \"+\" in line else \"0\"\n            start = plus.split(\" \", 1)[0].split(\",\", 1)[0]\n            new_line = int(start) if start.isdigit() else 0\n        elif not (line.startswith(\"-\") or line.startswith(\"\\\\\")):\n            shown.add(new_line)\n            new_line += 1\n    return shown\n\n\nshown_lines = {f.get(\"filename\"): diff_lines(f.get(\"patch\")) for f in files}\n\n\ndef location_ok(r):\n    line = r.get(\"line\")\n    if r.get(\"file\") not in shown_lines or isinstance(line, bool) or not isinstance(line, int):\n        return False\n    return not shown_lines[r.get(\"file\")] or line in shown_lines[r.get(\"file\")]\n\n\n# ---- Multi-agent review part. build_agent_pr_check_mas.py appends this to the CI part of evidence_comment.py (all lines before\n# its \"Model claims\" section), so the CI section stays the same code as in \"Agent PR check\".\n# Input item: the CI part fields + mas (GET /review/<id> of mas-service) + fa (GET /reproduce/<id>, or null).\n# Output: {comment_md, file_name, summary}.\nmas = item.get(\"mas\") or {}\nfa = item.get(\"fa\")\nmstatus = mas.get(\"status\") or \"not started\"\nlimits = sel.get(\"limits\") or {}\nalerts = mas.get(\"alerts\") if isinstance(mas.get(\"alerts\"), list) else []\nl3 = mas.get(\"reviewer\") == \"l3.1\"   # reviewer l3.1: alerts = test-backed top alerts; untested = the rest (folded)\nuntested = mas.get(\"untested\") if isinstance(mas.get(\"untested\"), list) else []\nWF_NAME = \"Agent PR check: multi-agent review\"\nlines = [l.replace(\"Made by the n8n workflow \\\"Agent PR check\\\".\", f\"Made by the n8n workflow \\\"{WF_NAME}\\\".\")\n         .replace(\"The reviewer is advisory only.\", \"The multi-agent review is advisory only.\")\n         .replace(\"## Agent PR check:\", \"## Agent PR check (multi-agent review):\")\n         .replace(\"### Measured and computed (no LLM)\", \"### CI measured (no LLM)\") for l in lines]\n# Every stub path gets the banner: a stub review, a stub reproduction, or a stub note from mas-service --stub.\nstub = (mas.get(\"stub\") is True or (fa or {}).get(\"stub\") is True or \"STUB\" in str(mas.get(\"note\") or \"\")\n        or \"STUB\" in str((fa or {}).get(\"note\") or \"\"))\nSTATUS = {\"done\": \"finished\", \"dry-done\": \"dry run (the service ran without paid agents)\", \"skipped\": \"skipped\",\n          \"failed\": \"failed\", \"refused\": \"refused\", \"stopped\": \"stopped (quota)\", \"not started\": \"not started\"}\nVERDICT = {\"CONFIRMED_BY_EXECUTION\": \"test fails on PR, passes on base\", \"REFUTED\": \"disproved\",\n           \"UNREFUTED\": \"not disproved, not tested\"}\nROLE = {\"GEN-1\": \"general\", \"GEN-2\": \"general\", \"L-contracts\": \"broken contracts\", \"L-logic\": \"wrong logic\", \"GEN-fill\": \"coverage fill\"}\nCHECK = {\"a_reproduced\": \"reproduced\", \"b_oracle_ok\": \"expected behaviour quoted from n8n files\",\n         \"c_entry_point\": \"reached from a real entry point\", \"d_tier_t1_t2\": \"needs only a common setup\"}\nplain = lambda st: STATUS.get(st, st)\n\n\ndef first_int(x):\n    s = str(x if x is not None else \"\").split(\"-\")[0].strip()\n    return int(s) if s.isdigit() else None\n\n\ndef usd(x):\n    try:\n        return f\"${float(x):.2f}\"\n    except (TypeError, ValueError):\n        return None\n\n\ndef agents(n):\n    return f\"{n} independent agent\" + (\"\" if n == 1 else \"s\")\n\n\ndef tag_of(a):\n    rr = a.get(\"rerun\") or {}\n    if a.get(\"confirmed_by_execution\") is True and rr.get(\"kind\") == \"new_feature\":\n        return (\"measured\", \"**Measured (new behaviour):** a test that a second agent wrote fails with an assertion on the PR; on the \"\n                \"base it does not fail with the same assertion. Our harness ran it again 2 times, with the same result. That the \"\n                \"test checks this finding is a model claim.\")\n    if a.get(\"confirmed_by_execution\") is True:\n        return (\"measured\", \"**Measured (regression):** a test that a second agent wrote fails with an assertion on the PR and \"\n                \"passes on the base. Our harness ran it again 2 times, with the same result. That the test checks this finding \"\n                \"is a model claim.\")\n    if a.get(\"verdict\") == \"CONFIRMED_BY_EXECUTION\":\n        return (\"model claim\", \"Model claim: the second agent said its test confirms it, but our harness re-run did not \"\n                f\"reproduce it ({cell(rr.get('why') or 'no reason given')}).\")\n    return (\"model claim\", \"Model claim: a second agent tried to disprove it and did not; no test was run for it.\")\n\n\nconfirmed = alerts if l3 else [a for a in alerts if a.get(\"confirmed_by_execution\") is True]\nfa_reproduced = bool(fa) and fa.get(\"status\") == \"done\" and fa.get(\"reproduced\") is True\n\n# ---- 3-line summary at the top (after the title and head lines)\nreq = item.get(\"request\") or {}\ndry_ci = bool(req.get(\"onlyJobs\"))\nci_line = (f\"DRY RUN: {len(results)} of {sel.get('plannedTotal', 0)} CI jobs ran here (onlyJobs). \" if dry_ci else \"\") + \\\n    f\"{verdict} ({len(finished)} of {len(selected)} selected jobs finished)\"\nif l3 and mstatus == \"done\" and (alerts or untested):\n    a0, t0 = (alerts[0], \"measured: test \" + str(alerts[0].get(\"replay\") or \"fails on PR\")) if alerts else (untested[0], \"no tier-T test\")\n    top_line = f\"{cell(str(a0.get('problem') or '')[:140])} at `{a0.get('file')}:{a0.get('line')}` ({cell(t0)})\"\nelif mstatus == \"done\" and alerts:\n    a0 = alerts[0]\n    t0 = tag_of(a0)[0]\n    if t0 != \"measured\" and fa_reproduced:\n        t0 = \"model claim; its reproduction test fails on the PR (measured)\"\n    top_line = f\"{cell(str(a0.get('claim') or '')[:140])} at `{a0.get('file')}:{a0.get('line')}` ({t0})\"\nelif mstatus == \"done\":\n    top_line = \"none (no finding passed the alert rule)\"\nelse:\n    top_line = f\"no review result ({plain(mstatus)})\"\ncosts = [f\"review {usd(mas.get('usd'))}\" if usd(mas.get(\"usd\")) else None,\n         f\"reproduction {usd(fa.get('usd'))}\" if fa and usd(fa.get(\"usd\")) else None]\ncost_line = (\", \".join(c for c in costs if c) + \" (subscription, CLI list price)\") if any(costs) else \"no paid model call\"\nhead_i = next((i for i, l in enumerate(lines) if l.startswith(\"Head `\")), len(lines) - 1)\nlines[head_i + 1:head_i + 1] = [\"\", \"**Summary**\", f\"- CI: {ci_line}\", f\"- Top finding: {top_line}\", f\"- Cost: {cost_line}\"]\nif stub:\n    lines = [\"> ⚠️ **STUB – not a real run.** The review and reproduction parts are fixed test answers of the stub service.\", \"\"] + lines\n\nTIER = {\"T\": \"test fails on PR\", \"U\": \"test not fully proven\", \"R\": \"code trace, no test\"}\n\n\ndef fence(code):\n    run, best = 0, 0\n    for ch in code:\n        run = run + 1 if ch == \"`\" else 0\n        best = max(best, run)\n    return \"`\" * max(3, best + 1)\n\n\ndef lang(path):\n    ext = str(path or \"\").rsplit(\".\", 1)[-1].lower()\n    return {\"ts\": \"ts\", \"tsx\": \"tsx\", \"js\": \"js\", \"mjs\": \"js\", \"cjs\": \"js\", \"vue\": \"vue\", \"sh\": \"bash\"}.get(ext, \"\")\n\n\nif l3:\n    lines += [\"### Test-backed findings (reviewer l3.1)\" + (\" – STUB, not a real run\" if stub else \"\"), \"\"]\nelse:\n    lines += [\"### Multi-agent review: findings\" + (\" – STUB, not a real run\" if stub else \"\"), \"\"]\nif l3 and mstatus == \"done\":\n    lines += [f\"{mas.get('n_ideas', 0)} ideas from the review agents; {mas.get('n_alerts_all', len(alerts) + len(untested))} passed \"\n              f\"the show rule. {len(alerts)} of the top 3 {'has' if len(alerts) == 1 else 'have'} a test that our harness ran on the PR and on its base (measured). \"\n              \"An agent wrote each test; that the test checks the finding is a model claim.\", \"\"]\n    if not alerts:\n        lines += [\"No finding has a test that fails on the PR. This does not prove that the change is safe.\", \"\"]\n    for i, a in enumerate(alerts[:3], 1):\n        where = f\"`{a.get('file')}:{a.get('line')}`\" if a.get(\"file\") else \"(no location)\"\n        if not location_ok({\"file\": a.get(\"file\"), \"line\": first_int(a.get(\"line\"))}):\n            where += \" ⚠️ location not in diff\"\n        lines += [f\"{i}. **{cell(str(a.get('problem') or '')[:400])}** at {where}\" + (f\" (impact: {cell(a.get('impact'))})\" if a.get(\"impact\") else \"\"),\n                  f\"   - Test: `{cell(a.get('test_rel') or a.get('test_file') or '?')}`\",\n                  f\"   - Result (measured, our harness): {cell(a.get('replay') or 'fails on PR')}\"]\n        sig = [x for x in a.get(\"signature\") or [] if x][:2]\n        if sig:\n            lines.append(\"   - Failure: \" + \"; \".join(f\"`{cell(x)[:160]}`\" for x in sig))\n        code = a.get(\"test_code\")\n        if code:\n            f = fence(code)\n            more = f\" (first 40 of {a.get('test_lines')} lines)\" if (a.get(\"test_lines\") or 0) > 40 else \"\"\n            lines += [f\"   - Test code{more}:\", \"\", f\"   {f}{lang(a.get('test_rel'))}\"] + \\\n                     [(\"   \" + l) if l else \"\" for l in code.split(\"\\n\")] + [f\"   {f}\"]\n        else:\n            lines.append(\"   - Test code: not found in the run dir.\")\n        lines.append(\"\")\n    lines += [\"<details>\", f\"<summary>Untested findings ({len(untested)})</summary>\", \"\"]\n    if not untested:\n        lines.append(\"None.\")\n    for u in untested:\n        lines.append(f\"- {TIER.get(u.get('tier'), 'other')}\"\n                     + (\" (below the top 3)\" if u.get(\"why\") == \"below the top 3\" else \"\")\n                     + f\": `{u.get('file')}:{u.get('line')}` {cell(str(u.get('problem') or '')[:200])}\")\n    lines += [\"\", \"</details>\", \"\"]\nelif mstatus != \"done\":\n    lines += [f\"No review result: **{cell(plain(mstatus))}**\" + (f\" ({cell(mas.get('error'))})\" if mas.get(\"error\") else \"\") + \".\", \"\"]\n    if mstatus == \"dry-done\" and l3:\n        plan = mas.get(\"plan\") or {}\n        lines += [\"It fetched and prepared the PR and computed the l3.1 plan only\"\n                  + (f\": {len(plan.get('jobs') or [])} review agents ({cell(', '.join(plan.get('jobs') or []))})\" if plan.get(\"jobs\") else \"\")\n                  + \".\", \"\"]\n    elif mstatus == \"dry-done\":\n        plan = mas.get(\"plan\") or {}\n        bits = [f\"{plan['hunks']} diff hunks\" if plan.get(\"hunks\") is not None else None,\n                (\"agents: \" + \", \".join(sorted({ROLE.get(r, r) for r in plan.get(\"lenses\") or []}))) if plan.get(\"lenses\") else None,\n                (\"test runner checks: \" + \", \".join(f\"{k} {str(v).lower()}\" for k, v in sorted((plan.get(\"probes\") or {}).items())))\n                if plan.get(\"probes\") else None]\n        lines += [\"It fetched and prepared the PR and computed the plan only\" + (\": \" + \"; \".join(b for b in bits if b) if any(bits) else \"\")\n                  + \".\", \"\"]\n    if mas.get(\"note\") and mstatus != \"dry-done\":\n        lines += [f\"Note: {cell(mas.get('note'))}.\", \"\"]\n    if mas.get(\"unfinished\"):\n        lines += [\"⚠️ The workflow stopped polling before the review job ended.\", \"\"]\nelse:\n    roles = sorted({ROLE.get(r, r) for r in mas.get(\"lenses\") or []})\n    counts = mas.get(\"verdict_counts\") or {}\n    checks = \", \".join(f\"{v} {VERDICT.get(k, 'no verdict')}\" for k, v in sorted(counts.items()))\n    lines += [f\"{mas.get('n_candidates', 0)} candidate findings from the review agents ({', '.join(roles)}); \"\n              f\"{mas.get('n_unique', 0)} after merging duplicates.\"\n              + (f\" Second-agent checks: {checks}.\" if checks else \"\")\n              + f\" {mas.get('n_alertable', len(alerts))} findings pass the alert rule; the top 3 are below.\", \"\",\n              \"Each finding is a **model claim**, except where it says **Measured**.\", \"\"]\n    if mas.get(\"void_by_audit\"):\n        lines += [f\"⚠️ The sandbox audit flagged the run ({cell(', '.join(mas.get('audit') or []))}). All findings of a flagged \"\n                  \"run are withheld.\", \"\"]\n    if not alerts:\n        lines += [\"No finding passed the alert rule. This does not prove that the change is safe.\", \"\"]\n    for a in alerts[:3]:\n        where = f\"`{a.get('file')}:{a.get('line')}`\" if a.get(\"file\") else \"(no location)\"\n        if not location_ok({\"file\": a.get(\"file\"), \"line\": first_int(a.get(\"line\"))}):\n            where += \" ⚠️ location not in diff\"\n        fam = a.get(\"families\")\n        lines += [f\"{a.get('rank')}. **{cell(str(a.get('claim') or '')[:300])}** at {where} \"\n                  f\"(score {float(a.get('score') or 0):.0f}\" + (f\", found by {agents(int(fam))}\" if isinstance(fam, int) else \"\") + \")\"]\n        if a.get(\"trigger\"):\n            lines.append(f\"   - Trigger: {cell(str(a.get('trigger'))[:300])}\")\n        if a.get(\"wrong_outcome\"):\n            lines.append(f\"   - Wrong outcome: {cell(str(a.get('wrong_outcome'))[:300])}\")\n        lines.append(f\"   - {tag_of(a)[1]}\")\n    if alerts:\n        lines.append(\"\")\n\nlines += [\"#### Reproduction of the top finding\", \"\"]\nif l3:\n    lines += [\"Not used: reviewer l3.1 writes and runs a test for each finding itself (see above).\", \"\"]\nelif fa is None and req.get(\"reproduce\") is True:\n    lines += [\"Requested, but not started: the review has no finished result with a finding.\", \"\"]\nelif fa is None:\n    lines += [\"Not requested. Send `\\\"reproduce\\\": true` to start it (one agent, max $6).\", \"\"]\nelif fa.get(\"status\") != \"done\":\n    lines += [f\"No reproduction result: **{cell(plain(fa.get('status') or 'not started'))}**\"\n              + (f\" ({cell(fa.get('error'))})\" if fa.get(\"error\") else \"\") + \".\", \"\"]\nelse:\n    sig = fa.get(\"signature\") or []\n    kind = {\"regression\": \"regression: fails on the PR, passes on the base\",\n            \"new_feature\": \"new behaviour: fails on the PR, not with the same assertion on the base\"}.get(fa.get(\"kind\"))\n    if fa_reproduced:\n        lines += [\"**Measured: the reproduction test fails as expected.** One agent wrote the test\"\n                  + (f\" `{cell(fa.get('test_file'))}`\" if fa.get(\"test_file\") else \"\")\n                  + f\". Our harness ran it {fa.get('n_runs') or 2} times on the PR and on its base\"\n                  + (f\" ({kind})\" if kind else \"\") + \". That this test checks the finding is a model claim.\"]\n        if sig:\n            lines += [\"\", \"Failure signature: \" + \"; \".join(f\"`{cell(s)[:160]}`\" for s in sig[:4])]\n    else:\n        lines += [f\"Not reproduced by our harness ({cell(fa.get('why') or 'no reason given')}).\"\n                  + (f\" The agent said: {cell(fa.get('verifier_result'))} (model claim).\" if fa.get(\"verifier_result\") else \"\")]\n    crit = fa.get(\"criteria\") or {}\n    checks = \", \".join(f\"{CHECK.get(k, k)} {'yes' if v else 'no'}\" for k, v in crit.items())\n    lines += [\"\", f\"Expected-behaviour check (code): {'ok' if fa.get('oracle_ok') else 'not ok'}.\" + (f\" Checks: {checks}.\" if checks else \"\"), \"\"]\n\nsrc = {\"merge-ref\": \"GitHub's merge ref of the PR (the head merged into the base when the service fetched it).\",\n       \"merge-commit\": \"the merge commit of the PR on the base branch.\",\n       \"head-on-merge-base\": \"the PR head on its merge base (GitHub had no merge ref).\"}.get(mas.get(\"source\"))\nlines += [\n    \"### Not checked\",\n    \"\",\n] + ([f\"- Only {len(files)} of {pr.get('changedFiles')} changed files were fetched (GitHub API page limit).\"]\n     if (pr.get(\"changedFiles\") or 0) > len(files) else []) + [\n    \"- CI jobs in the two lists above, including e2e tests and Docker image builds. CI ran on the PR head commit, not on the merge commit.\",\n    \"- Job steps that call external actions or only report (\\\"steps skipped\\\" in the table). Cache integrity of the shared pnpm store and turbo cache.\",\n    \"- The CI plan uses n8n's current workflow files, not always the files at the PR's base commit.\",\n] + ([f\"- The multi-agent review reads {src}\"] if src else []) + ([\n    \"- Findings in the folded list: no test of them passed our checks, or they are below the top 3. Ideas that no test \"\n    \"reproduced and ideas that the cost cap stopped.\",\n] if l3 else [\n    \"- Findings marked \\\"not disproved\\\": no test was run for them. Findings below the top 3, disproved findings, and findings \"\n    \"that no second agent checked.\",\n]) + ([f\"- Diff hunks that no general agent marked as checked: {mas.get('unchecked_hunks')}.\"]\n     if isinstance(mas.get(\"unchecked_hunks\"), int) else []) + (\n    [f\"- Agents stopped by the cost cap or the time limit (their findings are missing or not checked): \"\n     f\"{cell(', '.join(mas.get('capped_agents') or []))}.\"] if mas.get(\"capped_agents\") else []) + [\n] + ([] if l3 else [\"- Reproduction runs only for the top finding and only on request.\"]) + [\n    \"- The merge decision. This draft does not approve or block the PR.\",\n    \"\",\n    \"### Trail\",\n    \"\",\n]\njob = [f\"job {mas['id']}\" if mas.get(\"id\") else None, f\"key {mas['key']}\" if mas.get(\"key\") else None,\n       f\"commit `{str(mas['sha'])[:10]}`\" if mas.get(\"sha\") else None,\n       f\"cost {usd(mas.get('usd'))} (CLI list price, subscription)\" if usd(mas.get(\"usd\")) else None,\n       f\"time {mas['secs']} s\" if mas.get(\"secs\") is not None else None,\n       f\"prompt {mas['prompt_sha']}\" if mas.get(\"prompt_sha\") else None, f\"run.py {mas['run_sha']}\" if mas.get(\"run_sha\") else None,\n       f\"reviewer l3.1, code {mas['code_sha']}\" if l3 and mas.get(\"code_sha\") else None]\nif any(job):\n    lines.append(\"- Multi-agent review: \" + \", \".join(j for j in job if j))\nqw = (mas.get(\"quota_start\") or {}).get(\"W\")\nif l3:\n    lines.append(f\"- Limits: ${mas.get('cap_usd', 14)} per PR (reserve-based: $13 for agents and provers, $1 for duplicate \"\n                 f\"checks); capped agents: {cell(', '.join(mas.get('capped_agents') or [])) or 'none'}\"\n                 + (f\"; weekly quota at start {qw:.2f}\" if isinstance(qw, (int, float)) else \"\"))\nelse:\n    lines.append(f\"- Limits: ${mas.get('cap_usd', 40)} per PR (reserve-based; agents, duplicate merging and reproduction count); \"\n             f\"${mas.get('agent_usd', 6)} per agent (as evaluated); capped agents: \"\n             f\"{cell(', '.join(mas.get('capped_agents') or [])) or 'none'}\" + (f\"; weekly quota at start {qw:.2f}\" if isinstance(qw, (int, float)) else \"\"))\nif fa:\n    fj = [f\"job {fa['id']}\" if fa.get(\"id\") else None, f\"cost {usd(fa.get('usd'))}\" if usd(fa.get(\"usd\")) else None,\n          f\"item {(fa.get('item') or {}).get('id')}\" if (fa.get(\"item\") or {}).get(\"id\") else None]\n    if any(fj):\n        lines.append(\"- Reproduction: \" + \", \".join(j for j in fj if j))\nif limits:\n    lines.append(f\"- CI limits: max {limits.get('maxJobs')} jobs, budget {limits.get('budgetMinutes')} min, \"\n                 f\"max {limits.get('jobTimeoutMinutes')} min per job\")\nif trail.get(\"execution\"):\n    lines.append(f\"- n8n execution {trail.get('execution')}\" + (f\", started {trail.get('startedAt')}\" if trail.get(\"startedAt\") else \"\"))\n\nstamp = \"\".join(ch for ch in str(trail.get(\"startedAt\", \"\")) if ch.isdigit())[:14] or \"run\"\nsummary = {\n    \"pr\": pr.get(\"number\"),\n    \"jobsRun\": len(results),\n    \"jobsFailed\": [r.get(\"name\") for r in failed],\n    \"notReached\": not_reached,\n    \"ciClean\": ci_clean,\n    \"envFailure\": env_failure,\n    \"ciStatus\": status,\n    \"stub\": stub,\n    \"masStatus\": mstatus,\n    \"masAnswered\": mstatus == \"done\",\n    \"masAlerts\": len(alerts),\n    \"masConfirmedByExecution\": len(confirmed),\n    \"dryRun\": mstatus == \"dry-done\" or dry_ci,\n    \"faStatus\": fa.get(\"status\") if fa else None,\n    \"faReproduced\": fa_reproduced,\n}\nprefix = \"STUB-\" if stub else \"DRY-\" if mstatus == \"dry-done\" else \"\"\nreturn [{\"json\": {\"comment_md\": \"\\n\".join(lines) + \"\\n\", \"file_name\": f\"{prefix}pr-{pr.get('number')}-mas-{stamp}.md\",\n                  \"summary\": summary}}]\n"
+        "pythonCode": "# Evidence comment (draft)\n# Builds the markdown comment. It keeps measured facts (GitHub API, CI plan, executed jobs) apart from\n# model claims (impact reviewer). The comment is a DRAFT: the workflow stores it and never posts it.\n# Input: one item from \"Review result\" = {request, pr, files, ci_selection, ci, review, review_error, review_meta, trail}.\n# Output: {comment_md, file_name, summary}.\nitem = _items[0][\"json\"]\npr = item.get(\"pr\") or {}\nfiles = item.get(\"files\") or []\nsel = item.get(\"ci_selection\") or {}\nci = item.get(\"ci\") or {}\nreview = item.get(\"review\") or {}\nmeta = item.get(\"review_meta\") or {}\ntrail = item.get(\"trail\") or {}\nICON = {\"passed\": \"✅ passed\", \"failed\": \"❌ failed\", \"timed out\": \"⏱ timed out\", \"not finished\": \"⏳ not finished\",\n        \"not applicable\": \"➖ not applicable (CI script missing at this commit)\"}\n\n\ndef minutes(ms):\n    s = round((ms or 0) / 1000)\n    if s >= 60:\n        return f\"{s // 60} min {s % 60:02d} s\"\n    return f\"{(ms or 0) / 1000:.1f} s\" if s < 10 else f\"{s} s\"\n\n\ndef cell(text):\n    return str(text).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \")\n\n\nauthor = pr.get(\"author\") or {}\nhead = (pr.get(\"headSha\") or \"\")[:10]\nlines = [\n    \"> **Draft only.** Made by the n8n workflow \\\"Agent PR check\\\". It is not posted to GitHub.\",\n    \"> Measured facts and model claims are in separate sections. The reviewer is advisory only.\",\n    \"\",\n    f\"## Agent PR check: #{pr.get('number')} {pr.get('title', '')}\",\n    \"\",\n    f\"Head `{head}` · author @{author.get('login')} ({author.get('type')}) · {len(files)} files, \"\n    f\"+{pr.get('additions', 0)} −{pr.get('deletions', 0)} · {pr.get('url', '')}\",\n    \"\",\n    \"### Measured and computed (no LLM)\",\n    \"\",\n]\n\nresults = ci.get(\"results\") or []\nstatus = ci.get(\"status\", \"not run\")\nselected = sel.get(\"selected\") or []\nskipped_steps = {e.get(\"key\"): e.get(\"skippedSteps\") or 0 for e in selected}\nfinished = [r for r in results if (r.get(\"outcome\") or r.get(\"status\")) in (\"passed\", \"failed\", \"timed out\", \"not applicable\")]\nnot_reached = ci.get(\"notReached\") or []\noutcomes = [(r.get(\"outcome\") or r.get(\"status\")) for r in results]\nci_clean = bool(selected) and status == \"done\" and not ci.get(\"unfinished\") and len(finished) == len(selected) and all(\n    o in (\"passed\", \"not applicable\") for o in outcomes) and \"passed\" in outcomes\nsetup_failure = ci.get(\"setupFailure\") or {}\nenv_failure = setup_failure.get(\"kind\") == \"environment\"\nif ci_clean:\n    verdict = \"✅ all selected jobs passed\"\nelif env_failure:\n    verdict = (\"⚠️ environment failure (not the PR): every job failed in under 60 s with the same last log line \"\n               f\"`{cell(setup_failure.get('line'))}`. These results say nothing about the PR\")\nelif setup_failure.get(\"kind\") == \"dependencies\":\n    verdict = (\"❌ setup failure: every job failed in under 60 s at the same point, and the PR changes dependency files, \"\n               f\"so the PR is a likely cause (`{cell(setup_failure.get('line'))}`)\")\nelse:   # say which: failed jobs, timed-out jobs, an unfinished run, or no job\n    names = lambda o: \", \".join(cell(r.get(\"name\")) for r in results if (r.get(\"outcome\") or r.get(\"status\")) == o)\n    n_failed = sum(1 for o in outcomes if o == \"failed\")\n    n_timeout = sum(1 for o in outcomes if o == \"timed out\")\n    parts = []\n    if n_failed:\n        parts.append(f\"{n_failed} of {len(selected)} jobs failed: {names('failed')}\")\n    if n_timeout:\n        parts.append(f\"{n_timeout} of {len(selected)} jobs timed out: {names('timed out')}\")\n    if status != \"done\" or ci.get(\"unfinished\") or len(finished) < len(selected):\n        parts.append(f\"the run did not finish ({len(finished)} of {len(selected)} jobs finished)\")\n    if not selected or not results:\n        parts.append(\"no job ran\")\n    if not parts:\n        parts.append(\"no selected job passed\")\n    verdict = \"❌ CI not clean: \" + \"; \".join(parts)\nlines += [\n    f\"**CI result here: {verdict}.** {len(finished)} of {len(selected)} selected jobs finished.\",\n    \"\",\n    f\"**CI plan** (code, no LLM: it reads n8n's GitHub workflow files; a plan, not a measurement): {sel.get('plannedTotal', 0)} jobs. \"\n    f\"{len(selected)} selected to run here, {len(sel.get('skipped') or [])} skipped by the cap or platform, \"\n    f\"{len(sel.get('notLocal') or [])} not run here (no local commands, e2e or GitHub API).\",\n    \"\",\n]\nif results:\n    lines += [f\"**Jobs run here** (throwaway containers on a checkout of `{head}`; run `{ci.get('runId', '')}`, status {status}):\", \"\",\n              \"| Job | Result | Time |\", \"| --- | --- | --- |\"]\n    for r in results:\n        result = ICON.get(r.get(\"outcome\") or r.get(\"status\"), cell(r.get(\"outcome\") or r.get(\"status\")))\n        if env_failure and (r.get(\"outcome\") or r.get(\"status\")) == \"failed\":\n            result = \"⚠️ failed (environment)\"\n        k = skipped_steps.get(r.get(\"key\"), 0)\n        if k:\n            result += f\" ({k} steps skipped)\"\n        lines.append(f\"| {cell(r.get('name'))} | {result} | {minutes(r.get('durationMs'))} |\")\n    lines.append(\"\")\nelse:\n    lines += [f\"**Jobs run here:** none (status: {status}{', ' + str(ci.get('error')) if ci.get('error') else ''}).\", \"\"]\nif ci.get(\"unfinished\"):\n    lines += [\"⚠️ The run did not finish inside the time limit. Results above are partial.\", \"\"]\nif ci.get(\"nodePinMissing\"):\n    lines += [\"⚠️ **Node pin not found** in the checkout: install or build failed on the image's Node. \"\n              \"The failure can come from a Node version mismatch, not from the PR.\", \"\"]\nif not_reached:\n    lines += [\"**Selected but not reached** (run unfinished or stopped): \" + \", \".join(cell(n) for n in not_reached), \"\"]\nif any(skipped_steps.values()):\n    lines += [\"\\\"steps skipped\\\" = steps of the GitHub job that call external actions or only report; they did not run here.\", \"\"]\n\nfailed = [r for r in results if (r.get(\"outcome\") or r.get(\"status\")) == \"failed\"]\nfor r in failed:\n    tail = \"\\n\".join(str(r.get(\"logTail\") or \"\").rstrip().split(\"\\n\")[-15:])\n    lines += [f\"<details><summary>Log tail: {cell(r.get('name'))}</summary>\", \"\", \"```text\", tail, \"```\", \"\", \"</details>\", \"\"]\n\nnot_run = (sel.get(\"skipped\") or []) + (sel.get(\"notLocal\") or [])\nif not_run:\n    lines += [\"<details><summary>Not run here, with reason (\" + str(len(not_run)) + \")</summary>\", \"\"]\n    for s in not_run:\n        lines.append(f\"- {cell(s.get('name') or s.get('key'))}: {cell(s.get('reason'))}\")\n    lines += [\"\", \"</details>\", \"\"]\n\ndef diff_lines(patch):\n    # New-file line numbers that the diff shows (context and added lines), as in \"Reviewer input\".\n    shown, new_line = set(), 0\n    for line in (patch or \"\").split(\"\\n\"):\n        if line.startswith(\"@@\"):\n            plus = line.split(\"+\", 1)[1] if \"+\" in line else \"0\"\n            start = plus.split(\" \", 1)[0].split(\",\", 1)[0]\n            new_line = int(start) if start.isdigit() else 0\n        elif not (line.startswith(\"-\") or line.startswith(\"\\\\\")):\n            shown.add(new_line)\n            new_line += 1\n    return shown\n\n\nshown_lines = {f.get(\"filename\"): diff_lines(f.get(\"patch\")) for f in files}\n\n\ndef location_ok(r):\n    line = r.get(\"line\")\n    if r.get(\"file\") not in shown_lines or isinstance(line, bool) or not isinstance(line, int):\n        return False\n    return not shown_lines[r.get(\"file\")] or line in shown_lines[r.get(\"file\")]\n\n\n# ---- Multi-agent review part. build_agent_pr_check_mas.py appends this to the CI part of evidence_comment.py (all lines before\n# its \"Model claims\" section), so the CI section stays the same code as in \"Agent PR check\".\n# Input item: the CI part fields + mas (GET /review/<id> of mas-service).\n# Output: {comment_md, file_name, summary}.\nmas = item.get(\"mas\") or {}\nmstatus = mas.get(\"status\") or \"not started\"\nlimits = sel.get(\"limits\") or {}\nalerts = mas.get(\"alerts\") if isinstance(mas.get(\"alerts\"), list) else []\nl3 = mas.get(\"reviewer\") == \"l3.1\"   # reviewer l3.1: alerts = test-backed top alerts; untested = the rest (folded)\nuntested = mas.get(\"untested\") if isinstance(mas.get(\"untested\"), list) else []\nWF_NAME = \"Agent PR check: multi-agent review\"\nlines = [l.replace(\"Made by the n8n workflow \\\"Agent PR check\\\".\", f\"Made by the n8n workflow \\\"{WF_NAME}\\\".\")\n         .replace(\"The reviewer is advisory only.\", \"The multi-agent review is advisory only.\")\n         .replace(\"## Agent PR check:\", \"## Agent PR check (multi-agent review):\")\n         .replace(\"### Measured and computed (no LLM)\", \"### CI measured (no LLM)\") for l in lines]\n# Every stub path gets the banner: a stub review or a stub note from mas-service --stub.\nstub = mas.get(\"stub\") is True or \"STUB\" in str(mas.get(\"note\") or \"\")\nSTATUS = {\"done\": \"finished\", \"dry-done\": \"dry run (the service ran without paid agents)\", \"skipped\": \"skipped\",\n          \"failed\": \"failed\", \"refused\": \"refused\", \"stopped\": \"stopped (quota)\", \"not started\": \"not started\"}\nVERDICT = {\"CONFIRMED_BY_EXECUTION\": \"test fails on PR, passes on base\", \"REFUTED\": \"disproved\",\n           \"UNREFUTED\": \"not disproved, not tested\"}\nROLE = {\"GEN-1\": \"general\", \"GEN-2\": \"general\", \"L-contracts\": \"broken contracts\", \"L-logic\": \"wrong logic\", \"GEN-fill\": \"coverage fill\"}\nplain = lambda st: STATUS.get(st, st)\n\n\ndef first_int(x):\n    s = str(x if x is not None else \"\").split(\"-\")[0].strip()\n    return int(s) if s.isdigit() else None\n\n\ndef usd(x):\n    try:\n        return f\"${float(x):.2f}\"\n    except (TypeError, ValueError):\n        return None\n\n\ndef agents(n):\n    return f\"{n} independent agent\" + (\"\" if n == 1 else \"s\")\n\n\ndef tag_of(a):\n    rr = a.get(\"rerun\") or {}\n    if a.get(\"confirmed_by_execution\") is True and rr.get(\"kind\") == \"new_feature\":\n        return (\"measured\", \"**Measured (new behaviour):** a test that a second agent wrote fails with an assertion on the PR; on the \"\n                \"base it does not fail with the same assertion. Our harness ran it again 2 times, with the same result. That the \"\n                \"test checks this finding is a model claim.\")\n    if a.get(\"confirmed_by_execution\") is True:\n        return (\"measured\", \"**Measured (regression):** a test that a second agent wrote fails with an assertion on the PR and \"\n                \"passes on the base. Our harness ran it again 2 times, with the same result. That the test checks this finding \"\n                \"is a model claim.\")\n    if a.get(\"verdict\") == \"CONFIRMED_BY_EXECUTION\":\n        return (\"model claim\", \"Model claim: the second agent said its test confirms it, but our harness re-run did not \"\n                f\"reproduce it ({cell(rr.get('why') or 'no reason given')}).\")\n    return (\"model claim\", \"Model claim: a second agent tried to disprove it and did not; no test was run for it.\")\n\n\nconfirmed = alerts if l3 else [a for a in alerts if a.get(\"confirmed_by_execution\") is True]\n\n# ---- 3-line summary at the top (after the title and head lines)\nreq = item.get(\"request\") or {}\ndry_ci = bool(req.get(\"onlyJobs\"))\nci_line = (f\"DRY RUN: {len(results)} of {sel.get('plannedTotal', 0)} CI jobs ran here (onlyJobs). \" if dry_ci else \"\") + \\\n    f\"{verdict} ({len(finished)} of {len(selected)} selected jobs finished)\"\nif l3 and mstatus == \"done\" and (alerts or untested):\n    a0, t0 = (alerts[0], \"measured: test \" + str(alerts[0].get(\"replay\") or \"fails on PR\")) if alerts else (untested[0], \"no tier-T test\")\n    top_line = f\"{cell(str(a0.get('problem') or '')[:140])} at `{a0.get('file')}:{a0.get('line')}` ({cell(t0)})\"\nelif mstatus == \"done\" and alerts:\n    a0 = alerts[0]\n    t0 = tag_of(a0)[0]\n    top_line = f\"{cell(str(a0.get('claim') or '')[:140])} at `{a0.get('file')}:{a0.get('line')}` ({t0})\"\nelif mstatus == \"done\":\n    top_line = \"none (no finding passed the alert rule)\"\nelse:\n    top_line = f\"no review result ({plain(mstatus)})\"\ncosts = [f\"review {usd(mas.get('usd'))}\" if usd(mas.get(\"usd\")) else None]\ncost_line = (\", \".join(c for c in costs if c) + \" (subscription, CLI list price)\") if any(costs) else \"no paid model call\"\nhead_i = next((i for i, l in enumerate(lines) if l.startswith(\"Head `\")), len(lines) - 1)\nlines[head_i + 1:head_i + 1] = [\"\", \"**Summary**\", f\"- CI: {ci_line}\", f\"- Top finding: {top_line}\", f\"- Cost: {cost_line}\"]\nif stub:\n    lines = [\"> ⚠️ **STUB – not a real run.** The review part is a fixed test answer of the stub service.\", \"\"] + lines\n\nTIER = {\"T\": \"test fails on PR\", \"U\": \"test not fully proven\", \"R\": \"code trace, no test\"}\n\n\ndef fence(code):\n    run, best = 0, 0\n    for ch in code:\n        run = run + 1 if ch == \"`\" else 0\n        best = max(best, run)\n    return \"`\" * max(3, best + 1)\n\n\ndef lang(path):\n    ext = str(path or \"\").rsplit(\".\", 1)[-1].lower()\n    return {\"ts\": \"ts\", \"tsx\": \"tsx\", \"js\": \"js\", \"mjs\": \"js\", \"cjs\": \"js\", \"vue\": \"vue\", \"sh\": \"bash\"}.get(ext, \"\")\n\n\nif l3:\n    lines += [\"### Test-backed findings (reviewer l3.1)\" + (\" – STUB, not a real run\" if stub else \"\"), \"\"]\nelse:\n    lines += [\"### Multi-agent review: findings\" + (\" – STUB, not a real run\" if stub else \"\"), \"\"]\nif l3 and mstatus == \"done\":\n    lines += [f\"{mas.get('n_ideas', 0)} ideas from the review agents; {mas.get('n_alerts_all', len(alerts) + len(untested))} passed \"\n              f\"the show rule. {len(alerts)} of the top 3 {'has' if len(alerts) == 1 else 'have'} a test that our harness ran on the PR and on its base (measured). \"\n              \"An agent wrote each test; that the test checks the finding is a model claim.\", \"\"]\n    if not alerts:\n        lines += [\"No finding has a test that fails on the PR. This does not prove that the change is safe.\", \"\"]\n    for i, a in enumerate(alerts[:3], 1):\n        where = f\"`{a.get('file')}:{a.get('line')}`\" if a.get(\"file\") else \"(no location)\"\n        if not location_ok({\"file\": a.get(\"file\"), \"line\": first_int(a.get(\"line\"))}):\n            where += \" ⚠️ location not in diff\"\n        lines += [f\"{i}. **{cell(str(a.get('problem') or '')[:400])}** at {where}\" + (f\" (impact: {cell(a.get('impact'))})\" if a.get(\"impact\") else \"\"),\n                  f\"   - Test: `{cell(a.get('test_rel') or a.get('test_file') or '?')}`\",\n                  f\"   - Result (measured, our harness): {cell(a.get('replay') or 'fails on PR')}\"]\n        sig = [x for x in a.get(\"signature\") or [] if x][:2]\n        if sig:\n            lines.append(\"   - Failure: \" + \"; \".join(f\"`{cell(x)[:160]}`\" for x in sig))\n        code = a.get(\"test_code\")\n        if code:\n            f = fence(code)\n            more = f\" (first 40 of {a.get('test_lines')} lines)\" if (a.get(\"test_lines\") or 0) > 40 else \"\"\n            lines += [f\"   - Test code{more}:\", \"\", f\"   {f}{lang(a.get('test_rel'))}\"] + \\\n                     [(\"   \" + l) if l else \"\" for l in code.split(\"\\n\")] + [f\"   {f}\"]\n        else:\n            lines.append(\"   - Test code: not found in the run dir.\")\n        lines.append(\"\")\n    lines += [\"<details>\", f\"<summary>More findings below the top 3 ({len(untested)})</summary>\", \"\"]\n    if not untested:\n        lines.append(\"None.\")\n    for u in untested:\n        lines.append(f\"- {TIER.get(u.get('tier'), 'other')}\"\n                     + (\" (below the top 3)\" if u.get(\"why\") == \"below the top 3\" else \"\")\n                     + f\": `{u.get('file')}:{u.get('line')}` {cell(str(u.get('problem') or '')[:200])}\")\n    lines += [\"\", \"</details>\", \"\"]\nelif mstatus != \"done\":\n    lines += [f\"No review result: **{cell(plain(mstatus))}**\" + (f\" ({cell(mas.get('error'))})\" if mas.get(\"error\") else \"\") + \".\", \"\"]\n    if mstatus == \"dry-done\" and l3:\n        plan = mas.get(\"plan\") or {}\n        lines += [\"It fetched and prepared the PR and computed the l3.1 plan only\"\n                  + (f\": {len(plan.get('jobs') or [])} review agents ({cell(', '.join(plan.get('jobs') or []))})\" if plan.get(\"jobs\") else \"\")\n                  + \".\", \"\"]\n    elif mstatus == \"dry-done\":\n        plan = mas.get(\"plan\") or {}\n        bits = [f\"{plan['hunks']} diff hunks\" if plan.get(\"hunks\") is not None else None,\n                (\"agents: \" + \", \".join(sorted({ROLE.get(r, r) for r in plan.get(\"lenses\") or []}))) if plan.get(\"lenses\") else None,\n                (\"test runner checks: \" + \", \".join(f\"{k} {str(v).lower()}\" for k, v in sorted((plan.get(\"probes\") or {}).items())))\n                if plan.get(\"probes\") else None]\n        lines += [\"It fetched and prepared the PR and computed the plan only\" + (\": \" + \"; \".join(b for b in bits if b) if any(bits) else \"\")\n                  + \".\", \"\"]\n    if mas.get(\"note\") and mstatus != \"dry-done\":\n        lines += [f\"Note: {cell(mas.get('note'))}.\", \"\"]\n    if mas.get(\"unfinished\"):\n        lines += [\"⚠️ The workflow stopped polling before the review job ended.\", \"\"]\nelse:\n    roles = sorted({ROLE.get(r, r) for r in mas.get(\"lenses\") or []})\n    counts = mas.get(\"verdict_counts\") or {}\n    checks = \", \".join(f\"{v} {VERDICT.get(k, 'no verdict')}\" for k, v in sorted(counts.items()))\n    lines += [f\"{mas.get('n_candidates', 0)} candidate findings from the review agents ({', '.join(roles)}); \"\n              f\"{mas.get('n_unique', 0)} after merging duplicates.\"\n              + (f\" Second-agent checks: {checks}.\" if checks else \"\")\n              + f\" {mas.get('n_alertable', len(alerts))} findings pass the alert rule; the top 3 are below.\", \"\",\n              \"Each finding is a **model claim**, except where it says **Measured**.\", \"\"]\n    if mas.get(\"void_by_audit\"):\n        lines += [f\"⚠️ The sandbox audit flagged the run ({cell(', '.join(mas.get('audit') or []))}). All findings of a flagged \"\n                  \"run are withheld.\", \"\"]\n    if not alerts:\n        lines += [\"No finding passed the alert rule. This does not prove that the change is safe.\", \"\"]\n    for a in alerts[:3]:\n        where = f\"`{a.get('file')}:{a.get('line')}`\" if a.get(\"file\") else \"(no location)\"\n        if not location_ok({\"file\": a.get(\"file\"), \"line\": first_int(a.get(\"line\"))}):\n            where += \" ⚠️ location not in diff\"\n        fam = a.get(\"families\")\n        lines += [f\"{a.get('rank')}. **{cell(str(a.get('claim') or '')[:300])}** at {where} \"\n                  f\"(score {float(a.get('score') or 0):.0f}\" + (f\", found by {agents(int(fam))}\" if isinstance(fam, int) else \"\") + \")\"]\n        if a.get(\"trigger\"):\n            lines.append(f\"   - Trigger: {cell(str(a.get('trigger'))[:300])}\")\n        if a.get(\"wrong_outcome\"):\n            lines.append(f\"   - Wrong outcome: {cell(str(a.get('wrong_outcome'))[:300])}\")\n        lines.append(f\"   - {tag_of(a)[1]}\")\n    if alerts:\n        lines.append(\"\")\n\nsrc = {\"merge-ref\": \"GitHub's merge ref of the PR (the head merged into the base when the service fetched it).\",\n       \"merge-commit\": \"the merge commit of the PR on the base branch.\",\n       \"head-on-merge-base\": \"the PR head on its merge base (GitHub had no merge ref).\"}.get(mas.get(\"source\"))\nlines += [\n    \"### Not checked\",\n    \"\",\n] + ([f\"- Only {len(files)} of {pr.get('changedFiles')} changed files were fetched (GitHub API page limit).\"]\n     if (pr.get(\"changedFiles\") or 0) > len(files) else []) + [\n    \"- CI jobs in the two lists above, including e2e tests and Docker image builds. CI ran on the PR head commit, not on the merge commit.\",\n    \"- Job steps that call external actions or only report (\\\"steps skipped\\\" in the table). Cache integrity of the shared pnpm store and turbo cache.\",\n    \"- The CI plan uses n8n's current workflow files, not always the files at the PR's base commit.\",\n] + ([f\"- The multi-agent review reads {src}\"] if src else []) + ([\n    \"- Findings in the folded list: no test of them passed our checks, or they are below the top 3. Ideas that no test \"\n    \"reproduced and ideas that the cost cap stopped.\",\n] if l3 else [\n    \"- Findings marked \\\"not disproved\\\": no test was run for them. Findings below the top 3, disproved findings, and findings \"\n    \"that no second agent checked.\",\n]) + ([f\"- Diff hunks that no general agent marked as checked: {mas.get('unchecked_hunks')}.\"]\n     if isinstance(mas.get(\"unchecked_hunks\"), int) else []) + (\n    [f\"- Agents stopped by the cost cap or the time limit (their findings are missing or not checked): \"\n     f\"{cell(', '.join(mas.get('capped_agents') or []))}.\"] if mas.get(\"capped_agents\") else []) + [\n    \"- The merge decision. This draft does not approve or block the PR.\",\n    \"\",\n    \"### Trail\",\n    \"\",\n]\njob = [f\"job {mas['id']}\" if mas.get(\"id\") else None, f\"key {mas['key']}\" if mas.get(\"key\") else None,\n       f\"commit `{str(mas['sha'])[:10]}`\" if mas.get(\"sha\") else None,\n       f\"cost {usd(mas.get('usd'))} (CLI list price, subscription)\" if usd(mas.get(\"usd\")) else None,\n       f\"time {mas['secs']} s\" if mas.get(\"secs\") is not None else None,\n       f\"prompt {mas['prompt_sha']}\" if mas.get(\"prompt_sha\") else None, f\"run.py {mas['run_sha']}\" if mas.get(\"run_sha\") else None,\n       f\"reviewer l3.1, code {mas['code_sha']}\" if l3 and mas.get(\"code_sha\") else None]\nif any(job):\n    lines.append(\"- Multi-agent review: \" + \", \".join(j for j in job if j))\nqw = (mas.get(\"quota_start\") or {}).get(\"W\")\nif l3:\n    lines.append(f\"- Limits: ${mas.get('cap_usd', 14)} per PR (reserve-based: $13 for agents and provers, $1 for duplicate \"\n                 f\"checks); capped agents: {cell(', '.join(mas.get('capped_agents') or [])) or 'none'}\"\n                 + (f\"; weekly quota at start {qw:.2f}\" if isinstance(qw, (int, float)) else \"\"))\nelse:\n    lines.append(f\"- Limits: ${mas.get('cap_usd', 40)} per PR (reserve-based; agents and duplicate merging count); \"\n             f\"${mas.get('agent_usd', 6)} per agent (as evaluated); capped agents: \"\n             f\"{cell(', '.join(mas.get('capped_agents') or [])) or 'none'}\" + (f\"; weekly quota at start {qw:.2f}\" if isinstance(qw, (int, float)) else \"\"))\nif limits:\n    lines.append(f\"- CI limits: max {limits.get('maxJobs')} jobs, budget {limits.get('budgetMinutes')} min, \"\n                 f\"max {limits.get('jobTimeoutMinutes')} min per job\")\nif trail.get(\"execution\"):\n    lines.append(f\"- n8n execution {trail.get('execution')}\" + (f\", started {trail.get('startedAt')}\" if trail.get(\"startedAt\") else \"\"))\n\nstamp = \"\".join(ch for ch in str(trail.get(\"startedAt\", \"\")) if ch.isdigit())[:14] or \"run\"\nsummary = {\n    \"pr\": pr.get(\"number\"),\n    \"jobsRun\": len(results),\n    \"jobsFailed\": [r.get(\"name\") for r in failed],\n    \"notReached\": not_reached,\n    \"ciClean\": ci_clean,\n    \"envFailure\": env_failure,\n    \"ciStatus\": status,\n    \"stub\": stub,\n    \"masStatus\": mstatus,\n    \"masAnswered\": mstatus == \"done\",\n    \"masAlerts\": len(alerts),\n    \"masConfirmedByExecution\": len(confirmed),\n    \"dryRun\": mstatus == \"dry-done\" or dry_ci,\n}\nprefix = \"STUB-\" if stub else \"DRY-\" if mstatus == \"dry-done\" else \"\"\nreturn [{\"json\": {\"comment_md\": \"\\n\".join(lines) + \"\\n\", \"file_name\": f\"{prefix}pr-{pr.get('number')}-mas-{stamp}.md\",\n                  \"summary\": summary}}]\n"
       },
       "id": "b381b05f-ea19-53b2-ba47-ff0e539cdd19",
       "name": "Evidence comment (draft)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4400,
+        3000,
         300
       ]
     },
@@ -684,7 +478,7 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        4600,
+        3200,
         300
       ]
     },
@@ -700,7 +494,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        4800,
+        3400,
         300
       ]
     },
@@ -734,7 +528,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5060,
+        3660,
         220
       ]
     },
@@ -745,7 +539,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        5280,
+        3880,
         140
       ]
     },
@@ -756,7 +550,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        5280,
+        3880,
         300
       ]
     },
@@ -790,7 +584,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5060,
+        3660,
         520
       ]
     },
@@ -801,7 +595,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        5280,
+        3880,
         440
       ]
     },
@@ -812,7 +606,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        5280,
+        3880,
         600
       ]
     }
@@ -976,104 +770,6 @@
       ]
     },
     "Review result": {
-      "main": [
-        [
-          {
-            "node": "Reproduce top finding?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Reproduce top finding?": {
-      "main": [
-        [
-          {
-            "node": "Reproduce: start",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Reproduction result",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Reproduce: start": {
-      "main": [
-        [
-          {
-            "node": "Reproduction started?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Reproduction started?": {
-      "main": [
-        [
-          {
-            "node": "Wait 60 s (reproduce)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Reproduction result",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Wait 60 s (reproduce)": {
-      "main": [
-        [
-          {
-            "node": "Reproduce: poll",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Reproduce: poll": {
-      "main": [
-        [
-          {
-            "node": "Reproduction finished?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Reproduction finished?": {
-      "main": [
-        [
-          {
-            "node": "Reproduction result",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Wait 60 s (reproduce)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Reproduction result": {
       "main": [
         [
           {
