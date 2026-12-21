@@ -56,7 +56,7 @@ Design: [records/DESIGN-L3V3.md](records/DESIGN-L3V3.md).
 - Smoke on 2 seen set-1 PRs: the format worked. All quotes passed the code check. Cost about $1 per PR.
 - Go/no-go on the 6 set-2 REPO misses, frozen before the check: a blind Opus judge saw the fix diff and the brief.
   Rule: "yes" on fewer than 2 of 6 -> no A/B run.
-- Result: 0 "yes", 2 "partial", 4 "no" of 6. Decision: NO-GO. No A/B run. Cost $5.69 (about 0.4 % of a weekly limit).
+- Result: 0 "yes", 2 "partial", 4 "no" of 6. Decision: NO-GO. No A/B run. Cost $5.69.
 - Limits: 6 PRs, in-sample, one explorer run, one model judge. Record: [records/GONOGO-L3V3.json](records/GONOGO-L3V3.json).
 - Reading and details: [RESULTS.md](RESULTS.md), section 6.
 
@@ -71,7 +71,7 @@ stored v4 run. Design: [records/DESIGN-L3V4.md](records/DESIGN-L3V4.md).
   with the fix, plus a null item with an unrelated fix. Rule: GO only if runs 2 or 3 name the bug in at least 2 PRs
   where run 1 does not, and in at least 2 more PRs than on the null items. Spec:
   [records/L3V4-ADJ.md](records/L3V4-ADJ.md), section 2.
-- Result: 0 such PRs. Null items: all 0. Decision: NO-GO. No A/B run. Cost $83.26 (about 5.6 % of a weekly limit).
+- Result: 0 such PRs. Null items: all 0. Decision: NO-GO. No A/B run. Cost $83.26.
 - Finding: in 3 of the 8 PRs, run 1 (= v4) already had the right idea, but v4 had no hit on these PRs. Section 2
   found the same for 4 of the 15 set-2 misses, so this is not new. The record has idea grades only. Where these ideas
   were lost (steps P2-P5, or a difference between the idea judge and the alert judge) is not yet traced. In the other
@@ -86,7 +86,7 @@ quote. Design: [records/DESIGN-L3V5.md](records/DESIGN-L3V5.md).
 - Go/no-go on 8 seen PRs with missed bugs, frozen before the check: a blind Opus judge saw the fix diff and the facts.
   The null items had lower-ranked facts of the same PR. Rule: GO only with at least 2 "yes", and at least 2 more than
   on the null items. Spec: [records/L3V5-ADJ.md](records/L3V5-ADJ.md), section 5.
-- Result: 0 "yes" of 8; null items 0. Decision: NO-GO. No A/B run. Cost about 0.16 % of a weekly limit.
+- Result: 0 "yes" of 8; null items 0. Decision: NO-GO. No A/B run. Cost $2.35.
 - Limits: 8 PRs, in-sample, one model judge. Record: [records/GONOGO-L3V5.json](records/GONOGO-L3V5.json).
 
 ## 4. Attribution v4 experiment (defect gate and verifier): stopped after its pre-check

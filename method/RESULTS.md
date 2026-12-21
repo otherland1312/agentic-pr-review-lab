@@ -12,8 +12,8 @@ General rules for all numbers below:
 - cubic\* = cubic as configured at that date; public data only. We use no cubic comment text and no author names.
 - Intervals are 95 %: Clopper-Pearson (CP) for shares, exact Poisson for "per 100 PRs". Section 7 (superseded) keeps
   the Wilson intervals that its pre-registration used. Reviewer results of different sets are never pooled.
-- Cost is the share of a weekly subscription limit. We count $15 (list price) as 1 %. This is an estimate, and the real
-  share can be higher. No API key was used.
+- Cost is in US dollars at API list price: the value of the tokens used, as the Claude Code client reports it. All runs
+  used a Claude subscription, and no API key was used. So the dollars are a measure of use, not money paid.
 
 Names:
 
@@ -63,7 +63,7 @@ text, the diff and the code-computed facts (test commands), but no dossier. It c
 | Hits | **14 of 34 (41 %)** | **11 of 34 (32 %)** |
 | 95 % CP | 25-59 % | 17-51 % |
 | Alerts per PR, mean / median (total) | 6.4 / 6 (218) | 1.7 / 2 (57) |
-| Cost per PR, agents | about 0.5 % of a weekly limit ($7.60) | about 0.08 % of a weekly limit ($1.21) |
+| Cost per PR, agents | $7.60 | $1.21 |
 | Judge null control (alerts paired with an unrelated bug) | 0 "yes" of 34 | 0 "yes" of 28 |
 
 | Paired per PR (primary) | Plain agent hit | Plain agent miss |
@@ -106,7 +106,7 @@ comments per PR. With n = 24, a difference of about 2 hits from the v3 rate (11 
 | Comments per PR | 8.25 (all), 2.96 (top 3) | |
 | Hits lost by the top-3 cap | 4 of 9 | |
 | Judge null control (alerts paired with an unrelated bug), shown comments only | 0 "yes" of 24 | |
-| Cost | about 0.5 % of a weekly limit per PR ($8.27); run $198.5 | |
+| Cost | $8.27 per PR; run $198.5 | |
 
 Reading:
 
@@ -116,7 +116,7 @@ Reading:
   than the mapping from the all-alerts judge (5).
 - Label quality of this set: see section 4. The set uses the attribution variant with the fallback rule
   (precision 0.83).
-- Cost in weekly limit: about 0.5 % per PR. This is scaled from the set-1 rate ($240.6 = 14.2-16.0 %).
+- Cost: $8.27 per PR (see the table).
 
 ## 2. Reviewer v3 on set 1
 
@@ -131,7 +131,7 @@ Amendments during the run (a higher total cost cap, the label check) are recorde
 | Hits with a replay test | 11 of 11 | |
 | Shown alerts per bug PR | mean 7.15, median 7, max 15 | |
 | Judge null control | 0 "yes" of 53 PRs | |
-| Cost | total 14.2-16.0 % of a weekly limit ($240.6); $6.17 per PR (median $6.60, max $8.92) | |
+| Cost | total $240.6; $6.17 per PR (median $6.60, max $8.92) | |
 
 Where the 28 misses were lost: no matching idea 25, test gate 1, proof 1, intent check 1.
 So the idea stage is the main loss, not the test stage.
@@ -163,7 +163,7 @@ The authors saw cubic comments. They never saw our alerts. This favours cubic.
 - The bootstrap interval is wider because catches cluster in some PRs.
 - The intervals overlap. So this is no ranking. The two systems find mostly different defects.
 - Repair-judge null control (defect text swapped to another PR): 0 false "repaired" of 223 (CP 0-1.6 %).
-- Reviewer v3 cost: about 0.2-0.4 % of a weekly limit per PR ($3.89).
+- Reviewer v3 cost: $3.89 per PR.
 - Two "is this a real defect?" judges that saw only the code (no later change) failed their pre-registered check.
   See [NEGATIVE-RESULTS.md](NEGATIVE-RESULTS.md).
 
@@ -184,7 +184,7 @@ The authors saw cubic comments. They never saw our alerts. This favours cubic.
   did not know which items were planted. They rejected 9 of 10 planted wrong labels.
 - Set 4 = fixes merged from 29 Oct to 12 Nov 2026. The same label check method; the label reviewers rejected 8 of 10
   planted wrong labels. Answers outside the set (bug PR too old or used before) were not checked. 17 of 51 labels were
-  wrong and left the set before the reviewer run. Attribution cost about 8 % of a weekly limit ($120.59).
+  wrong and left the set before the reviewer run. Attribution cost $120.59.
 - On set 4, the fallback rule was mostly wrong. The label check is necessary.
 - "Right" means "this PR wrote the faulty code". It does not mean "the defect existed at PR time".
 - Baselines on the holdout: the git-blame method SZZ (Sliwerski-Zimmermann-Zeller) right in 7 of 16; an earlier
@@ -226,7 +226,7 @@ adjudication: [records/DESIGN-L3V3.md](records/DESIGN-L3V3.md), [records/L3V3-AD
 | Go/no-go: explorer only, the 6 set-2 REPO misses; one blind Opus judge per PR (fix diff + brief): "does the brief hold a fact that the fix needed?" | 0 "yes", 2 "partial", 4 "no" of 6 |
 | Rule, frozen before the check (prompts, target rule and decision code hashed) | "yes" on fewer than 2 of 6 -> no A/B run |
 | Decision | **NO-GO**. No A/B run on a fresh set. |
-| Cost | $5.69 ($5.29 explorer, $0.40 judge), about 0.4 % of a weekly limit |
+| Cost | $5.69 ($5.29 explorer, $0.40 judge) |
 
 - Smoke: one PR was first VOID because of a code bug in the read-path scan. After the fix, the stored output passed.
 - One crash fix during the check (a missing folder) is logged in the freeze file. It did not change prompts, briefs
@@ -317,4 +317,4 @@ Plan, code and data were frozen by hash before the one test run. Two pass rules 
 - Limits: the bug PRs are larger and more often features than random PRs. Our bug labels start from the changed lines, so large
   PRs enter the set more easily. This favours the size baseline. Its limits were set on the test random PRs, which also helps it.
   Two rules, no correction for two tests. The bug PRs were known from earlier runs, but not used for this step.
-- Cost: $66, about 4.4 % of a weekly limit, with tuning. About $0.11 per PR.
+- Cost: $66 with tuning. About $0.11 per PR.

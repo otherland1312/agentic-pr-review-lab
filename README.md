@@ -15,7 +15,7 @@ has n8n workflows around its PRs, a sandbox for the agents, and a benchmark made
 **Main lesson:** a clean test is worth more than more agents. The multi-agent reviewer costs about 6 times more than one
 plain agent, and we could not show that it finds more bugs.
 
-![Share of bug PRs with a hit, and cost per PR in % of a weekly limit](docs/cost-and-hits.svg)
+![Share of bug PRs with a hit, and cost per PR in US dollars at API list price](docs/cost-and-hits.svg)
 
 ## How the reviewer works
 
@@ -58,8 +58,8 @@ different sets are never added together.
 - **No difference shown is not "equal".** A true gap of 20 points would show only about half of the time.
 - **v4 wrote about 4 times more alerts** than the plain agent. This can favour v4.
 - **Set 3** has only 8 PRs and a label check that was not valid, so it is only in the [full results](method/RESULTS.md).
-- **Cost on set 4, per PR:** v4 about 0.5 % of a weekly subscription limit ($7.60 at list price), plain agent about 0.08 %
-  ($1.21). All runs used a Claude subscription. We count $15 as 1 %, an estimate.
+- **Cost on set 4, per PR, at API list price:** v4 $7.60, plain agent $1.21. All runs used a Claude subscription, so
+  these are list-price values of the tokens, not money paid.
 
 ## How the test stays honest
 
