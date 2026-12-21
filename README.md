@@ -28,7 +28,7 @@ does not prove that the change is a bug. Nothing is posted to GitHub.
 
 The same flow as an n8n workflow (screenshot of the local n8n editor):
 
-![The multi-agent review workflow in the n8n editor: PR in, fetch, CI plan, CI jobs, review, test, draft comment, result](docs/img/n8n-agent-pr-check-mas.png)
+![A successful run of the multi-agent review workflow in n8n: PR in, fetch, CI plan, CI jobs, review, draft comment, result](docs/img/n8n-agent-pr-check-mas.png)
 
 ## Results
 

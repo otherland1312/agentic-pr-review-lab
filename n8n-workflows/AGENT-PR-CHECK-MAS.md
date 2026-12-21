@@ -7,7 +7,7 @@ GitHub: it has no GitHub credential and sends only GET requests.
 The full work log of this workflow (fix rounds, stub runs, earlier reviewer v1 mode) is in
 [../method/records/AGENT-PR-CHECK-MAS-LOG.md](../method/records/AGENT-PR-CHECK-MAS-LOG.md).
 
-![The workflow in the n8n editor](../docs/img/n8n-agent-pr-check-mas.png)
+![A successful run of the workflow in n8n (open PR #48273, 21 Dec 2026; all nodes green)](../docs/img/n8n-agent-pr-check-mas.png)
 
 ## Flow
 
@@ -20,6 +20,9 @@ webhook (PR number)
        -> P4 tracer -> P5 at most 3 shown alerts
   -> draft evidence comment as a local file
 ```
+
+Reviewer v4 writes and runs a test for each idea itself. So the workflow has no separate "reproduce the top finding"
+step. The first version of this workflow had one for reviewer v1, which wrote no tests. We removed it on 21 Dec 2026.
 
 ## Draft evidence comment
 
@@ -52,21 +55,25 @@ The text keeps measured facts (CI results, test results) apart from model claims
 | `mas-service/relay.py` | Relay from the n8n compose network to the host service socket (no published port) |
 | `../reviewer/prcheck_run.py`, `../reviewer/prcheck_l3v1.py` | Runner for one live PR with reviewer v4 |
 | `deploy-agent-pr-check-mas.sh` | Tests, build, import, publish |
-| `code/test_agent_pr_check_l3v1.py`, `code/test_agent_pr_check_mas.py` | Tests: routing, draft layout, environment check, cap, quota refusal |
+| `code/test_agent_pr_check_l3v1.py`, `code/test_agent_pr_check_mas.py` | Tests: routing, default reviewer, draft layout, environment check, cap, quota refusal |
 
 ## How to run
 
 1. `./deploy-agent-pr-check-mas.sh --restart` when n8n is idle.
 2. On the host: `python3 mas-service/mas_service.py --allow-paid`.
-3. `curl -X POST localhost:5678/webhook/agent-pr-check-mas -H 'content-type: application/json' -d '{"pr": 41937, "reviewer": "v4"}'`
+3. `curl -X POST localhost:5678/webhook/agent-pr-check-mas -H 'content-type: application/json' -d '{"pr": 48273}'`
 
-Without `reviewer`, the service runs the first reviewer (v1). Optional: `operatorW`, the current use of the weekly
+The default reviewer is v4. `"reviewer": "v1"` runs the first reviewer (no tests, cap $40). Optional: `operatorW`, the current use of the weekly
 subscription limit (0 to 1). The service needs it when it cannot read a fresh value itself.
 
 ## Result so far
 
-One paid run (merged PR #41937, 27 Oct 2026): $5.53, 16 minutes, 9 ideas, 5 alerts with a test that fails on the PR
-and passes on the base, 3 shown. Nobody checked yet if the 3 shown alerts are real bugs.
+Two paid runs. Nobody checked yet if the shown alerts are real bugs.
+
+| Run | Cost | Time | Ideas | Alerts | With a test that fails on the PR and passes on the base |
+|---|---|---|---|---|---|
+| Merged PR #41937, 27 Oct 2026 | $5.53 | 16 min | 9 | 5 (3 shown) | 5 |
+| Open PR #48273, 21 Dec 2026 (after the reproduce step was removed; v4 by default) | $3.91 | 10 min | 6 | 1 | 0 |
 
 ## Open problems
 

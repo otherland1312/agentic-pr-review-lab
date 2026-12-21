@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mas-service: our multi-agent reviewer (MAS l1) and the FA reproduction as a small local HTTP service for n8n.
+"""mas-service: our multi-agent reviewer (v4 = l3.1 by default, v1 = l1 as an option) as a small local HTTP service for n8n.
 
     python3 mas_service.py [--allow-paid] [--stub] [--socket PATH] [--tcp 127.0.0.1:8093]
 
@@ -8,11 +8,10 @@ http://mas-relay:8093 in the compose network to this socket. No port is publishe
 Without --allow-paid every job is a $0 dry run (fetch, prep, S0, plan; no agent). --stub gives fixed answers (for n8n tests).
 One job at a time. Each job is a subprocess: research/.../mas-exec/prcheck_run.py (quota gate; cap $40 for l1, $14 for l3.1).
 
-  POST /review     {"pr": 41069, "reviewer": "l1", "operatorW": 0.5}  -> 202 {"id", "status"} | 409 busy | 429 quota | 400
-                   reviewer: "l1" (default, as before) or "l3.1" (prcheck_l3v1.py, cap $14); "variant" is the old name
+  POST /review     {"pr": 41069, "reviewer": "v4", "operatorW": 0.5}  -> 202 {"id", "status"} | 409 busy | 429 quota | 400
+                   reviewer: "v4" = "l3.1" (default; prcheck_l3v1.py, cap $14; tests each idea) or "v1" = "l1" (cap $40);
+                   "variant" is the old name
   GET  /review/<id>                                                    -> status, phase, cost, top-3 alerts
-  POST /reproduce  {"pr": 41069, "alert_index": 1, "operatorW": 0.5}   -> 202 {"id"} | 409 | 429 | 400 (key of the last done review)
-  GET  /reproduce/<id>                                                 -> status, FA result
   GET  /health                                                         -> mode, busy job, quota gate
 """
 import json, os, re, socketserver, subprocess, sys, threading, time, uuid
@@ -150,17 +149,12 @@ def view(jid):
     if CFG['stub'] and j['status'] == 'running':
         if j['job'] == 'review' and j.get('reviewer') == 'l3.1':
             j.update({'status': 'done', **STUB_L3V1, 'key': f"{j['pr']}-stub0000", 'note': 'STUB - not a real run'})
-        elif j['job'] == 'review':
+        else:
             j.update({'status': 'done', 'usd': 0.0, 'secs': 1, 'lenses': ['GEN-1', 'GEN-2', 'L-contracts', 'L-logic'],
                       'n_candidates': 5, 'n_unique': 4, 'n_alertable': 2, 'verdict_counts': {'REFUTED': 2, 'UNREFUTED': 1,
                       'CONFIRMED_BY_EXECUTION': 1}, 'capped': [], 'audit': [], 'void_by_audit': False, 'prompt_sha': 'stub',
                       'run_sha': 'stub', 'key': f"{j['pr']}-stub0000", 'alerts': STUB_ALERTS, 'cap_usd': 40.0, 'agent_usd': 6.0,
                       'note': 'STUB - not a real run'})
-        else:
-            j.update({'status': 'done', 'usd': 0.0, 'verifier_result': 'REPRODUCED', 'kind': 'regression', 'reproduced': True,
-                      'n_runs': 2, 'signature': ['Expected: "x"', 'Received: undefined'], 'oracle_ok': True,
-                      'criteria': {'a_reproduced': True, 'b_oracle_ok': True, 'c_entry_point': True, 'd_tier_t1_t2': True},
-                      'tip_run': False, 'tip_status': None, 'note': 'STUB - not a real run'})
         j['finished'] = time.strftime('%F %T')
         jdump(j, f'{JOBS}{jid}.json')
     if j['status'] == 'running':
@@ -172,13 +166,6 @@ def view(jid):
             j['usd_so_far'] = spent(keys[-1][1], out) if keys else 0.0
     j.pop('pid', None)
     return j
-
-
-def last_review(pr):
-    rs = [jload(JOBS + f) for f in sorted(os.listdir(JOBS)) if f.startswith(f'rev-{pr}-') and f.endswith('.json')
-          and not f.endswith('.result.json')]
-    rs = [r for r in rs if r and r.get('status') == 'done' and (r.get('reviewer') or 'l1') == 'l1']   # FA: l1 reviews only
-    return rs[-1] if rs else None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -206,7 +193,7 @@ class Handler(BaseHTTPRequestHandler):
             return None
 
     def do_GET(self):
-        m = re.fullmatch(r'/(review|reproduce)/([A-Za-z0-9-]{1,80})', self.path)
+        m = re.fullmatch(r'/(review)/([A-Za-z0-9-]{1,80})', self.path)
         if self.path == '/health':
             ok, why, info = (True, 'stub', {}) if CFG['stub'] else gate(None)
             b = busy()
@@ -236,20 +223,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not ok:
                     return self.send(429, {'error': why, 'quota': info, 'status': 'refused'})
             if self.path == '/review':
-                rv = b.get('reviewer', b.get('variant', 'l1'))
+                rv = b.get('reviewer', b.get('variant', 'l3.1'))
                 rv = {'v1': 'l1', 'v4': 'l3.1'}.get(rv, rv)   # public names
                 if rv not in REVIEWERS:
                     return self.send(400, {'error': f'reviewer must be one of {", ".join(REVIEWERS)}'})
                 rec = start('review', [pr, '--reviewer', rv], {'pr': pr, 'reviewer': rv, 'variant': rv, 'operatorW': w})
-            elif self.path == '/reproduce':
-                k = b.get('alert_index', 1)
-                if not isinstance(k, int) or not 1 <= k <= 3:
-                    return self.send(400, {'error': 'alert_index must be 1, 2 or 3'})
-                lr = last_review(pr)
-                if not CFG['stub'] and not (lr and lr.get('key')):
-                    return self.send(409, {'error': f'no finished review for PR {pr}', 'status': 'refused'})
-                key = lr['key'] if lr and lr.get('key') else f'{pr}-stub0000'
-                rec = start('reproduce', [key, str(k)], {'pr': pr, 'key': key, 'alert_index': k, 'operatorW': w})
             else:
                 return self.send(404, {'error': 'not found'})
         self.send(202, {'id': rec['id'], 'status': rec['status'], 'paid': CFG['paid'], 'stub': CFG['stub']})

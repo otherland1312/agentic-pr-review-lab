@@ -1,9 +1,8 @@
 # ---- Multi-agent review part. build_agent_pr_check_mas.py appends this to the CI part of evidence_comment.py (all lines before
 # its "Model claims" section), so the CI section stays the same code as in "Agent PR check".
-# Input item: the CI part fields + mas (GET /review/<id> of mas-service) + fa (GET /reproduce/<id>, or null).
+# Input item: the CI part fields + mas (GET /review/<id> of mas-service).
 # Output: {comment_md, file_name, summary}.
 mas = item.get("mas") or {}
-fa = item.get("fa")
 mstatus = mas.get("status") or "not started"
 limits = sel.get("limits") or {}
 alerts = mas.get("alerts") if isinstance(mas.get("alerts"), list) else []
@@ -14,16 +13,13 @@ lines = [l.replace("Made by the n8n workflow \"Agent PR check\".", f"Made by the
          .replace("The reviewer is advisory only.", "The multi-agent review is advisory only.")
          .replace("## Agent PR check:", "## Agent PR check (multi-agent review):")
          .replace("### Measured and computed (no LLM)", "### CI measured (no LLM)") for l in lines]
-# Every stub path gets the banner: a stub review, a stub reproduction, or a stub note from mas-service --stub.
-stub = (mas.get("stub") is True or (fa or {}).get("stub") is True or "STUB" in str(mas.get("note") or "")
-        or "STUB" in str((fa or {}).get("note") or ""))
+# Every stub path gets the banner: a stub review or a stub note from mas-service --stub.
+stub = mas.get("stub") is True or "STUB" in str(mas.get("note") or "")
 STATUS = {"done": "finished", "dry-done": "dry run (the service ran without paid agents)", "skipped": "skipped",
           "failed": "failed", "refused": "refused", "stopped": "stopped (quota)", "not started": "not started"}
 VERDICT = {"CONFIRMED_BY_EXECUTION": "test fails on PR, passes on base", "REFUTED": "disproved",
            "UNREFUTED": "not disproved, not tested"}
 ROLE = {"GEN-1": "general", "GEN-2": "general", "L-contracts": "broken contracts", "L-logic": "wrong logic", "GEN-fill": "coverage fill"}
-CHECK = {"a_reproduced": "reproduced", "b_oracle_ok": "expected behaviour quoted from n8n files",
-         "c_entry_point": "reached from a real entry point", "d_tier_t1_t2": "needs only a common setup"}
 plain = lambda st: STATUS.get(st, st)
 
 
@@ -60,7 +56,6 @@ def tag_of(a):
 
 
 confirmed = alerts if l3 else [a for a in alerts if a.get("confirmed_by_execution") is True]
-fa_reproduced = bool(fa) and fa.get("status") == "done" and fa.get("reproduced") is True
 
 # ---- 3-line summary at the top (after the title and head lines)
 req = item.get("request") or {}
@@ -73,20 +68,17 @@ if l3 and mstatus == "done" and (alerts or untested):
 elif mstatus == "done" and alerts:
     a0 = alerts[0]
     t0 = tag_of(a0)[0]
-    if t0 != "measured" and fa_reproduced:
-        t0 = "model claim; its reproduction test fails on the PR (measured)"
     top_line = f"{cell(str(a0.get('claim') or '')[:140])} at `{a0.get('file')}:{a0.get('line')}` ({t0})"
 elif mstatus == "done":
     top_line = "none (no finding passed the alert rule)"
 else:
     top_line = f"no review result ({plain(mstatus)})"
-costs = [f"review {usd(mas.get('usd'))}" if usd(mas.get("usd")) else None,
-         f"reproduction {usd(fa.get('usd'))}" if fa and usd(fa.get("usd")) else None]
+costs = [f"review {usd(mas.get('usd'))}" if usd(mas.get("usd")) else None]
 cost_line = (", ".join(c for c in costs if c) + " (subscription, CLI list price)") if any(costs) else "no paid model call"
 head_i = next((i for i, l in enumerate(lines) if l.startswith("Head `")), len(lines) - 1)
 lines[head_i + 1:head_i + 1] = ["", "**Summary**", f"- CI: {ci_line}", f"- Top finding: {top_line}", f"- Cost: {cost_line}"]
 if stub:
-    lines = ["> ⚠️ **STUB – not a real run.** The review and reproduction parts are fixed test answers of the stub service.", ""] + lines
+    lines = ["> ⚠️ **STUB – not a real run.** The review part is a fixed test answer of the stub service.", ""] + lines
 
 TIER = {"T": "test fails on PR", "U": "test not fully proven", "R": "code trace, no test"}
 
@@ -189,34 +181,6 @@ else:
     if alerts:
         lines.append("")
 
-lines += ["#### Reproduction of the top finding", ""]
-if l3:
-    lines += ["Not used: reviewer l3.1 writes and runs a test for each finding itself (see above).", ""]
-elif fa is None and req.get("reproduce") is True:
-    lines += ["Requested, but not started: the review has no finished result with a finding.", ""]
-elif fa is None:
-    lines += ["Not requested. Send `\"reproduce\": true` to start it (one agent, max $6).", ""]
-elif fa.get("status") != "done":
-    lines += [f"No reproduction result: **{cell(plain(fa.get('status') or 'not started'))}**"
-              + (f" ({cell(fa.get('error'))})" if fa.get("error") else "") + ".", ""]
-else:
-    sig = fa.get("signature") or []
-    kind = {"regression": "regression: fails on the PR, passes on the base",
-            "new_feature": "new behaviour: fails on the PR, not with the same assertion on the base"}.get(fa.get("kind"))
-    if fa_reproduced:
-        lines += ["**Measured: the reproduction test fails as expected.** One agent wrote the test"
-                  + (f" `{cell(fa.get('test_file'))}`" if fa.get("test_file") else "")
-                  + f". Our harness ran it {fa.get('n_runs') or 2} times on the PR and on its base"
-                  + (f" ({kind})" if kind else "") + ". That this test checks the finding is a model claim."]
-        if sig:
-            lines += ["", "Failure signature: " + "; ".join(f"`{cell(s)[:160]}`" for s in sig[:4])]
-    else:
-        lines += [f"Not reproduced by our harness ({cell(fa.get('why') or 'no reason given')})."
-                  + (f" The agent said: {cell(fa.get('verifier_result'))} (model claim)." if fa.get("verifier_result") else "")]
-    crit = fa.get("criteria") or {}
-    checks = ", ".join(f"{CHECK.get(k, k)} {'yes' if v else 'no'}" for k, v in crit.items())
-    lines += ["", f"Expected-behaviour check (code): {'ok' if fa.get('oracle_ok') else 'not ok'}." + (f" Checks: {checks}." if checks else ""), ""]
-
 src = {"merge-ref": "GitHub's merge ref of the PR (the head merged into the base when the service fetched it).",
        "merge-commit": "the merge commit of the PR on the base branch.",
        "head-on-merge-base": "the PR head on its merge base (GitHub had no merge ref)."}.get(mas.get("source"))
@@ -238,7 +202,6 @@ lines += [
      if isinstance(mas.get("unchecked_hunks"), int) else []) + (
     [f"- Agents stopped by the cost cap or the time limit (their findings are missing or not checked): "
      f"{cell(', '.join(mas.get('capped_agents') or []))}."] if mas.get("capped_agents") else []) + [
-] + ([] if l3 else ["- Reproduction runs only for the top finding and only on request."]) + [
     "- The merge decision. This draft does not approve or block the PR.",
     "",
     "### Trail",
@@ -258,14 +221,9 @@ if l3:
                  f"checks); capped agents: {cell(', '.join(mas.get('capped_agents') or [])) or 'none'}"
                  + (f"; weekly quota at start {qw:.2f}" if isinstance(qw, (int, float)) else ""))
 else:
-    lines.append(f"- Limits: ${mas.get('cap_usd', 40)} per PR (reserve-based; agents, duplicate merging and reproduction count); "
+    lines.append(f"- Limits: ${mas.get('cap_usd', 40)} per PR (reserve-based; agents and duplicate merging count); "
              f"${mas.get('agent_usd', 6)} per agent (as evaluated); capped agents: "
              f"{cell(', '.join(mas.get('capped_agents') or [])) or 'none'}" + (f"; weekly quota at start {qw:.2f}" if isinstance(qw, (int, float)) else ""))
-if fa:
-    fj = [f"job {fa['id']}" if fa.get("id") else None, f"cost {usd(fa.get('usd'))}" if usd(fa.get("usd")) else None,
-          f"item {(fa.get('item') or {}).get('id')}" if (fa.get("item") or {}).get("id") else None]
-    if any(fj):
-        lines.append("- Reproduction: " + ", ".join(j for j in fj if j))
 if limits:
     lines.append(f"- CI limits: max {limits.get('maxJobs')} jobs, budget {limits.get('budgetMinutes')} min, "
                  f"max {limits.get('jobTimeoutMinutes')} min per job")
@@ -287,8 +245,6 @@ summary = {
     "masAlerts": len(alerts),
     "masConfirmedByExecution": len(confirmed),
     "dryRun": mstatus == "dry-done" or dry_ci,
-    "faStatus": fa.get("status") if fa else None,
-    "faReproduced": fa_reproduced,
 }
 prefix = "STUB-" if stub else "DRY-" if mstatus == "dry-done" else ""
 return [{"json": {"comment_md": "\n".join(lines) + "\n", "file_name": f"{prefix}pr-{pr.get('number')}-mas-{stamp}.md",

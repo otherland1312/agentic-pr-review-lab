@@ -44,7 +44,7 @@ MAS_DONE = {"id": "rev-7-1", "status": "done", "key": "7-abcdef12", "sha": "abcd
 
 def item(**extra):
     base = {"request": {"pr": 7}, "pr": PR, "files": FILES, "ci_selection": SEL, "ci": CI,
-            "trail": {"execution": "42", "startedAt": "2026-10-15T20:00:00.000+02:00"}, "fa": None}
+            "trail": {"execution": "42", "startedAt": "2026-10-15T20:00:00.000+02:00"}}
     base.update(extra)
     return base
 
@@ -53,7 +53,7 @@ class EvidenceMas(unittest.TestCase):
     def test_sections_and_measured_marks(self):
         out = evidence(item(mas=MAS_DONE))
         md = out["comment_md"]
-        order = [md.index(h) for h in ("**Summary**", "### CI measured (no LLM)", "### Multi-agent review: findings", "#### Reproduction",
+        order = [md.index(h) for h in ("**Summary**", "### CI measured (no LLM)", "### Multi-agent review: findings",
                                        "### Not checked", "### Trail")]
         self.assertEqual(order, sorted(order))
         self.assertIn("\"Agent PR check: multi-agent review\"", md)
@@ -74,12 +74,12 @@ class EvidenceMas(unittest.TestCase):
         self.assertIn("harness re-run did not reproduce it (did not reproduce as a regression)", md)
         self.assertIn("`packages/cli/src/a.ts:999-1001` ⚠️ location not in diff", md)
         self.assertIn("`packages/cli/src/a.ts:11` (score 75", md)
-        self.assertIn("Not requested.", md)
+        self.assertNotIn("Reproduction", md)   # the step is removed
         self.assertIn("cost $12.50", md)
         self.assertNotIn("### Model claims (impact reviewer", md)
         s = out["summary"]
         self.assertTrue(s["masAnswered"])
-        self.assertEqual((s["masAlerts"], s["masConfirmedByExecution"], s["faReproduced"]), (3, 1, False))
+        self.assertEqual((s["masAlerts"], s["masConfirmedByExecution"]), (3, 1))
         self.assertEqual(out["file_name"], "pr-7-mas-20261015200000.md")
 
     def test_new_feature_text_stub_banner_capped_and_skipped(self):
@@ -99,22 +99,6 @@ class EvidenceMas(unittest.TestCase):
         self.assertIn("Note: S0 skipped the PR", out["comment_md"])
         self.assertFalse(out["summary"]["masAnswered"])
 
-    def test_fa_reproduced_is_measured(self):
-        fa = {"id": "rep-7-1", "status": "done", "reproduced": True, "test_file": "/repo/packages/cli/src/__tests__/x.test.ts",
-              "n_runs": 2, "kind": "regression", "signature": ["Expected: 1"], "oracle_ok": True, "verifier_result": "REPRODUCED",
-              "criteria": {"a_reproduced": True, "b_oracle_ok": True}, "tip_run": False, "tip_note": None, "usd": 2.1}
-        out = evidence(item(mas=MAS_DONE, fa=fa))
-        self.assertIn("**Measured: the reproduction test fails as expected.**", out["comment_md"])
-        self.assertIn("That this test checks the finding is a model claim.", out["comment_md"])
-        self.assertIn("Checks: reproduced yes, expected behaviour quoted from n8n files yes.", out["comment_md"])
-        self.assertIn("reproduction $2.10", out["comment_md"])
-        self.assertIn("`Expected: 1`", out["comment_md"])
-        self.assertTrue(out["summary"]["faReproduced"])
-        fa2 = {**fa, "reproduced": False, "why": "base did not pass"}
-        md = evidence(item(mas=MAS_DONE, fa=fa2))["comment_md"]
-        self.assertIn("Not reproduced by our harness (base did not pass)", md)
-        self.assertIn("(model claim)", md)
-
     def test_no_mas_answer(self):
         out = evidence(item(mas={"status": "not started", "error": "W 0.80 >= 0.78 (owner rule)"}))
         self.assertIn("No review result: **not started** (W 0.80 >= 0.78 (owner rule))", out["comment_md"])
@@ -126,9 +110,6 @@ class EvidenceMas(unittest.TestCase):
         self.assertIn("2 diff hunks; agents: general, wrong logic", out["comment_md"])
         self.assertIn("- CI: DRY RUN: 2 of 12 CI jobs ran here (onlyJobs).", out["comment_md"])
         self.assertTrue(out["file_name"].startswith("DRY-"))
-        self.assertIn("Not requested.", out["comment_md"])
-        out = evidence(item(mas={"status": "dry-done", "alerts": []}, request={"pr": 7, "reproduce": True}))
-        self.assertIn("Requested, but not started", out["comment_md"])
         out = evidence(item(mas={**MAS_DONE, "alerts": [], "void_by_audit": True, "audit": ["net:curl x"]}))
         self.assertIn("All findings of a flagged run are withheld", out["comment_md"])
         self.assertIn("does not prove that the change is safe", out["comment_md"])
@@ -201,7 +182,7 @@ class Gate(unittest.TestCase):
 
 
 class ServiceStub(unittest.TestCase):
-    def test_review_and_reproduce_in_stub_mode(self):
+    def test_review_in_stub_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
             sock = os.path.join(tmp, "mas.sock")
             p = subprocess.Popen([sys.executable, str(HERE.parent / "mas-service" / "mas_service.py"), "--stub", "--socket", sock,
@@ -227,11 +208,11 @@ class ServiceStub(unittest.TestCase):
                 code, j = call("GET", f"/review/{b['id']}")
                 self.assertEqual((code, j["status"], len(j["alerts"])), (200, "done", 2))
                 self.assertTrue(j["alerts"][0]["confirmed_by_execution"])
-                code, b = call("POST", "/reproduce", {"pr": 7, "alert_index": 1})
+                self.assertEqual(call("POST", "/reproduce", {"pr": 7, "alert_index": 1})[0], 404)   # step removed
+                code, b = call("POST", "/review", {"pr": 8})   # default reviewer = v4 (l3.1)
                 self.assertEqual(code, 202)
-                code, j = call("GET", f"/reproduce/{b['id']}")
-                self.assertEqual(code, 200, j)
-                self.assertEqual((j["status"], j["reproduced"], j["stub"], j["key"]), ("done", True, True, "7-stub0000"))
+                code, j = call("GET", f"/review/{b['id']}")
+                self.assertEqual((j["status"], j["reviewer"]), ("done", "l3.1"))
                 self.assertEqual(call("GET", "/review/nope")[0], 404)
                 self.assertTrue(call("GET", "/health")[1]["stub"])
             finally:

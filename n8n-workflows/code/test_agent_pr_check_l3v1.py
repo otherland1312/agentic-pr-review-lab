@@ -45,7 +45,7 @@ class DraftL3v1(unittest.TestCase):
                                        "- Test: `packages/cli/src/__tests__/a.test.ts`", "```ts",
                                        "<details>\n<summary>More findings below the top 3 (3)</summary>", "### Not checked", "### Trail")]
         self.assertEqual(order, sorted(order))
-        fold = md[md.index("<summary>More findings below the top 3 (3)</summary>"):md.index("#### Reproduction")]
+        fold = md[md.index("<summary>More findings below the top 3 (3)</summary>"):md.index("### Not checked")]
         self.assertTrue(fold.rstrip().endswith("</details>"))
         self.assertNotIn("Second idea", md[:md.index("<summary>More findings below the top 3")])
         self.assertIn("Result (measured, our harness): fails on PR, passes on base (2 runs per side)", md)
@@ -53,7 +53,7 @@ class DraftL3v1(unittest.TestCase):
         self.assertIn("- test not fully proven: `packages/cli/src/a.ts:20` Second idea", md)
         self.assertIn("- code trace, no test: `packages/cli/src/b.ts:5`", md)
         self.assertIn("- test fails on PR (below the top 3): `packages/cli/src/c.ts:9`", md)
-        self.assertIn("Not used: reviewer l3.1 writes and runs a test", md)
+        self.assertNotIn("#### Reproduction", md)   # the step is removed
         self.assertIn("Limits: $14.0 per PR", md)
         self.assertIn("(measured: test fails on PR, passes on base", md)
         self.assertNotIn("### Multi-agent review: findings", md)
@@ -233,7 +233,10 @@ class ServiceL3v1(unittest.TestCase):
                 code, j = call("GET", f"/review/{b['id']}")
                 self.assertEqual((j["status"], j["reviewer"], j["n_tested"], len(j["untested"])), ("done", "l3.1", 1, 3))
                 self.assertTrue(j["alerts"][0]["test_code"])
-                code, b = call("POST", "/review", {"pr": 8})   # default stays l1
+                code, b = call("POST", "/review", {"pr": 8})   # default = v4 (l3.1)
+                code, j = call("GET", f"/review/{b['id']}")
+                self.assertEqual((j["reviewer"], j["n_tested"]), ("l3.1", 1))
+                code, b = call("POST", "/review", {"pr": 9, "reviewer": "v1"})   # public name of l1
                 code, j = call("GET", f"/review/{b['id']}")
                 self.assertEqual((j["reviewer"], j["alerts"][0]["verdict"]), ("l1", "CONFIRMED_BY_EXECUTION"))
             finally:
@@ -242,11 +245,12 @@ class ServiceL3v1(unittest.TestCase):
 
 
 class WorkflowL3v1(unittest.TestCase):
-    def test_builder_passes_reviewer_and_skips_reproduce_for_l3v1(self):
+    def test_builder_defaults_to_v4_and_has_no_reproduce_step(self):
         src = (HERE.parent / "build_agent_pr_check_mas.py").read_text()
-        self.assertIn("reviewer: (typeof b.reviewer === 'string' ? b.reviewer : 'l1')", src)
-        self.assertIn("reviewer: {REQ}.reviewer || 'l1'", src)
-        self.assertIn("($json.mas.reviewer || 'l1') === 'l1'", src)
+        self.assertIn("reviewer: (typeof b.reviewer === 'string' ? b.reviewer : 'l3.1')", src)
+        self.assertIn("reviewer: {REQ}.reviewer || 'l3.1'", src)
+        wf = json.loads((HERE.parent / "agent-pr-check-mas.json").read_text())
+        self.assertFalse([n["name"] for n in wf["nodes"] if "eproduc" in n["name"] or "/reproduce" in json.dumps(n.get("parameters"))])
 
 
 if __name__ == "__main__":

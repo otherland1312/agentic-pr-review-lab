@@ -47,7 +47,7 @@ The code keeps the internal names. This table maps them. The files and folders k
 | Attribution v4 experiment (stopped) | defect gate and pre-image verifier | v4 | `attribution/cascade_v4.py`, `gate_v4.py`, `verify_v4.py`; `method/records/ATTRIBUTION-V4.md` |
 
 Note: in reviewer file names, `_v1`, `_v2` and `_v3` (for example `fresh_run_v1.py`) mean revisions 1, 2 and 3 of
-reviewer v3, so reviewer v4, v5 and v6. In the n8n request, `"reviewer": "l3.1"` selects reviewer v4.
+reviewer v3, so reviewer v4, v5 and v6. The n8n workflow runs reviewer v4 by default (`"reviewer": "v1"` selects the first reviewer).
 
 ## Main result: reviewer v4 and one plain agent on set 4 (pre-registered)
 

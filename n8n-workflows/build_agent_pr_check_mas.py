@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate "Agent PR check (MAS)" (agent-pr-check-mas.json): a copy of "Agent PR check" (v1 stays as it is) where our
-multi-agent reviewer (mas-service, MAS l1) replaces the single-call "Impact reviewer", with an optional FA reproduction
-of the top finding. It uses the same CI sub-workflow ("Agent PR check: run CI jobs").
+multi-agent reviewer (mas-service; default reviewer v4 = l3.1, option v1 = l1) replaces the single-call "Impact reviewer".
+Reviewer v4 writes and runs a test for each idea itself, so there is no separate reproduction step. It uses the same CI sub-workflow ("Agent PR check: run CI jobs").
 
     python3 build_agent_pr_check_mas.py   # writes agent-pr-check-mas.json (and, by the import, the v1 files unchanged)
 
@@ -17,7 +17,7 @@ HERE = Path(__file__).parent
 MAS_ID = "AgentPrCheckMas1"
 MAS = "http://mas-relay:8093"
 EVIDENCE_MARK = 'lines += ["### Model claims'
-MAS_POLLS, FA_POLLS = 420, 150   # x 60 s: 7 h for prep + run (run.py wall limit 4 h), 2.5 h for FA
+MAS_POLLS = 420   # x 60 s: 7 h for prep + run (run.py wall limit 4 h)
 DONE = "['done', 'dry-done', 'skipped', 'failed', 'refused', 'stopped']"
 
 
@@ -67,20 +67,18 @@ def if_true(name, pos, expression):
 PR_AND_PLAN = V1.PR_AND_PLAN.replace(
     "onlyJobs: b.onlyJobs }",
     "onlyJobs: b.onlyJobs, operatorW: (typeof b.operatorW === 'number' ? b.operatorW : null), "
-    "reproduce: b.reproduce === true, reviewer: (typeof b.reviewer === 'string' ? b.reviewer : 'l1') }")
+    "reviewer: (typeof b.reviewer === 'string' ? b.reviewer : 'l3.1') }")
 assert PR_AND_PLAN != V1.PR_AND_PLAN
 
 # Node names (plain words; WORKFLOW-WORDING-REVIEW.md part B)
 N_PLAN, N_JOIN, N_PICK, N_CIF = "Plan CI jobs (from n8n's workflow files)", "Join PR and plan", "Pick CI jobs (max 6, 40 min)", "Summarise CI results"
 N_RS, N_RQ, N_RW, N_RP, N_RF, N_RR = ("Multi-agent review: start", "Review started?", "Wait 60 s", "Multi-agent review: poll",
                                       "Review finished?", "Review result")
-N_WANT, N_FS, N_FQ, N_FW, N_FP, N_FF, N_FR = ("Reproduce top finding?", "Reproduce: start", "Reproduction started?",
-                                              "Wait 60 s (reproduce)", "Reproduce: poll", "Reproduction finished?", "Reproduction result")
 N_EV, N_ANS = "Evidence comment (draft)", "Review answered?"
 
 REQ = f"$('{N_CIF}').first().json.request"
-MAS_START_BODY = (f"={{{{ JSON.stringify({{ pr: {REQ}.pr, reviewer: {REQ}.reviewer || 'l1', "
-                  f"operatorW: {REQ}.operatorW }}) }}}}")   # reviewer: "l1" (default) or "l3.1"; the service checks it
+MAS_START_BODY = (f"={{{{ JSON.stringify({{ pr: {REQ}.pr, reviewer: {REQ}.reviewer || 'l3.1', "
+                  f"operatorW: {REQ}.operatorW }}) }}}}")   # reviewer: "l3.1" = v4 (default) or "l1" = v1; the service checks it
 MAS_ID_EXPR = f"$('{N_RS}').first().json.body.id"
 MAS_FINISHED = f"={{{{ {DONE}.includes($json.body?.status) || $runIndex >= {MAS_POLLS} }}}}"
 MAS_RESULT = """={{ (() => {
@@ -96,29 +94,10 @@ MAS_RESULT = """={{ (() => {
   }
   return { ...base, review_request: undefined, mas };
 })() }}""" % {"cif": N_CIF, "rs": N_RS, "rp": N_RP, "done": DONE}
-REPRODUCE_WANTED = ("={{ $json.request.reproduce === true && $json.mas.status === 'done' && "
-                    "($json.mas.reviewer || 'l1') === 'l1' && ($json.mas.alerts || []).length > 0 }}")   # l3.1 tests each finding
-FA_START_BODY = "={{ JSON.stringify({ pr: $json.request.pr, alert_index: 1, operatorW: $json.request.operatorW }) }}"
-FA_ID_EXPR = f"$('{N_FS}').first().json.body.id"
-FA_FINISHED = f"={{{{ {DONE}.includes($json.body?.status) || $runIndex >= {FA_POLLS} }}}}"
-FA_RESULT = """={{ (() => {
-  const base = $('%(rr)s').first().json;
-  let fa = null;
-  if ($('%(fp)s').isExecuted) {
-    const b = $('%(fp)s').last().json.body || {};
-    fa = { ...b };
-    if (!%(done)s.includes(b.status)) fa.status = 'unfinished (' + (b.status || 'no answer') + ')';
-  } else if ($('%(fs)s').isExecuted) {
-    const s = $('%(fs)s').first().json;
-    fa = { status: 'not started', error: (s.body && s.body.error) || (s.error && (s.error.message || JSON.stringify(s.error))) || ('HTTP ' + s.statusCode) };
-  }
-  return { ...base, fa };
-})() }}""" % {"rr": N_RR, "fp": N_FP, "fs": N_FS, "done": DONE}
-
 Y, YL = 300, 160   # main row; wait + poll of each loop one row higher
 NOTE_Y, NOTE_H = 40, 700
 nodes = [
-    V1.note("Title", [-80, -260], 5560, 260, "## Agent PR check: multi-agent review\n**In:** one n8n PR. **Our part:** run n8n's CI "
+    V1.note("Title", [-80, -260], 4160, 260, "## Agent PR check: multi-agent review\n**In:** one n8n PR. **Our part:** run n8n's CI "
             "jobs locally, then a multi-agent review that tests its own findings. **Out:** a local draft comment that keeps "
             "measured facts and model claims apart. **Never:** posts or writes to GitHub.", 7),
     V1.note("Note 1", [-80, NOTE_Y], 220, NOTE_H, "## 1 PR in\n`{\"pr\": 40218}`\nOnly open PRs or PRs merged on/after 2026-10-04 "
@@ -128,17 +107,14 @@ nodes = [
             "run. Then a cap. Every job that does not run is listed with its reason.", 6),
     V1.note("Note 4", [1260, NOTE_Y], 420, NOTE_H, "## 4 Run CI jobs\nThrowaway containers on a real checkout of the PR head "
             "(sub-workflow). Then code summarises the results.", 5),
-    V1.note("Note 5", [1700, NOTE_Y], 1200, NOTE_H, "## 5 Multi-agent review (ours)\nAgents work in a real checkout: 1 maps the "
-            "change, 2 review it in general, 2 look for one bug class each (broken contracts, wrong logic). For each top finding, "
-            "a separate agent tries to disprove it, and can write and run a test.\nLimits: $6 per agent, $40 per PR, weekly quota "
-            "check, one PR at a time.\nOption `reviewer: \"l3.1\"`: our newer reviewer. Agents write ideas, then a test for each "
-            "idea; our harness runs each test on the PR and on its base. The draft shows test-backed findings first. Max $14 per PR.", 3),
-    V1.note("Note 6", [2920, NOTE_Y], 1380, NOTE_H, "## 6 Reproduce top finding (optional)\nOnly if `reproduce: true`. One agent "
-            "writes a test. Our harness runs it on the PR and on its base (measured). That the test matches the finding stays a "
-            "model claim. Max $6.", 3),
-    V1.note("Note 7", [4320, NOTE_Y], 640, NOTE_H, "## 7 Draft comment + save\nSummary, CI measured, review findings (measured vs "
+    V1.note("Note 5", [1700, NOTE_Y], 1200, NOTE_H, "## 5 Multi-agent review (ours, reviewer v4)\nAgents work in a real checkout. "
+            "They write bug ideas, then one test for each idea. Our harness runs each test on the PR and on its base. A finding "
+            "is test-backed if its test fails on the PR and passes on the base. The draft shows at most 3 alerts, test-backed "
+            "first.\nLimits: max $14 per PR, weekly quota check, one PR at a time.\nOption `reviewer: \"v1\"`: our first "
+            "reviewer (no tests, max $40).", 3),
+    V1.note("Note 6", [2920, NOTE_Y], 640, NOTE_H, "## 6 Draft comment + save\nSummary, CI measured, review findings (measured vs "
             "model claim), not checked, trail. Local file only. Never posted to GitHub.", 4),
-    V1.note("Note 8", [4980, NOTE_Y], 500, NOTE_H, "## 8 Result\nGreen nodes = the workflow ran. The CI result is the branch taken "
+    V1.note("Note 7", [3580, NOTE_Y], 500, NOTE_H, "## 7 Result\nGreen nodes = the workflow ran. The CI result is the branch taken "
             "at \"CI clean?\"; the review result is the branch taken at \"Review answered?\".", 2),
     node("PR in", "n8n-nodes-base.webhook", 2, [0, Y],
          {"httpMethod": "POST", "path": "agent-pr-check-mas", "responseMode": "onReceived", "options": {}}, webhookId=nid("webhook")),
@@ -160,19 +136,12 @@ nodes = [
     mas_http(N_RP, [2380, YL], "GET", f"/review/{{{{ {MAS_ID_EXPR} }}}}"),
     if_true(N_RF, [2580, Y], MAS_FINISHED),
     V1.set_raw(N_RR, [2780, Y], MAS_RESULT),
-    if_true(N_WANT, [2980, Y], REPRODUCE_WANTED),
-    mas_http(N_FS, [3180, Y], "POST", "/reproduce", FA_START_BODY),
-    if_true(N_FQ, [3380, Y], "={{ $json.statusCode === 202 && !!$json.body?.id }}"),
-    wait(N_FW, [3580, YL]),
-    mas_http(N_FP, [3780, YL], "GET", f"/reproduce/{{{{ {FA_ID_EXPR} }}}}"),
-    if_true(N_FF, [3980, Y], FA_FINISHED),
-    V1.set_raw(N_FR, [4180, Y], FA_RESULT),
-    code_src(N_EV, [4400, Y], evidence_source()),
-    node("Draft as file", "n8n-nodes-base.convertToFile", 1.1, [4600, Y], {
+    code_src(N_EV, [3000, Y], evidence_source()),
+    node("Draft as file", "n8n-nodes-base.convertToFile", 1.1, [3200, Y], {
         "operation": "toText", "sourceProperty": "comment_md", "binaryPropertyName": "data",
         "options": {"fileName": "={{ $json.file_name }}"},
     }),
-    node("Store draft", "n8n-nodes-base.readWriteFile", 1, [4800, Y], {
+    node("Store draft", "n8n-nodes-base.readWriteFile", 1, [3400, Y], {
         "operation": "write",
         "fileName": f"={V1.DRAFT_DIR}/{{{{ $('{N_EV}').first().json.file_name }}}}",
         "dataPropertyName": "data",
@@ -183,19 +152,17 @@ for n in nodes:   # V1 helpers make ids in the v1 namespace; use our own ids (an
     n["id"] = nid(n["name"])
 SUMMARY = f"$('{N_EV}').first().json.summary"
 nodes += [
-    if_true("CI clean?", [5060, 220], f"={{{{ {SUMMARY}.ciClean === true }}}}"),
-    node("Result: selected CI jobs passed", "n8n-nodes-base.noOp", 1, [5280, 140], {}),
-    node("Result: CI failed, partial or env error", "n8n-nodes-base.noOp", 1, [5280, 300], {}),
-    if_true(N_ANS, [5060, 520], f"={{{{ {SUMMARY}.masAnswered === true }}}}"),
-    node("Result: review answered", "n8n-nodes-base.noOp", 1, [5280, 440], {}),
-    node("Result: no review answer", "n8n-nodes-base.noOp", 1, [5280, 600], {}),
+    if_true("CI clean?", [3660, 220], f"={{{{ {SUMMARY}.ciClean === true }}}}"),
+    node("Result: selected CI jobs passed", "n8n-nodes-base.noOp", 1, [3880, 140], {}),
+    node("Result: CI failed, partial or env error", "n8n-nodes-base.noOp", 1, [3880, 300], {}),
+    if_true(N_ANS, [3660, 520], f"={{{{ {SUMMARY}.masAnswered === true }}}}"),
+    node("Result: review answered", "n8n-nodes-base.noOp", 1, [3880, 440], {}),
+    node("Result: no review answer", "n8n-nodes-base.noOp", 1, [3880, 600], {}),
 ]
 connections = V1.connect(
     *V1.chain("PR in", "Fetch PR", "Fetch diff", N_PLAN, N_JOIN, N_PICK, "Run CI jobs", N_CIF, N_RS, N_RQ),
     (N_RQ, N_RW, 0), (N_RQ, N_RR, 1), (N_RW, N_RP), (N_RP, N_RF), (N_RF, N_RR, 0), (N_RF, N_RW, 1),
-    (N_RR, N_WANT), (N_WANT, N_FS, 0), (N_WANT, N_FR, 1), (N_FS, N_FQ),
-    (N_FQ, N_FW, 0), (N_FQ, N_FR, 1), (N_FW, N_FP), (N_FP, N_FF), (N_FF, N_FR, 0), (N_FF, N_FW, 1),
-    *V1.chain(N_FR, N_EV, "Draft as file", "Store draft"),
+    *V1.chain(N_RR, N_EV, "Draft as file", "Store draft"),
     ("Store draft", "CI clean?"), ("Store draft", N_ANS),
     ("CI clean?", "Result: selected CI jobs passed", 0), ("CI clean?", "Result: CI failed, partial or env error", 1),
     (N_ANS, "Result: review answered", 0), (N_ANS, "Result: no review answer", 1))
