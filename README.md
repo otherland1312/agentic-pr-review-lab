@@ -23,6 +23,11 @@ Colours in the diagrams: blue = AI agent, amber = human, green = automatic step 
 **Main lesson:** a clean test is worth more than more agents. The multi-agent reviewer costs about 6 times more than one
 plain agent, and we could not show that it finds more bugs.
 
+**Main finding:** most bugs that the reviewer missed need facts that are not public: product intent, internal rules and
+how n8n runs in production. On 28 of 37 missed PRs, no public source held the fact. More agents, more effort and new
+pipelines cannot add these facts. The next gain needs the team's own intent, for example the linked Linear ticket.
+[What limits the reviewer](#what-limits-the-reviewer).
+
 ## How the reviewer works
 
 <p align="center">
@@ -107,6 +112,40 @@ All numbers in one table:
 - **Cost on set 4, per PR, at API list price:** v4 $7.60, plain agent $1.21. All runs used a Claude subscription, so
   these are list-price values of the tokens, not money paid.
 
+## What limits the reviewer
+
+<p align="center">
+<img src="docs/img/missing-facts.svg" width="900" alt="Sets 2 and 4, 58 bug PRs. On 37 PRs, none of the first 7 alerts of reviewer v4 named the bug. For 28 of the 37, the fact needed to see the bug was not public: design and wording choices (11), internal rules or product decisions (7), n8n code or deployment facts (4), facts made public only after the merge (3), load (2), and 1 where the source does not state the fact. For 5, the fact was public but hard to find. For 4, a search term in the PR leads to it.">
+</p>
+
+For each missed PR, we read the later fix and asked: which fact did a reviewer need to see the bug, and was that fact
+public before the PR merged? Examples of facts that were not public:
+
+- The project dropdown must follow the agent that the user picked (a design choice).
+- The usage limit must follow the billing rule (a product decision).
+- n8n Cloud does not set `N8N_HOST` (a deployment fact).
+
+The reviewer already reads all public context of a PR: the diff, the code around it, the PR text and the history. We
+checked other public sources, and none of them fills the gap:
+
+| Source | What we found |
+|---|---|
+| Human review comments made before the merge | On 40 of 58 PRs. They give a useful hint on 1 of the 37 misses, and it is weak |
+| Public GitHub issues that the PR closes | Only about 4 % of n8n PRs close one |
+| Docs and rules that the repo writes down | Reviewer v8 used them: 0 of 8 |
+| Outside docs (APIs, libraries, services) | Could help on at most 9 of 37; about 1 to 2 PRs expected |
+| An idea round: 16 agents, papers, forums, 5 new pipelines, other models and effort | No idea reached our bar for a strong idea (3 more hit PRs). Even a perfect choice from v4's own ideas reaches about 30 of 58, against 21 today |
+
+What could fill the gap is the intent that the team writes down before the code: Linear tickets, internal discussion
+and design decisions. About 87 % of n8n PRs link a Linear ticket, and these are private. The live workflow can already
+add a linked ticket to the reviewer's input ([how](n8n-workflows/AGENT-PR-CHECK-MAS.md#optional-ticket-context-v4-only)).
+With access to the tickets, this is the first experiment we would run.
+
+Limits of this check: one model agent sorted the misses, after the results were known, and no human checked the sort.
+On 8 of the 37 PRs, v4 had the right idea and lost it in a later step, so not every miss is a missing fact. All 58 PRs
+were used for design. The counts are at the first 7 alerts per PR (21 hit PRs); the results table above counts all
+alerts (23).
+
 ## Risk check
 
 The risk check workflow reads a PR and writes a note for the reviewer. It never approves a PR.
@@ -146,9 +185,10 @@ Each attempt had a pass rule that we wrote down before the check. Most checks us
 | Dec 2026 | Show rule C1 | a test that fails on the PR and passes on the base is kept at a lower rank when a strictness gate fails | 3 new hits on seen PRs, 0 of 20 on the null control: passed, but only on the cases that led to the rule. It waits for an unseen set | (with C2) |
 | Nov 2026 | Attribution v4 | a defect gate and a verifier | too few new answers in the pre-check: stopped | |
 | Nov 2026 | Two "is it a real defect?" judges | count defects from the code alone | 8 and 14 of 36 known defects, gate 24: both failed | |
+| Dec 2026 | Idea round | 16 agents read papers and forums and designed new pipelines: can any change give 3 more hit PRs on sets 2 and 4? | best idea about 0.08 chance by the agents' own estimate: no strong idea ([why](#what-limits-the-reviewer)) | no reviewer runs |
 | Dec 2026 | Model risk tier | how many people must approve a PR | worse than PR size on 73 bug PRs: hint only | |
 
-What we learned: most misses need knowledge that the diff and the code do not show, such as product intent, conventions and outside systems. More effort, more agents and more runs did not find them. Where v4 had the right idea and still missed, the loss was in a code step after the idea (a test gate, a test that cannot show the bug, the show rules), not in a model verdict.
+What we learned: most misses need knowledge that the diff and the code do not show, such as product intent, conventions and outside systems ([details](#what-limits-the-reviewer)). More effort, more agents and more runs did not find them. Where v4 had the right idea and still missed, the loss was in a code step after the idea (a test gate, a test that cannot show the bug, the show rules), not in a model verdict.
 
 ## Limits
 
@@ -167,7 +207,7 @@ What we learned: most misses need knowledge that the diff and the code do not sh
 1. Human rating of the hits and of the alerts on PRs without a known bug.
 2. Sort the 19 set 4 bugs that both arms missed: was there no idea, or was it lost later?
 3. With a team: a pilot on open PRs. First measure: the share of comments that developers act on.
-4. Ticket context. Most misses need product intent, and the ticket often states it. The live workflow can now add the
+4. Ticket context. Most misses need product intent ([why](#what-limits-the-reviewer)), and the ticket often states it. The live workflow can now add the
    linked ticket to the reviewer's input ([how](n8n-workflows/AGENT-PR-CHECK-MAS.md#optional-ticket-context-v4-only)).
    We could not measure it: about 87 % of n8n PRs link a private Linear ticket, and we have no access. Only about 4 % close a
    public GitHub issue. One live run (PR #46667) checked that the input works. With access to the tickets, this is the
