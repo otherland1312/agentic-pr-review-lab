@@ -67,7 +67,8 @@ def if_true(name, pos, expression):
 PR_AND_PLAN = V1.PR_AND_PLAN.replace(
     "onlyJobs: b.onlyJobs }",
     "onlyJobs: b.onlyJobs, operatorW: (typeof b.operatorW === 'number' ? b.operatorW : null), "
-    "reviewer: (typeof b.reviewer === 'string' ? b.reviewer : 'l3.1') }")
+    "reviewer: (typeof b.reviewer === 'string' ? b.reviewer : 'l3.1'), "
+    "ticket: (b.ticket === 'auto' ? 'auto' : null), ticketText: (typeof b.ticketText === 'string' ? b.ticketText : null) }")
 assert PR_AND_PLAN != V1.PR_AND_PLAN
 
 # Node names (plain words; WORKFLOW-WORDING-REVIEW.md part B)
@@ -78,7 +79,7 @@ N_EV, N_ANS = "Evidence comment (draft)", "Review answered?"
 
 REQ = f"$('{N_CIF}').first().json.request"
 MAS_START_BODY = (f"={{{{ JSON.stringify({{ pr: {REQ}.pr, reviewer: {REQ}.reviewer || 'l3.1', "
-                  f"operatorW: {REQ}.operatorW }}) }}}}")   # reviewer: "l3.1" = v4 (default) or "l1" = v1; the service checks it
+                  f"operatorW: {REQ}.operatorW, ticket: {REQ}.ticket, ticketText: {REQ}.ticketText }}) }}}}")   # reviewer: "l3.1" = v4 (default) or "l1" = v1; the service checks it
 MAS_ID_EXPR = f"$('{N_RS}').first().json.body.id"
 MAS_FINISHED = f"={{{{ {DONE}.includes($json.body?.status) || $runIndex >= {MAS_POLLS} }}}}"
 MAS_RESULT = """={{ (() => {
@@ -101,7 +102,8 @@ nodes = [
             "jobs locally, then a multi-agent review that tests its own findings. **Out:** a local draft comment that keeps "
             "measured facts and model claims apart. **Never:** posts or writes to GitHub.", 7),
     V1.note("Note 1", [-80, NOTE_Y], 220, NOTE_H, "## 1 PR in\n`{\"pr\": 40218}`\nOnly open PRs or PRs merged on/after 2026-10-04 "
-            "(newer than all our evaluation data).\nOptions: see AGENT-PR-CHECK-MAS.md", 7),
+            "(newer than all our evaluation data).\nOptional ticket context: `\"ticket\": \"auto\"` (public GitHub issue "
+            "the PR closes) or `\"ticketText\"` (pasted ticket text).\nOptions: see AGENT-PR-CHECK-MAS.md", 7),
     V1.note("Note 2", [160, NOTE_Y], 420, NOTE_H, "## 2 Fetch PR + diff\nGitHub API, read only (no credential, GET only)", 4),
     V1.note("Note 3", [600, NOTE_Y], 640, NOTE_H, "## 3 CI plan\nCode (no LLM) reads n8n's GitHub workflow files: which jobs would "
             "run. Then a cap. Every job that does not run is listed with its reason.", 6),

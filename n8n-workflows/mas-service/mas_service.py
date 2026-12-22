@@ -9,6 +9,8 @@ Without --allow-paid every job is a $0 dry run (fetch, prep, S0, plan; no agent)
 One job at a time. Each job is a subprocess: research/.../mas-exec/prcheck_run.py (quota gate; cap $40 for l1, $14 for l3.1).
 
   POST /review     {"pr": 41069, "reviewer": "v4", "operatorW": 0.5}  -> 202 {"id", "status"} | 409 busy | 429 quota | 400
+                   optional ticket context (v4 only): "ticket": "auto" (public GitHub issues the PR body closes) or
+                   "ticketText": "<pasted ticket text, max 6000 chars>" (for example a private Linear ticket)
                    reviewer: "v4" = "l3.1" (default; prcheck_l3v1.py, cap $14; tests each idea) or "v1" = "l1" (cap $40);
                    "variant" is the old name
   GET  /review/<id>                                                    -> status, phase, cost, top-3 alerts
@@ -103,9 +105,16 @@ def start(kind, args, rec):
     rec.update({'id': jid, 'job': kind, 'status': 'running', 'phase': 'started', 'started': time.strftime('%F %T'),
                 'paid': CFG['paid'], 'stub': CFG['stub']})
     if CFG['stub']:
+        rec.pop('ticketText', None)
         jdump(rec, f'{JOBS}{jid}.json')
         return rec
     cmd = [sys.executable, RUNNER, kind, *args, '--result', f'{JOBS}{jid}.result.json'] + (['--go'] if CFG['paid'] else [])
+    text = rec.pop('ticketText', None)
+    if text:   # pasted ticket text (e.g. a private Linear ticket): a job file, not in the job record
+        open(f'{JOBS}{jid}.ticket.md', 'w').write(text)
+        cmd += ['--ticket-file', f'{JOBS}{jid}.ticket.md']
+    elif rec.get('ticket') == 'auto':
+        cmd += ['--ticket', 'auto']
     if rec.get('operatorW') is not None:
         cmd += ['--w-now', str(rec['operatorW'])]
     log = open(f'{JOBS}{jid}.log', 'w')
@@ -214,6 +223,10 @@ class Handler(BaseHTTPRequestHandler):
         w = b.get('operatorW')
         if w is not None and not (isinstance(w, (int, float)) and 0 <= w <= 1):
             return self.send(400, {'error': 'operatorW must be a number from 0 to 1'})
+        tk, tt = b.get('ticket'), b.get('ticketText')
+        if tk not in (None, 'none', 'auto') or not (tt is None or (isinstance(tt, str) and len(tt) <= 6000)):
+            return self.send(400, {'error': 'ticket must be "auto" or "none"; ticketText must be text of max 6000 characters'})
+        tk = 'text' if (tt or '').strip() else (tk if tk == 'auto' else None)
         with LOCK:
             run = busy()
             if run:
@@ -227,7 +240,10 @@ class Handler(BaseHTTPRequestHandler):
                 rv = {'v1': 'l1', 'v4': 'l3.1'}.get(rv, rv)   # public names
                 if rv not in REVIEWERS:
                     return self.send(400, {'error': f'reviewer must be one of {", ".join(REVIEWERS)}'})
-                rec = start('review', [pr, '--reviewer', rv], {'pr': pr, 'reviewer': rv, 'variant': rv, 'operatorW': w})
+                if tk and rv != 'l3.1':
+                    return self.send(400, {'error': 'ticket context is for reviewer v4 only'})
+                rec = start('review', [pr, '--reviewer', rv], {'pr': pr, 'reviewer': rv, 'variant': rv, 'operatorW': w,
+                                                               'ticket': tk, 'ticketText': tt if tk == 'text' else None})
             else:
                 return self.send(404, {'error': 'not found'})
         self.send(202, {'id': rec['id'], 'status': rec['status'], 'paid': CFG['paid'], 'stub': CFG['stub']})

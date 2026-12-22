@@ -68,12 +68,18 @@ def plan(L, key):
             'n_ui_files': len(p0.get('ui_files') or []), 'intent_lens': p0.get('intent_ok'), 'out': d}
 
 
-def review(pr, go, w_now=None):
+def review(pr, go, w_now=None, ticket=(None, None)):
     m = PR.prepare(pr)
     key = m['key']
+    tk = PR.set_ticket(m, *ticket)   # writes or removes ticket.md before S0 writes pr.md
     L = install(key)
     base = {'reviewer': VERSION, 'pr': m['pr'], 'key': key, 'sha': m['sha'], 'source': m['source'],
-            'merge_ref_sha': m['merge_ref_sha'], 'state': m['state'], 'merged_at': m['merged_at'], 'cap_usd': CAP_TOTAL}
+            'merge_ref_sha': m['merge_ref_sha'], 'state': m['state'], 'merged_at': m['merged_at'], 'cap_usd': CAP_TOTAL,
+            'ticket': tk}
+    prmd = f'{OUT3}{key}/pub/pr.md'   # an earlier run on this key keeps its pr.md: refuse if the PR text or the ticket changed
+    if os.path.exists(prmd) and open(prmd, errors='replace').read() != PR.pr_text(key):
+        return {**base, 'status': 'refused', 'alerts': [],
+                'error': f'the PR text or the ticket context differs from an earlier run on {key}; move {OUT3}{key} to run again'}
     p = plan(L, key)
     base['plan'] = p
     if p.get('skipped'):

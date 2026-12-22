@@ -56,6 +56,7 @@ The text keeps measured facts (CI results, test results) apart from model claims
 | `../reviewer/prcheck_run.py`, `../reviewer/prcheck_l3v1.py` | Runner for one live PR with reviewer v4 |
 | `deploy-agent-pr-check-mas.sh` | Tests, build, import, publish |
 | `code/test_agent_pr_check_l3v1.py`, `code/test_agent_pr_check_mas.py` | Tests: routing, default reviewer, draft layout, environment check, cap, quota refusal |
+| `../reviewer/tests_ticket.py` | Tests of the ticket context: same `pr.md` without a ticket, issue lookup, pasted text, limits |
 
 ## How to run
 
@@ -66,14 +67,33 @@ The text keeps measured facts (CI results, test results) apart from model claims
 The default reviewer is v4. `"reviewer": "v1"` runs the first reviewer (no tests, cap $40). Optional: `operatorW`, the current use of the weekly
 subscription limit (0 to 1). The service needs it when it cannot read a fresh value itself.
 
+### Optional ticket context (v4 only)
+
+Most misses need product intent that the diff does not show. The ticket often states that intent. Two request fields add it:
+
+| Field | What the service does |
+|---|---|
+| `"ticket": "auto"` | Reads the public GitHub issues that the PR body closes ("Fixes #123", max 3). It lists linked Linear tickets, but does not read them |
+| `"ticketText": "..."` | Uses pasted ticket text (max 6,000 characters), for example from a private Linear ticket |
+
+The text goes into `pr.md` under "Linked ticket", with a note that the code and the diff are the facts. The draft trail shows
+the source, the issue numbers, the length and a hash. Without these fields, `pr.md` is the same as before, byte for byte.
+A second run on the same PR with a different ticket text is refused, because the first run's files are reused.
+
+We have no access to n8n's Linear tickets. About 87 % of n8n PRs link one, and about 4 % close a public GitHub issue. So the
+evaluation sets do not use ticket context, and we have no measured effect.
+
 ## Result so far
 
-Two paid runs. Nobody checked yet if the shown alerts are real bugs.
+Three paid runs. Nobody checked yet if the shown alerts are real bugs.
 
 | Run | Cost | Time | Ideas | Alerts | With a test that fails on the PR and passes on the base |
 |---|---|---|---|---|---|
 | Merged PR #41937, 27 Oct 2026 | $5.53 | 16 min | 9 | 5 (3 shown) | 5 |
 | Open PR #48273, 21 Dec 2026 (after the reproduce step was removed; v4 by default) | $3.91 | 10 min | 6 | 1 | 0 |
+| Merged PR #46667, 22 Dec 2026 (with `"ticket": "auto"`: public issue #46472, 1,640 characters) | $5.69 | 16 min | 11 | 1 | 0 |
+
+The third run is a check of the ticket input, not a measure of its effect. One run cannot show if the ticket helps.
 
 ## Open problems
 
