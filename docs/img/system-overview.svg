@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="980" height="470" role="img" aria-labelledby="title desc">
+<!-- figure-style:start v1 (managed: edit ~/.claude/skills/figure-style/style-block.svg, then run apply_style.py) -->
+<style>
+  /* Roles: blue = AI agents, amber = humans, green = automatic or passed, neutral = code and infrastructure, grey dashed = planned or optional */
+  .bg { fill: #ffffff; }
+  .grp { fill: #f4f6fb; stroke: #c9d1e3; stroke-width: 1.5; }
+  .box { fill: #ffffff; stroke: #c9d1e3; stroke-width: 1.5; }
+  .gate { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .store { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .agent { fill: #e6edff; stroke: #2f62e8; stroke-width: 1.5; }
+  .agent-in { fill: #ffffff; stroke: #2f62e8; stroke-width: 1.2; }
+  .human { fill: #fff1d9; stroke: #b86a00; stroke-width: 1.5; }
+  .ok { fill: #dcf7ea; stroke: #0b8f55; stroke-width: 1.5; }
+  .plan { fill: none; stroke: #8a93ab; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
+  .t { font-size: 13px; }
+  .b { font-size: 14px; font-weight: 600; }
+  .h1 { font-size: 16px; font-weight: 700; }
+  .s { font-size: 11.5px; fill: #566180; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #566180; }
+  .c-agent { fill: #2f62e8; } .c-human { fill: #b86a00; } .c-ok { fill: #0b8f55; } .c-plan { fill: #8a93ab; }
+  .a { stroke: #0d1b4a; stroke-width: 1.5; fill: none; }
+  .a-agent { stroke: #2f62e8; stroke-width: 1.8; fill: none; }
+  .a-human { stroke: #b86a00; stroke-width: 1.8; fill: none; }
+  .a-ok { stroke: #0b8f55; stroke-width: 1.8; fill: none; }
+  .a-plan { stroke: #8a93ab; stroke-width: 1.5; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+  .hd { fill: #0d1b4a; } .hd-agent { fill: #2f62e8; } .hd-human { fill: #b86a00; } .hd-ok { fill: #0b8f55; } .hd-plan { fill: #8a93ab; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #0d1117; }
+    .grp { fill: #151b2e; stroke: #30363d; }
+    .box, .gate, .store, .agent-in { fill: #0d1117; }
+    .box { stroke: #30363d; }
+    .gate, .store { stroke: #e6edf3; }
+    .agent { fill: #172554; stroke: #82a6ff; } .agent-in { stroke: #82a6ff; }
+    .human { fill: #3a2a0c; stroke: #ffbf55; }
+    .ok { fill: #0f3a2a; stroke: #3ee39a; }
+    .plan { stroke: #7480a3; }
+    text { fill: #e6edf3; }
+    .s, .m { fill: #9ba7c0; }
+    .c-agent { fill: #82a6ff; } .c-human { fill: #ffbf55; } .c-ok { fill: #3ee39a; } .c-plan { fill: #7480a3; }
+    .a { stroke: #e6edf3; } .a-agent { stroke: #82a6ff; } .a-human { stroke: #ffbf55; } .a-ok { stroke: #3ee39a; } .a-plan { stroke: #7480a3; }
+    .hd { fill: #e6edf3; } .hd-agent { fill: #82a6ff; } .hd-human { fill: #ffbf55; } .hd-ok { fill: #3ee39a; } .hd-plan { fill: #7480a3; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker>
+  <marker id="ah-agent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-agent"/></marker>
+  <marker id="ah-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-human"/></marker>
+  <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-ok"/></marker>
+  <marker id="ah-plan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-plan"/></marker>
+</defs>
+<!-- figure-style:end -->
+<!-- Source: README.md, n8n-workflows/AGENT-PR-CHECK-MAS.md (flow, safety), n8n-workflows/AGENT-PR-RISK.md, n8n-workflows/BUG-ATTRIBUTION.md, method/RESULTS.md (sets, judge, label check). -->
+<title id="title">The lab at a glance</title>
+<desc id="desc">Live path: an n8n workflow takes one PR, runs the CI jobs, and calls reviewer v4, whose agents run in a sandbox. The draft goes to a local file that a person reads. Test bench: later bug fixes are traced to the PR that caused them, labels are checked, the set is frozen, the same reviewer is replayed, and a frozen judge scores each PR.</desc>
+<rect class="bg" x="0" y="0" width="980" height="470" rx="12"/>
+
+<rect class="grp" x="10" y="14" width="960" height="196" rx="16"/>
+<text class="h1" x="26" y="40">Live path: n8n workflows</text>
+<text class="s" x="232" y="40">runs on one PR at a time; GitHub GET requests only</text>
+
+<rect class="box" x="26" y="64" width="130" height="84" rx="12"/>
+<text class="b" x="42" y="94">n8n PR</text>
+<text class="s" x="42" y="114">open, or merged</text>
+<text class="s" x="42" y="130">from 4 Oct 2026</text>
+<line class="a" x1="156" y1="106" x2="184" y2="106" marker-end="url(#ah)"/>
+
+<rect class="box" x="186" y="64" width="186" height="84" rx="12"/>
+<text class="b" x="202" y="94">n8n workflow</text>
+<text class="s" x="202" y="114">fetch the PR and the diff</text>
+<text class="s" x="202" y="130">plan and run n8n's CI jobs</text>
+<line class="a" x1="372" y1="106" x2="400" y2="106" marker-end="url(#ah)"/>
+
+<rect class="agent" x="402" y="64" width="196" height="84" rx="12"/>
+<text class="b c-agent" x="418" y="94">Reviewer v4</text>
+<text class="s" x="418" y="114">agents in a sandbox</text>
+<text class="s" x="418" y="130">one test per bug idea</text>
+<line class="a-ok" x1="598" y1="106" x2="626" y2="106" marker-end="url(#ah-ok)"/>
+
+<rect class="ok" x="628" y="64" width="160" height="84" rx="12"/>
+<text class="b c-ok" x="644" y="94">Draft comment</text>
+<text class="s" x="644" y="114">local file</text>
+<text class="s" x="644" y="130">at most 3 alerts shown</text>
+<line class="a-human" x1="788" y1="106" x2="816" y2="106" marker-end="url(#ah-human)"/>
+
+<rect class="human" x="818" y="64" width="140" height="84" rx="12"/>
+<text class="b c-human" x="834" y="94">A person</text>
+<text class="s" x="834" y="114">reads the draft;</text>
+<text class="s" x="834" y="130">nothing is posted</text>
+
+<text class="s" x="26" y="188">Also: a risk check workflow and a bug attribution workflow.</text>
+
+
+<rect class="grp" x="10" y="250" width="960" height="206" rx="16"/>
+<text class="h1" x="26" y="276">Test bench: offline replay of merged PRs</text>
+
+<rect class="box" x="26" y="288" width="140" height="84" rx="12"/>
+<text class="b" x="42" y="318">Later bug fixes</text>
+<text class="s" x="42" y="338">merged fix PRs</text>
+<line class="a" x1="166" y1="330" x2="180" y2="330" marker-end="url(#ah)"/>
+
+<rect class="agent" x="182" y="288" width="140" height="84" rx="12"/>
+<text class="b c-agent" x="198" y="318">Attribution</text>
+<text class="s" x="198" y="338">finds the PR that</text>
+<text class="s" x="198" y="354">caused the bug</text>
+<line class="a-agent" x1="322" y1="330" x2="336" y2="330" marker-end="url(#ah-agent)"/>
+
+<rect class="agent" x="338" y="288" width="140" height="84" rx="12"/>
+<text class="b c-agent" x="354" y="318">Label check</text>
+<text class="s" x="354" y="338">with planted</text>
+<text class="s" x="354" y="354">wrong labels</text>
+<line class="a" x1="478" y1="330" x2="492" y2="330" marker-end="url(#ah)"/>
+
+<ellipse class="store" cx="564" cy="296" rx="70" ry="10"/>
+<path class="store" d="M494,296 V362 A70,10 0 0 0 634,362 V296"/>
+<text class="b" x="564" y="326" text-anchor="middle">Frozen set</text>
+<text class="s" x="564" y="344" text-anchor="middle">hash before the run</text>
+<line class="a" x1="634" y1="330" x2="658" y2="330" marker-end="url(#ah)"/>
+
+<rect class="agent" x="660" y="288" width="140" height="84" rx="12"/>
+<text class="b c-agent" x="676" y="318">Replay reviewer</text>
+<text class="s" x="676" y="338">on the PR tree</text>
+<text class="s" x="676" y="354">in the sandbox</text>
+<line class="a-agent" x1="800" y1="330" x2="814" y2="330" marker-end="url(#ah-agent)"/>
+
+<rect class="agent" x="816" y="288" width="142" height="84" rx="12"/>
+<text class="b c-agent" x="832" y="318">Frozen judge</text>
+<text class="s" x="832" y="338">hit: an alert names</text>
+<text class="s" x="832" y="354">the fixed bug</text>
+
+<path class="a-agent dash" d="M500,148 V236 H730 V286" marker-end="url(#ah-agent)"/>
+<text class="s c-agent" x="615" y="228" text-anchor="middle">the same reviewer code</text>
+<text class="s" x="26" y="404">Result: a hit rate per set. Each new version gets a new, unseen set. Sets are never added together.</text>
+<text class="s" x="26" y="424">The judge also gets alerts paired with an unrelated bug, and must say "no". No human checked the hits yet.</text>
+</svg>

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 460" width="980" height="460" role="img" aria-labelledby="title desc">
+<!-- Source of every number: method/RESULTS.md (main result, sections 1 and 2) and method/NEGATIVE-RESULTS.md section 1: v3 design 15/23; v3 set 1 11/39 CP 15-45; v4 set 2 9/24 CP 19-59; v4 set 4 14/34 CP 25-59; plain agent set 4 11/34 CP 17-51. Generated as static SVG: no script, no web font. -->
+<style>
+  /* chart style: dataviz palette slots 1-3 (validated all-pairs, light on #ffffff, dark on #0d1117) */
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
+  .bg { fill: #ffffff; }
+  .ttl { font-size: 17px; font-weight: 700; }
+  .sub { font-size: 13px; fill: #566180; }
+  .hd { font-size: 13px; font-weight: 600; }
+  .lb { font-size: 13px; }
+  .lbb { font-size: 13px; font-weight: 600; }
+  .sm { font-size: 11.5px; fill: #566180; }
+  .tk { font-size: 11px; fill: #566180; }
+  .val { font-size: 12.5px; }
+  .g { stroke: #e7e7e7; stroke-width: 1; }
+  .ax { stroke: #c2c2c2; stroke-width: 1; }
+  .sep { stroke: #e7e7e7; stroke-width: 1; }
+  .err { stroke: #0d1b4a; stroke-width: 1.5; fill: none; }
+  .lead { stroke: #566180; stroke-width: 1; fill: none; }
+  .s1 { fill: #257de0; } .s2 { fill: #f47230; } .s3 { fill: #00b894; } .s0 { fill: #c9d1e3; }
+  .o3 { fill: none; stroke: #00b894; stroke-width: 2; }
+  .in { fill: #ffffff; font-size: 12.5px; font-weight: 600; }
+  .in0 { fill: #0d1b4a; font-size: 12.5px; font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .bg { fill: #0d1117; }
+    .sub, .sm, .tk { fill: #9ba7c0; }
+    .g, .sep { stroke: #30363d; }
+    .ax { stroke: #484f58; }
+    .err { stroke: #e6edf3; }
+    .lead { stroke: #9ba7c0; }
+    .s1 { fill: #338ced; } .s2 { fill: #e76624; } .s3 { fill: #00a888; } .s0 { fill: #3a4255; }
+    .o3 { stroke: #00a888; }
+    .in { fill: #ffffff; }
+    .in0 { fill: #e6edf3; }
+  }
+</style>
+<title id="title">Hit rate per version and set</title>
+<desc id="desc">Share of bug PRs where the reviewer named the later-fixed bug, with 95 % intervals. Reviewer v3 found 65 % on its design PRs but 28 % on unseen set 1. Reviewer v4: 38 % on set 2 and 41 % on set 4. One plain agent: 32 % on set 4. All intervals overlap. Sets are never added together.</desc>
+<rect class="bg" x="0" y="0" width="980" height="460" rx="12"/>
+<text class="ttl" x="20.0" y="34.0">How often did the reviewer name the bug?</text>
+<text class="sub" x="20.0" y="56.0">Share of bug PRs with a hit, per version and set. Sets are never added together.</text>
+<rect class="s3" x="20" y="76" width="12" height="12" rx="3"/>
+<text class="sm" x="38.0" y="86.0">Reviewer v3</text>
+<rect class="s1" x="134.6" y="76" width="12" height="12" rx="3"/>
+<text class="sm" x="152.6" y="86.0">Reviewer v4 (current)</text>
+<rect class="s2" x="315.2" y="76" width="12" height="12" rx="3"/>
+<text class="sm" x="333.2" y="86.0">One plain agent</text>
+<line class="ax" x1="300.0" y1="104" x2="300.0" y2="358"/>
+<text class="tk" x="300.0" y="374.0" text-anchor="middle">0 %</text>
+<line class="g" x1="370.0" y1="104" x2="370.0" y2="358"/>
+<text class="tk" x="370.0" y="374.0" text-anchor="middle">10 %</text>
+<line class="g" x1="440.0" y1="104" x2="440.0" y2="358"/>
+<text class="tk" x="440.0" y="374.0" text-anchor="middle">20 %</text>
+<line class="g" x1="510.0" y1="104" x2="510.0" y2="358"/>
+<text class="tk" x="510.0" y="374.0" text-anchor="middle">30 %</text>
+<line class="g" x1="580.0" y1="104" x2="580.0" y2="358"/>
+<text class="tk" x="580.0" y="374.0" text-anchor="middle">40 %</text>
+<line class="g" x1="650.0" y1="104" x2="650.0" y2="358"/>
+<text class="tk" x="650.0" y="374.0" text-anchor="middle">50 %</text>
+<line class="g" x1="720.0" y1="104" x2="720.0" y2="358"/>
+<text class="tk" x="720.0" y="374.0" text-anchor="middle">60 %</text>
+<line class="g" x1="790.0" y1="104" x2="790.0" y2="358"/>
+<text class="tk" x="790.0" y="374.0" text-anchor="middle">70 %</text>
+<line class="g" x1="860.0" y1="104" x2="860.0" y2="358"/>
+<text class="tk" x="860.0" y="374.0" text-anchor="middle">80 %</text>
+<text class="lbb" x="20.0" y="126.0">Reviewer v3</text>
+<text class="sm" x="20.0" y="142.0">23 design PRs, seen (no interval given)</text>
+<path class="o3" d="M300,119.0 h452.5 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-452.5"/>
+<text class="val" x="766.5" y="133.0">15 of 23 (65 %)</text>
+<line class="sep" x1="20" y1="154" x2="290" y2="154"/>
+<text class="lbb" x="20.0" y="176.0">Reviewer v3</text>
+<text class="sm" x="20.0" y="192.0">set 1, unseen (39 bug PRs)</text>
+<path class="s3" d="M300.0,169.0 h193.4 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-193.4 z"/>
+<path class="err" d="M405.0,173.0 v12 M405.0,179.0 H615.0 M615.0,173.0 v12"/>
+<text class="val" x="625.0" y="183.0">11 of 39 (28 %)</text>
+<line class="sep" x1="20" y1="204" x2="290" y2="204"/>
+<text class="lbb" x="20.0" y="226.0">Reviewer v4</text>
+<text class="sm" x="20.0" y="242.0">set 2, unseen (24 bug PRs)</text>
+<path class="s1" d="M300.0,219.0 h258.5 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-258.5 z"/>
+<path class="err" d="M433.0,223.0 v12 M433.0,229.0 H713.0 M713.0,223.0 v12"/>
+<text class="val" x="723.0" y="233.0">9 of 24 (38 %)</text>
+<line class="sep" x1="20" y1="254" x2="290" y2="254"/>
+<text class="lbb" x="20.0" y="276.0">Reviewer v4</text>
+<text class="sm" x="20.0" y="292.0">set 4, unseen (34 bug PRs)</text>
+<path class="s1" d="M300.0,269.0 h284.2 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-284.2 z"/>
+<path class="err" d="M475.0,273.0 v12 M475.0,279.0 H713.0 M713.0,273.0 v12"/>
+<text class="val" x="723.0" y="283.0">14 of 34 (41 %)</text>
+<text class="lbb" x="20.0" y="326.0">One plain agent</text>
+<text class="sm" x="20.0" y="342.0">set 4, the same 34 PRs</text>
+<path class="s2" d="M300.0,319.0 h222.5 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-222.5 z"/>
+<path class="err" d="M419.0,323.0 v12 M419.0,329.0 H657.0 M657.0,323.0 v12"/>
+<text class="val" x="667.0" y="333.0">11 of 34 (32 %)</text>
+<text class="sm" x="20.0" y="402.0">Bar: share of bug PRs with a hit (all alerts count). Error bar: 95 % Clopper-Pearson interval. Outline bar: PRs that were used to design v3.</text>
+<text class="sm" x="20.0" y="420.0">Hit: a frozen Opus judge says that an alert names the bug that a later fix repaired. No human checked the hits yet.</text>
+<text class="sm" x="20.0" y="438.0">Offline replay of merged PRs. Each unseen set was merged after the model's training cutoff and not used to design the version that it scored.</text>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 300" width="980" height="300" role="img" aria-labelledby="title desc">
+<!-- Source of every number: method/RESULTS.md, main result, paired table: v4 hit and plain hit 10, v4 hit only 4, plain hit only 1, both miss 19; McNemar exact p = 0.375; power: method/NEGATIVE-RESULTS.md section 0 and README. Generated as static SVG: no script, no web font. -->
+<style>
+  /* chart style: dataviz palette slots 1-3 (validated all-pairs, light on #ffffff, dark on #0d1117) */
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
+  .bg { fill: #ffffff; }
+  .ttl { font-size: 17px; font-weight: 700; }
+  .sub { font-size: 13px; fill: #566180; }
+  .hd { font-size: 13px; font-weight: 600; }
+  .lb { font-size: 13px; }
+  .lbb { font-size: 13px; font-weight: 600; }
+  .sm { font-size: 11.5px; fill: #566180; }
+  .tk { font-size: 11px; fill: #566180; }
+  .val { font-size: 12.5px; }
+  .g { stroke: #e7e7e7; stroke-width: 1; }
+  .ax { stroke: #c2c2c2; stroke-width: 1; }
+  .sep { stroke: #e7e7e7; stroke-width: 1; }
+  .err { stroke: #0d1b4a; stroke-width: 1.5; fill: none; }
+  .lead { stroke: #566180; stroke-width: 1; fill: none; }
+  .s1 { fill: #257de0; } .s2 { fill: #f47230; } .s3 { fill: #00b894; } .s0 { fill: #c9d1e3; }
+  .o3 { fill: none; stroke: #00b894; stroke-width: 2; }
+  .in { fill: #ffffff; font-size: 12.5px; font-weight: 600; }
+  .in0 { fill: #0d1b4a; font-size: 12.5px; font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .bg { fill: #0d1117; }
+    .sub, .sm, .tk { fill: #9ba7c0; }
+    .g, .sep { stroke: #30363d; }
+    .ax { stroke: #484f58; }
+    .err { stroke: #e6edf3; }
+    .lead { stroke: #9ba7c0; }
+    .s1 { fill: #338ced; } .s2 { fill: #e76624; } .s3 { fill: #00a888; } .s0 { fill: #3a4255; }
+    .o3 { stroke: #00a888; }
+    .in { fill: #ffffff; }
+    .in0 { fill: #e6edf3; }
+  }
+</style>
+<title id="title">Set 4, paired result per PR</title>
+<desc id="desc">Set 4, the same 34 bug PRs for both arms. Both named the bug on 10 PRs, only reviewer v4 on 4, only the plain agent on 1, neither on 19. Paired exact test p = 0.375: no difference shown, which does not mean equal.</desc>
+<rect class="bg" x="0" y="0" width="980" height="300" rx="12"/>
+<text class="ttl" x="20.0" y="34.0">Set 4: the same 34 bug PRs, one square per PR</text>
+<text class="sub" x="20.0" y="56.0">Reviewer v4 named the bug in 14 PRs (10 + 4). One plain agent named it in 11 PRs (10 + 1).</text>
+<rect class="s3" x="52" y="92" width="22" height="22" rx="4"/>
+<rect class="s3" x="78" y="92" width="22" height="22" rx="4"/>
+<rect class="s3" x="104" y="92" width="22" height="22" rx="4"/>
+<rect class="s3" x="130" y="92" width="22" height="22" rx="4"/>
+<rect class="s3" x="156" y="92" width="22" height="22" rx="4"/>
+<rect class="s3" x="182" y="92" width="22" height="22" rx="4"/>
+<rect class="s3" x="208" y="92" width="22" height="22" rx="4"/>
+<rect class="s3" x="234" y="92" width="22" height="22" rx="4"/>
+<rect class="s3" x="260" y="92" width="22" height="22" rx="4"/>
+<rect class="s3" x="286" y="92" width="22" height="22" rx="4"/>
+<rect class="s1" x="312" y="92" width="22" height="22" rx="4"/>
+<rect class="s1" x="338" y="92" width="22" height="22" rx="4"/>
+<rect class="s1" x="364" y="92" width="22" height="22" rx="4"/>
+<rect class="s1" x="390" y="92" width="22" height="22" rx="4"/>
+<rect class="s2" x="416" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="442" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="468" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="494" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="520" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="546" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="572" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="598" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="624" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="650" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="676" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="702" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="728" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="754" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="780" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="806" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="832" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="858" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="884" y="92" width="22" height="22" rx="4"/>
+<rect class="s0" x="910" y="92" width="22" height="22" rx="4"/>
+<path class="lead" d="M52,122 V126 H308 V122"/>
+<text class="lbb" x="52.0" y="148.0">Both named it: 10</text>
+<path class="lead" d="M312,122 V126 H412 V122"/>
+<text class="lbb" x="312.0" y="148.0">Only v4: 4</text>
+<path class="lead" d="M416,122 V126 H438 V122"/>
+<line class="lead" x1="427.0" y1="126" x2="427.0" y2="170"/>
+<text class="lbb" x="416.0" y="186.0">Only the plain agent: 1</text>
+<path class="lead" d="M442,122 V126 H932 V122"/>
+<text class="lbb" x="687.0" y="148.0" text-anchor="middle">Neither: 19</text>
+<text class="lb" x="20.0" y="232.0">Paired exact test (McNemar): p = 0.375. Verdict by the frozen rule: no difference shown.</text>
+<text class="sm" x="20.0" y="252.0">This does not mean “equal”: a true gap of 20 points would show only about half of the time.</text>
+<text class="sm" x="20.0" y="270.0">Hits count all alerts. v4 wrote about 4 times more alerts than the plain agent, and this can favour v4.</text>
+</svg>

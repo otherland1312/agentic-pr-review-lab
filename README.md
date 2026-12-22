@@ -5,6 +5,14 @@
 [n8n-io/n8n](https://github.com/n8n-io/n8n) is the test subject: a real monorepo with many merged PRs each day. This lab
 has n8n workflows around its PRs, a sandbox for the agents, and a benchmark made from bugs that got through review.
 
+## The lab at a glance
+
+<p align="center">
+<img src="docs/img/system-overview.svg" width="900" alt="Live path: an n8n workflow takes one PR, runs the CI jobs, and calls reviewer v4, whose agents run in a sandbox. The draft goes to a local file that a person reads. Test bench: later bug fixes are traced to the PR that caused them, labels are checked, the set is frozen, the same reviewer is replayed, and a frozen judge scores each PR.">
+</p>
+
+Colours in the diagrams: blue = AI agent, amber = human, green = automatic step or passed check, plain box = code and data.
+
 | Built | What it does | What the test showed |
 |---|---|---|
 | **[Test bench](method/RESULTS.md)** | Traces each later bug fix to the PR that caused it. Freezes set, code and judge by hash before a run. | Reviewer v3 fell from 65 % on design PRs to 28 % on unseen PRs. Without fresh sets, we would believe the 65 % |
@@ -14,8 +22,6 @@ has n8n workflows around its PRs, a sandbox for the agents, and a benchmark made
 
 **Main lesson:** a clean test is worth more than more agents. The multi-agent reviewer costs about 6 times more than one
 plain agent, and we could not show that it finds more bugs.
-
-![Share of bug PRs with a hit, and cost per PR in US dollars at API list price](docs/hits-and-cost-usd.svg)
 
 ## How the reviewer works
 
@@ -30,11 +36,53 @@ The same flow as an n8n workflow (screenshot of the local n8n editor):
 
 ![A successful run of the multi-agent review workflow in n8n: PR in, fetch, CI plan, CI jobs, review, draft comment, result](docs/img/n8n-agent-pr-check-mas.png)
 
+## How the test bench works
+
+A **hit** = a frozen model judge says that an alert names the bug that a later fix repaired. The test bench makes the bug
+labels first, then scores a reviewer run with the judge.
+
+<p align="center">
+<img src="docs/img/test-bench.svg" width="900" alt="Attribution traces a later fix to the PR that caused the bug, or abstains. Model reviewers check each label, with planted wrong labels between them; wrong labels leave the set. The set is frozen by hash. The reviewer runs on each PR, and a frozen judge decides if an alert names the bug. A null control with an unrelated bug must get &quot;no&quot;. A human check of the hits is still open.">
+</p>
+
+Most fixes do not lead to a usable label. For set 4, 194 fixes gave 34 bug PRs:
+
+<p align="center">
+<img src="docs/img/set4-funnel.svg" width="900" alt="How set 4 was made: 194 fixes, 76 with a cause PR, 51 labels in the label check, 34 bug PRs kept. The label reviewers rejected 8 of 10 planted wrong labels.">
+</p>
+
+### How the test stays honest
+
+- **Frozen first:** set, code, judge and plan get a sha256 hash before each scored run. Each new version gets a new
+  set. The hashes prove that files did not change; the freeze dates are our own record.
+- **Judge control:** the judge also gets alerts paired with an unrelated bug. It must say "no".
+- **Label check:** model reviewers check each bug label, with planted wrong labels between them. They removed 17 of 51 on set 4.
+- **No overfit by design:** prompt rules must be general bug classes. Tests reject PR numbers and file names in prompts.
+- **Failures stay visible:** reviewer v3 found 65 % on PRs that we used for design, and 28 % on unseen PRs. This and other failures are in
+  [NEGATIVE-RESULTS.md](method/NEGATIVE-RESULTS.md).
+
 ## Results
 
-A **hit** = a frozen model judge says that an alert names the bug that a later fix repaired. The PRs of sets 1, 2
-and 4 were merged after the model's training cutoff, and no set was used to design the version that it scored. Reviewer results of
-different sets are never added together.
+The PRs of sets 1, 2 and 4 were merged after the model's training cutoff, and no set was used to design the version that
+it scored. Reviewer results of different sets are never added together.
+
+<p align="center">
+<img src="docs/img/hit-rates.svg" width="900" alt="Share of bug PRs where the reviewer named the later-fixed bug, with 95 % intervals. Reviewer v3 found 65 % on its design PRs but 28 % on unseen set 1. Reviewer v4: 38 % on set 2 and 41 % on set 4. One plain agent: 32 % on set 4. All intervals overlap. Sets are never added together.">
+</p>
+
+On set 4, both arms ran on the same 34 PRs. Most PRs were found by both or by neither:
+
+<p align="center">
+<img src="docs/img/set4-paired.svg" width="900" alt="Set 4, the same 34 bug PRs for both arms. Both named the bug on 10 PRs, only reviewer v4 on 4, only the plain agent on 1, neither on 19. Paired exact test p = 0.375: no difference shown, which does not mean equal.">
+</p>
+
+The multi-agent reviewer costs more and writes more alerts:
+
+<p align="center">
+<img src="docs/img/cost-and-alerts.svg" width="900" alt="Set 4, per PR: reviewer v4 cost $7.60 and the plain agent $1.21 at API list price, about 6 times more. Reviewer v4 wrote 6.4 alerts per PR on average and the plain agent 1.7, about 4 times more.">
+</p>
+
+All numbers in one table:
 
 | Result | Number | 95 % interval |
 |---|---|---|
@@ -53,17 +101,27 @@ different sets are never added together.
 - **Cost on set 4, per PR, at API list price:** v4 $7.60, plain agent $1.21. All runs used a Claude subscription, so
   these are list-price values of the tokens, not money paid.
 
-## How the test stays honest
+## Risk check
 
-- **Frozen first:** set, code, judge and plan get a sha256 hash before each scored run. Each new version gets a new
-  set. The hashes prove that files did not change; the freeze dates are our own record.
-- **Judge control:** the judge also gets alerts paired with an unrelated bug. It must say "no".
-- **Label check:** model reviewers check each bug label, with planted wrong labels between them. They removed 17 of 51 on set 4.
-- **No overfit by design:** prompt rules must be general bug classes. Tests reject PR numbers and file names in prompts.
-- **Failures stay visible:** reviewer v3 found 65 % on PRs that we used for design, and 28 % on unseen PRs. This and other failures are in
-  [NEGATIVE-RESULTS.md](method/NEGATIVE-RESULTS.md).
+The risk check workflow reads a PR and writes a note for the reviewer. It never approves a PR.
+
+<p align="center">
+<img src="docs/img/risk-flow.svg" width="900" alt="The workflow reads the PR with GET requests only. Fixed code rules decide if a person must look. One model question says what can go wrong. The note goes to the reviewer; the workflow never approves a PR.">
+</p>
+
+A first version also gave a risk tier: how many people must approve a PR. It failed its test against PR size:
+
+<p align="center">
+<img src="docs/img/risk-tier-vs-size.svg" width="900" alt="Risk tier test on 73 bug PRs and 120 random PRs. The model tier put 8 % of bug PRs in low and 1 % in high. PR size put 0 % of bug PRs in low and 14 % in high. Both pass rules failed, so the workflow gives a hint only.">
+</p>
+
+Details: [RESULTS.md, section 11](method/RESULTS.md#11-risk-step-does-a-model-tier-find-risky-prs).
 
 ## What did not work
+
+<p align="center">
+<img src="docs/img/version-timeline.svg" width="900" alt="Each attempt had a pass rule written before the check. v1 to v2 showed no gain, v3 overfit, v4 was kept but its gain over v3 was within noise. v4 showed no gain over one plain agent. v5 failed, v6, v7 and v8 were NO-GO. Show rule C2 was NO-GO; show rule C1 passed on seen PRs and waits for an unseen set.">
+</p>
 
 Each attempt had a pass rule that we wrote down before the check. Most checks used PRs that we had already seen. Such a check can stop a change, but it cannot prove one. Details and records: [NEGATIVE-RESULTS.md](method/NEGATIVE-RESULTS.md).
 

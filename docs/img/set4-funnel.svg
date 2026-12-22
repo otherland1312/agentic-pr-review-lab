@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 340" width="980" height="340" role="img" aria-labelledby="title desc">
+<!-- Source of every number: method/RESULTS.md section 4 (set 4 labels with the fallback rule: 76 of 194 fixes answered, 32 of 49 right, 2 unsure; 17 of 51 labels wrong; 8 of 10 planted wrong labels rejected; cost $120.59) and main result (34 of 51 stayed). Generated as static SVG: no script, no web font. -->
+<style>
+  /* chart style: dataviz palette slots 1-3 (validated all-pairs, light on #ffffff, dark on #0d1117) */
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
+  .bg { fill: #ffffff; }
+  .ttl { font-size: 17px; font-weight: 700; }
+  .sub { font-size: 13px; fill: #566180; }
+  .hd { font-size: 13px; font-weight: 600; }
+  .lb { font-size: 13px; }
+  .lbb { font-size: 13px; font-weight: 600; }
+  .sm { font-size: 11.5px; fill: #566180; }
+  .tk { font-size: 11px; fill: #566180; }
+  .val { font-size: 12.5px; }
+  .g { stroke: #e7e7e7; stroke-width: 1; }
+  .ax { stroke: #c2c2c2; stroke-width: 1; }
+  .sep { stroke: #e7e7e7; stroke-width: 1; }
+  .err { stroke: #0d1b4a; stroke-width: 1.5; fill: none; }
+  .lead { stroke: #566180; stroke-width: 1; fill: none; }
+  .s1 { fill: #257de0; } .s2 { fill: #f47230; } .s3 { fill: #00b894; } .s0 { fill: #c9d1e3; }
+  .o3 { fill: none; stroke: #00b894; stroke-width: 2; }
+  .in { fill: #ffffff; font-size: 12.5px; font-weight: 600; }
+  .in0 { fill: #0d1b4a; font-size: 12.5px; font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .bg { fill: #0d1117; }
+    .sub, .sm, .tk { fill: #9ba7c0; }
+    .g, .sep { stroke: #30363d; }
+    .ax { stroke: #484f58; }
+    .err { stroke: #e6edf3; }
+    .lead { stroke: #9ba7c0; }
+    .s1 { fill: #338ced; } .s2 { fill: #e76624; } .s3 { fill: #00a888; } .s0 { fill: #3a4255; }
+    .o3 { stroke: #00a888; }
+    .in { fill: #ffffff; }
+    .in0 { fill: #e6edf3; }
+  }
+</style>
+<title id="title">From fixes to set 4</title>
+<desc id="desc">How set 4 was made: 194 fixes, 76 with a cause PR, 51 labels in the label check, 34 bug PRs kept. The label reviewers rejected 8 of 10 planted wrong labels.</desc>
+<rect class="bg" x="0" y="0" width="980" height="340" rx="12"/>
+<text class="ttl" x="20.0" y="34.0">From later bug fixes to a test set: set 4</text>
+<text class="sub" x="20.0" y="56.0">Each step removes cases that the next step cannot trust.</text>
+<line class="ax" x1="360.0" y1="76" x2="360.0" y2="272"/>
+<text class="tk" x="360.0" y="288.0" text-anchor="middle">0</text>
+<line class="g" x1="464.0" y1="76" x2="464.0" y2="272"/>
+<text class="tk" x="464.0" y="288.0" text-anchor="middle">50</text>
+<line class="g" x1="568.0" y1="76" x2="568.0" y2="272"/>
+<text class="tk" x="568.0" y="288.0" text-anchor="middle">100</text>
+<line class="g" x1="672.0" y1="76" x2="672.0" y2="272"/>
+<text class="tk" x="672.0" y="288.0" text-anchor="middle">150</text>
+<line class="g" x1="776.0" y1="76" x2="776.0" y2="272"/>
+<text class="tk" x="776.0" y="288.0" text-anchor="middle">200</text>
+<line class="g" x1="880.0" y1="76" x2="880.0" y2="272"/>
+<text class="tk" x="880.0" y="288.0" text-anchor="middle">250</text>
+<text class="lbb" x="20.0" y="97.0">Fixes merged</text>
+<text class="sm" x="20.0" y="113.0">29 Oct to 12 Nov 2026</text>
+<path class="s1" d="M360.0,90.0 h399.5 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-399.5 z"/>
+<text class="val" x="771.5" y="104.0">194</text>
+<text class="lbb" x="20.0" y="145.0">Fixes with a cause PR</text>
+<text class="sm" x="20.0" y="161.0">attribution v3, with the fallback rule</text>
+<path class="s1" d="M360.0,138.0 h154.1 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-154.1 z"/>
+<text class="val" x="526.1" y="152.0">76</text>
+<text class="lbb" x="20.0" y="193.0">Cause PRs in the label check</text>
+<text class="sm" x="20.0" y="209.0">answers outside the set were not checked</text>
+<path class="s1" d="M360.0,186.0 h102.1 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-102.1 z"/>
+<text class="val" x="474.1" y="200.0">51</text>
+<text class="lbb" x="20.0" y="241.0">Bug PRs kept for set 4</text>
+<text class="sm" x="20.0" y="257.0">32 right, 2 unsure; 17 wrong labels removed</text>
+<path class="s1" d="M360.0,234.0 h66.7 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-66.7 z"/>
+<text class="val" x="438.7" y="248.0">34</text>
+<text class="sm" x="20.0" y="314.0">Label check: Opus code reviewers, with 10 planted wrong labels between the real ones. They rejected 8 of the 10.</text>
+<text class="sm" x="20.0" y="332.0">“Right” means “this PR wrote the faulty code”. No human checked the labels. Attribution cost: $120.59 at API list price.</text>
+</svg>

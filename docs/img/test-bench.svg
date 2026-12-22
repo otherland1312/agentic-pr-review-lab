@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="980" height="470" role="img" aria-labelledby="title desc">
+<!-- figure-style:start v1 (managed: edit ~/.claude/skills/figure-style/style-block.svg, then run apply_style.py) -->
+<style>
+  /* Roles: blue = AI agents, amber = humans, green = automatic or passed, neutral = code and infrastructure, grey dashed = planned or optional */
+  .bg { fill: #ffffff; }
+  .grp { fill: #f4f6fb; stroke: #c9d1e3; stroke-width: 1.5; }
+  .box { fill: #ffffff; stroke: #c9d1e3; stroke-width: 1.5; }
+  .gate { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .store { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .agent { fill: #e6edff; stroke: #2f62e8; stroke-width: 1.5; }
+  .agent-in { fill: #ffffff; stroke: #2f62e8; stroke-width: 1.2; }
+  .human { fill: #fff1d9; stroke: #b86a00; stroke-width: 1.5; }
+  .ok { fill: #dcf7ea; stroke: #0b8f55; stroke-width: 1.5; }
+  .plan { fill: none; stroke: #8a93ab; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
+  .t { font-size: 13px; }
+  .b { font-size: 14px; font-weight: 600; }
+  .h1 { font-size: 16px; font-weight: 700; }
+  .s { font-size: 11.5px; fill: #566180; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #566180; }
+  .c-agent { fill: #2f62e8; } .c-human { fill: #b86a00; } .c-ok { fill: #0b8f55; } .c-plan { fill: #8a93ab; }
+  .a { stroke: #0d1b4a; stroke-width: 1.5; fill: none; }
+  .a-agent { stroke: #2f62e8; stroke-width: 1.8; fill: none; }
+  .a-human { stroke: #b86a00; stroke-width: 1.8; fill: none; }
+  .a-ok { stroke: #0b8f55; stroke-width: 1.8; fill: none; }
+  .a-plan { stroke: #8a93ab; stroke-width: 1.5; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+  .hd { fill: #0d1b4a; } .hd-agent { fill: #2f62e8; } .hd-human { fill: #b86a00; } .hd-ok { fill: #0b8f55; } .hd-plan { fill: #8a93ab; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #0d1117; }
+    .grp { fill: #151b2e; stroke: #30363d; }
+    .box, .gate, .store, .agent-in { fill: #0d1117; }
+    .box { stroke: #30363d; }
+    .gate, .store { stroke: #e6edf3; }
+    .agent { fill: #172554; stroke: #82a6ff; } .agent-in { stroke: #82a6ff; }
+    .human { fill: #3a2a0c; stroke: #ffbf55; }
+    .ok { fill: #0f3a2a; stroke: #3ee39a; }
+    .plan { stroke: #7480a3; }
+    text { fill: #e6edf3; }
+    .s, .m { fill: #9ba7c0; }
+    .c-agent { fill: #82a6ff; } .c-human { fill: #ffbf55; } .c-ok { fill: #3ee39a; } .c-plan { fill: #7480a3; }
+    .a { stroke: #e6edf3; } .a-agent { stroke: #82a6ff; } .a-human { stroke: #ffbf55; } .a-ok { stroke: #3ee39a; } .a-plan { stroke: #7480a3; }
+    .hd { fill: #e6edf3; } .hd-agent { fill: #82a6ff; } .hd-human { fill: #ffbf55; } .hd-ok { fill: #3ee39a; } .hd-plan { fill: #7480a3; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker>
+  <marker id="ah-agent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-agent"/></marker>
+  <marker id="ah-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-human"/></marker>
+  <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-ok"/></marker>
+  <marker id="ah-plan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-plan"/></marker>
+</defs>
+<!-- figure-style:end -->
+<!-- Source: method/RESULTS.md (section 4 bug attribution: set 4 label check, 17 of 51 wrong, 8 of 10 planted rejected; main result: null control 0 of 34 for v4), README.md "How the test stays honest" (hash freeze, judge control, label check), README.md Limits (no human checked the hits). -->
+<title id="title">How the test bench makes a label and scores a run</title>
+<desc id="desc">Attribution traces a later fix to the PR that caused the bug, or abstains. Model reviewers check each label, with planted wrong labels between them; wrong labels leave the set. The set is frozen by hash. The reviewer runs on each PR, and a frozen judge decides if an alert names the bug. A null control with an unrelated bug must get "no". A human check of the hits is still open.</desc>
+<rect class="bg" x="0" y="0" width="980" height="470" rx="12"/>
+
+<rect class="box" x="20" y="112" width="140" height="76" rx="12"/>
+<text class="b" x="36" y="142">Later bug fix</text>
+<text class="s" x="36" y="162">a merged fix PR</text>
+<line class="a" x1="160" y1="150" x2="178" y2="150" marker-end="url(#ah)"/>
+
+<rect class="agent" x="180" y="112" width="170" height="76" rx="12"/>
+<text class="b c-agent" x="196" y="142">Attribution v3</text>
+<text class="s" x="196" y="162">finds the PR that</text>
+<text class="s" x="196" y="177">caused the bug</text>
+<line class="a" x1="350" y1="150" x2="366" y2="150" marker-end="url(#ah)"/>
+
+<polygon class="gate" points="430,106 492,150 430,194 368,150"/>
+<text class="b" x="430" y="146" text-anchor="middle">Cause PR</text>
+<text class="b" x="430" y="164" text-anchor="middle">found?</text>
+
+<line class="a dash" x1="430" y1="106" x2="430" y2="76" marker-end="url(#ah)"/>
+<text class="s" x="440" y="96">no</text>
+<rect class="box" x="370" y="30" width="120" height="44" rx="12"/>
+<text class="t" x="430" y="57" text-anchor="middle">Abstained</text>
+
+<line class="a" x1="492" y1="150" x2="518" y2="150" marker-end="url(#ah)"/>
+<text class="s" x="505" y="141" text-anchor="middle">yes</text>
+
+<rect class="box" x="506" y="20" width="200" height="54" rx="12"/>
+<text class="b" x="522" y="43">Planted wrong labels</text>
+<text class="s" x="522" y="61">set 4: 8 of 10 caught</text>
+<line class="a" x1="610" y1="74" x2="610" y2="110" marker-end="url(#ah)"/>
+
+<rect class="agent" x="520" y="112" width="180" height="76" rx="12"/>
+<text class="b c-agent" x="536" y="142">Label check</text>
+<text class="s" x="536" y="162">Opus code reviewers</text>
+<text class="s" x="536" y="177">and an adjudicator</text>
+<line class="a" x1="700" y1="150" x2="726" y2="150" marker-end="url(#ah)"/>
+
+<polygon class="gate" points="790,106 852,150 790,194 728,150"/>
+<text class="b" x="790" y="146" text-anchor="middle">Label</text>
+<text class="b" x="790" y="164" text-anchor="middle">right?</text>
+
+<line class="a dash" x1="790" y1="106" x2="790" y2="76" marker-end="url(#ah)"/>
+<text class="s" x="800" y="96">no</text>
+<rect class="box" x="722" y="20" width="236" height="54" rx="12"/>
+<text class="b" x="738" y="43">Label removed</text>
+<text class="s" x="738" y="61">set 4: 17 of 51 labels</text>
+
+<path class="a" d="M852,150 H900 V264" marker-end="url(#ah)"/>
+<text class="s" x="866" y="141">yes</text>
+
+<ellipse class="store" cx="880" cy="276" rx="70" ry="10"/>
+<path class="store" d="M810,276 V336 A70,10 0 0 0 950,336 V276"/>
+<text class="b" x="880" y="306" text-anchor="middle">Frozen set</text>
+<text class="s" x="880" y="324" text-anchor="middle">sha256 before run</text>
+<line class="a" x1="810" y1="306" x2="742" y2="306" marker-end="url(#ah)"/>
+
+<rect class="agent" x="560" y="268" width="180" height="76" rx="12"/>
+<text class="b c-agent" x="576" y="298">Reviewer run</text>
+<text class="s" x="576" y="318">offline replay of the PR</text>
+<text class="s" x="576" y="333">all alerts are scored</text>
+<line class="a-agent" x1="560" y1="306" x2="502" y2="306" marker-end="url(#ah-agent)"/>
+
+<rect class="agent" x="320" y="268" width="180" height="76" rx="12"/>
+<text class="b c-agent" x="336" y="298">Frozen judge</text>
+<text class="s" x="336" y="318">does an alert name</text>
+<text class="s" x="336" y="333">the bug that was fixed?</text>
+<line class="a-ok" x1="320" y1="306" x2="262" y2="306" marker-end="url(#ah-ok)"/>
+
+<rect class="ok" x="60" y="268" width="200" height="76" rx="12"/>
+<text class="b c-ok" x="76" y="298">Hit rate per set</text>
+<text class="s" x="76" y="318">with a 95 % interval;</text>
+<text class="s" x="76" y="333">sets never pooled</text>
+
+<rect class="box" x="320" y="390" width="180" height="60" rx="12"/>
+<text class="b" x="336" y="415">Null control</text>
+<text class="s" x="336" y="434">alerts + an unrelated bug</text>
+<line class="a dash" x1="410" y1="390" x2="410" y2="346" marker-end="url(#ah)"/>
+<text class="s" x="420" y="372">must say "no": 0 of 34 (v4)</text>
+
+<line class="a-plan dash" x1="160" y1="344" x2="160" y2="388" marker-end="url(#ah-plan)"/>
+<rect class="plan" x="60" y="390" width="200" height="60" rx="12"/>
+<text class="b c-plan" x="76" y="415">Human check of hits</text>
+<text class="s" x="76" y="434">open: not done yet</text>
+</svg>
