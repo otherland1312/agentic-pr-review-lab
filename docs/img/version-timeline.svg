@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 520" width="980" height="520" role="img" aria-labelledby="title desc">
+<!-- figure-style:start v1 (managed: edit ~/.claude/skills/figure-style/style-block.svg, then run apply_style.py) -->
+<style>
+  /* Roles: blue = AI agents, amber = humans, green = automatic or passed, neutral = code and infrastructure, grey dashed = planned or optional */
+  .bg { fill: #ffffff; }
+  .grp { fill: #f4f6fb; stroke: #c9d1e3; stroke-width: 1.5; }
+  .box { fill: #ffffff; stroke: #c9d1e3; stroke-width: 1.5; }
+  .gate { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .store { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .agent { fill: #e6edff; stroke: #2f62e8; stroke-width: 1.5; }
+  .agent-in { fill: #ffffff; stroke: #2f62e8; stroke-width: 1.2; }
+  .human { fill: #fff1d9; stroke: #b86a00; stroke-width: 1.5; }
+  .ok { fill: #dcf7ea; stroke: #0b8f55; stroke-width: 1.5; }
+  .plan { fill: none; stroke: #8a93ab; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
+  .t { font-size: 13px; }
+  .b { font-size: 14px; font-weight: 600; }
+  .h1 { font-size: 16px; font-weight: 700; }
+  .s { font-size: 11.5px; fill: #566180; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #566180; }
+  .c-agent { fill: #2f62e8; } .c-human { fill: #b86a00; } .c-ok { fill: #0b8f55; } .c-plan { fill: #8a93ab; }
+  .a { stroke: #0d1b4a; stroke-width: 1.5; fill: none; }
+  .a-agent { stroke: #2f62e8; stroke-width: 1.8; fill: none; }
+  .a-human { stroke: #b86a00; stroke-width: 1.8; fill: none; }
+  .a-ok { stroke: #0b8f55; stroke-width: 1.8; fill: none; }
+  .a-plan { stroke: #8a93ab; stroke-width: 1.5; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+  .hd { fill: #0d1b4a; } .hd-agent { fill: #2f62e8; } .hd-human { fill: #b86a00; } .hd-ok { fill: #0b8f55; } .hd-plan { fill: #8a93ab; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #0d1117; }
+    .grp { fill: #151b2e; stroke: #30363d; }
+    .box, .gate, .store, .agent-in { fill: #0d1117; }
+    .box { stroke: #30363d; }
+    .gate, .store { stroke: #e6edf3; }
+    .agent { fill: #172554; stroke: #82a6ff; } .agent-in { stroke: #82a6ff; }
+    .human { fill: #3a2a0c; stroke: #ffbf55; }
+    .ok { fill: #0f3a2a; stroke: #3ee39a; }
+    .plan { stroke: #7480a3; }
+    text { fill: #e6edf3; }
+    .s, .m { fill: #9ba7c0; }
+    .c-agent { fill: #82a6ff; } .c-human { fill: #ffbf55; } .c-ok { fill: #3ee39a; } .c-plan { fill: #7480a3; }
+    .a { stroke: #e6edf3; } .a-agent { stroke: #82a6ff; } .a-human { stroke: #ffbf55; } .a-ok { stroke: #3ee39a; } .a-plan { stroke: #7480a3; }
+    .hd { fill: #e6edf3; } .hd-agent { fill: #82a6ff; } .hd-human { fill: #ffbf55; } .hd-ok { fill: #3ee39a; } .hd-plan { fill: #7480a3; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker>
+  <marker id="ah-agent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-agent"/></marker>
+  <marker id="ah-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-human"/></marker>
+  <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-ok"/></marker>
+  <marker id="ah-plan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-plan"/></marker>
+</defs>
+<!-- figure-style:end -->
+<!-- Source: README.md table "What did not work" (dates, ideas, results, costs at API list price); method/NEGATIVE-RESULTS.md sections 0-3c and 6b. -->
+<title id="title">Reviewer versions and show rules, October to December 2026</title>
+<desc id="desc">Each attempt had a pass rule written before the check. v1 to v2 showed no gain, v3 overfit, v4 was kept but its gain over v3 was within noise. v4 showed no gain over one plain agent. v5 failed, v6, v7 and v8 were NO-GO. Show rule C2 was NO-GO; show rule C1 passed on seen PRs and waits for an unseen set.</desc>
+<rect class="bg" x="0" y="0" width="980" height="520" rx="12"/>
+<rect class="grp" x="20" y="16" width="300" height="436" rx="16"/>
+<text class="h1" x="36" y="44">October 2026</text>
+<rect class="box" x="32" y="66" width="276" height="66" rx="10"/>
+<text class="b" x="46" y="88">Reviewer v1 → v2</text>
+<text class="b" x="294" y="88" text-anchor="end">✗ no gain</text>
+<text class="s" x="46" y="106">better prompts</text>
+<text class="t" x="46" y="123">7 vs 4 of 23; interval includes 0; $531</text>
+<rect class="box" x="32" y="142" width="276" height="66" rx="10"/>
+<text class="b" x="46" y="164">Reviewer v3</text>
+<text class="b" x="294" y="164" text-anchor="end">✗ overfit</text>
+<text class="s" x="46" y="182">a test per idea, on the PR and the base</text>
+<text class="t" x="46" y="199">65 % on design PRs, 28 % on set 1</text>
+<rect class="agent" x="32" y="218" width="276" height="66" rx="10"/>
+<text class="b c-agent" x="46" y="240">Reviewer v4</text>
+<text class="b c-agent" x="294" y="240" text-anchor="end">kept</text>
+<text class="s" x="46" y="258">bug-class spread, two new lenses</text>
+<text class="t" x="46" y="275">38 % on set 2 vs 28 % for v3: noise</text>
+<rect class="grp" x="340" y="16" width="300" height="436" rx="16"/>
+<text class="h1" x="356" y="44">November 2026</text>
+<line class="a" x1="322" y1="39" x2="338" y2="39" marker-end="url(#ah)"/>
+<rect class="box" x="352" y="66" width="276" height="66" rx="10"/>
+<text class="b" x="366" y="88">Plain-agent test</text>
+<text class="b" x="614" y="88" text-anchor="end">✗ no gain</text>
+<text class="s" x="366" y="106">is the multi-agent pipeline worth it?</text>
+<text class="t" x="366" y="123">14 vs 11 of 34, p = 0.375; $311</text>
+<rect class="box" x="352" y="142" width="276" height="66" rx="10"/>
+<text class="b" x="366" y="164">Reviewer v5</text>
+<text class="b" x="614" y="164" text-anchor="end">✗ FAIL</text>
+<text class="s" x="366" y="182">maximum effort, caller and callee code</text>
+<text class="t" x="366" y="199">0 of 4 against 0 of 4; $75</text>
+<rect class="box" x="352" y="218" width="276" height="66" rx="10"/>
+<text class="b" x="366" y="240">Reviewer v6</text>
+<text class="b" x="614" y="240" text-anchor="end">✗ NO-GO</text>
+<text class="s" x="366" y="258">an explorer agent writes code facts</text>
+<text class="t" x="366" y="275">needed fact in 0 of 6 briefs; $6</text>
+<rect class="box" x="352" y="294" width="276" height="66" rx="10"/>
+<text class="b" x="366" y="316">Reviewer v7</text>
+<text class="b" x="614" y="316" text-anchor="end">✗ NO-GO</text>
+<text class="s" x="366" y="334">three independent idea runs</text>
+<text class="t" x="366" y="351">0 of 8 new right ideas; $83</text>
+<rect class="box" x="352" y="370" width="276" height="66" rx="10"/>
+<text class="b" x="366" y="392">Reviewer v8</text>
+<text class="b" x="614" y="392" text-anchor="end">✗ NO-GO</text>
+<text class="s" x="366" y="410">a knowledge base of repo rules</text>
+<text class="t" x="366" y="427">0 of 8; $2</text>
+<rect class="grp" x="660" y="16" width="300" height="436" rx="16"/>
+<text class="h1" x="676" y="44">December 2026</text>
+<line class="a" x1="642" y1="39" x2="658" y2="39" marker-end="url(#ah)"/>
+<rect class="box" x="672" y="66" width="276" height="66" rx="10"/>
+<text class="b" x="686" y="88">Show rule C2</text>
+<text class="b" x="934" y="88" text-anchor="end">✗ NO-GO</text>
+<text class="s" x="686" y="106">2nd alert at one code line not hidden</text>
+<text class="t" x="686" y="123">+2 hits, but the top 3 changed</text>
+<rect class="ok" x="672" y="142" width="276" height="66" rx="10"/>
+<text class="b c-ok" x="686" y="164">Show rule C1</text>
+<text class="b c-ok" x="934" y="164" text-anchor="end">✓ PASS</text>
+<text class="s" x="686" y="182">keep a gated test at a lower rank</text>
+<text class="t" x="686" y="199">3 hits on seen PRs; waits for unseen set</text>
+<text class="s" x="20" y="482">✓ passed the rule that was written before the check.   ✗ failed the rule, or no gain was shown.   Costs: USD at API list price.</text>
+<text class="s" x="20" y="502">Most checks used PRs that we had already seen. Such a check can stop a change, but it cannot prove one.</text>
+</svg>

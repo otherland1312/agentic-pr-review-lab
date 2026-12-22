@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 270" width="980" height="270" role="img" aria-labelledby="title desc">
+<!-- Source of every number: method/RESULTS.md, main result table: cost per PR v4 $7.60, plain agent $1.21; alerts per PR mean 6.4 / 1.7, median 6 / 2, total 218 / 57. Generated as static SVG: no script, no web font. -->
+<style>
+  /* chart style: dataviz palette slots 1-3 (validated all-pairs, light on #ffffff, dark on #0d1117) */
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
+  .bg { fill: #ffffff; }
+  .ttl { font-size: 17px; font-weight: 700; }
+  .sub { font-size: 13px; fill: #566180; }
+  .hd { font-size: 13px; font-weight: 600; }
+  .lb { font-size: 13px; }
+  .lbb { font-size: 13px; font-weight: 600; }
+  .sm { font-size: 11.5px; fill: #566180; }
+  .tk { font-size: 11px; fill: #566180; }
+  .val { font-size: 12.5px; }
+  .g { stroke: #e7e7e7; stroke-width: 1; }
+  .ax { stroke: #c2c2c2; stroke-width: 1; }
+  .sep { stroke: #e7e7e7; stroke-width: 1; }
+  .err { stroke: #0d1b4a; stroke-width: 1.5; fill: none; }
+  .lead { stroke: #566180; stroke-width: 1; fill: none; }
+  .s1 { fill: #257de0; } .s2 { fill: #f47230; } .s3 { fill: #00b894; } .s0 { fill: #c9d1e3; }
+  .o3 { fill: none; stroke: #00b894; stroke-width: 2; }
+  .in { fill: #ffffff; font-size: 12.5px; font-weight: 600; }
+  .in0 { fill: #0d1b4a; font-size: 12.5px; font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .bg { fill: #0d1117; }
+    .sub, .sm, .tk { fill: #9ba7c0; }
+    .g, .sep { stroke: #30363d; }
+    .ax { stroke: #484f58; }
+    .err { stroke: #e6edf3; }
+    .lead { stroke: #9ba7c0; }
+    .s1 { fill: #338ced; } .s2 { fill: #e76624; } .s3 { fill: #00a888; } .s0 { fill: #3a4255; }
+    .o3 { stroke: #00a888; }
+    .in { fill: #ffffff; }
+    .in0 { fill: #e6edf3; }
+  }
+</style>
+<title id="title">Cost and alerts per PR on set 4</title>
+<desc id="desc">Set 4, per PR: reviewer v4 cost $7.60 and the plain agent $1.21 at API list price, about 6 times more. Reviewer v4 wrote 6.4 alerts per PR on average and the plain agent 1.7, about 4 times more.</desc>
+<rect class="bg" x="0" y="0" width="980" height="270" rx="12"/>
+<text class="ttl" x="20.0" y="34.0">The multi-agent reviewer costs about 6 times more per PR</text>
+<text class="sub" x="20.0" y="56.0">Set 4, the same 34 PRs. Two separate charts, each with its own scale.</text>
+<text class="hd" x="20.0" y="92.0">Cost per PR (USD, API list price)</text>
+<line class="ax" x1="140.0" y1="104" x2="140.0" y2="190"/>
+<text class="tk" x="140.0" y="206.0" text-anchor="middle">$0</text>
+<line class="g" x1="212.0" y1="104" x2="212.0" y2="190"/>
+<text class="tk" x="212.0" y="206.0" text-anchor="middle">$2</text>
+<line class="g" x1="284.0" y1="104" x2="284.0" y2="190"/>
+<text class="tk" x="284.0" y="206.0" text-anchor="middle">$4</text>
+<line class="g" x1="356.0" y1="104" x2="356.0" y2="190"/>
+<text class="tk" x="356.0" y="206.0" text-anchor="middle">$6</text>
+<line class="g" x1="428.0" y1="104" x2="428.0" y2="190"/>
+<text class="tk" x="428.0" y="206.0" text-anchor="middle">$8</text>
+<text class="lb" x="20.0" y="130.0">Reviewer v4</text>
+<path class="s1" d="M140.0,116.0 h269.6 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-269.6 z"/>
+<text class="val" x="421.6" y="130.0">$7.60</text>
+<text class="lb" x="20.0" y="170.0">Plain agent</text>
+<path class="s2" d="M140.0,156.0 h39.6 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-39.6 z"/>
+<text class="val" x="191.6" y="170.0">$1.21</text>
+<text class="hd" x="500.0" y="92.0">Alerts per PR (mean)</text>
+<line class="ax" x1="620.0" y1="104" x2="620.0" y2="190"/>
+<text class="tk" x="620.0" y="206.0" text-anchor="middle">0</text>
+<line class="g" x1="692.0" y1="104" x2="692.0" y2="190"/>
+<text class="tk" x="692.0" y="206.0" text-anchor="middle">2</text>
+<line class="g" x1="764.0" y1="104" x2="764.0" y2="190"/>
+<text class="tk" x="764.0" y="206.0" text-anchor="middle">4</text>
+<line class="g" x1="836.0" y1="104" x2="836.0" y2="190"/>
+<text class="tk" x="836.0" y="206.0" text-anchor="middle">6</text>
+<line class="g" x1="908.0" y1="104" x2="908.0" y2="190"/>
+<text class="tk" x="908.0" y="206.0" text-anchor="middle">8</text>
+<text class="lb" x="500.0" y="130.0">Reviewer v4</text>
+<path class="s1" d="M620.0,116.0 h226.4 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-226.4 z"/>
+<text class="val" x="858.4" y="130.0">6.4</text>
+<text class="lb" x="500.0" y="170.0">Plain agent</text>
+<path class="s2" d="M620.0,156.0 h57.2 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-57.2 z"/>
+<text class="val" x="689.2" y="170.0">1.7</text>
+<text class="sm" x="20.0" y="232.0">Alerts: median 6 and 2 per PR; total 218 and 57. Hits on the same PRs: 14 and 11 of 34 (no difference shown).</text>
+<text class="sm" x="20.0" y="250.0">All runs used a Claude subscription. The dollars are the list-price value of the tokens, not money paid.</text>
+</svg>

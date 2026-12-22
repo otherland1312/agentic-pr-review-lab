@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" width="980" height="400" role="img" aria-labelledby="title desc">
+<!-- Source of every number: method/RESULTS.md section 11: low random 23/120 19 % (13-27), bug 6/73 8 % (3-17), size 0/73 0 % (0-5); high random 2/120 2 % (0-6), bug 1/73 1 % (0-7), size 10/73 14 % (7-24); paired p 0.031 and 0.012. Generated as static SVG: no script, no web font. -->
+<style>
+  /* chart style: dataviz palette slots 1-3 (validated all-pairs, light on #ffffff, dark on #0d1117) */
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
+  .bg { fill: #ffffff; }
+  .ttl { font-size: 17px; font-weight: 700; }
+  .sub { font-size: 13px; fill: #566180; }
+  .hd { font-size: 13px; font-weight: 600; }
+  .lb { font-size: 13px; }
+  .lbb { font-size: 13px; font-weight: 600; }
+  .sm { font-size: 11.5px; fill: #566180; }
+  .tk { font-size: 11px; fill: #566180; }
+  .val { font-size: 12.5px; }
+  .g { stroke: #e7e7e7; stroke-width: 1; }
+  .ax { stroke: #c2c2c2; stroke-width: 1; }
+  .sep { stroke: #e7e7e7; stroke-width: 1; }
+  .err { stroke: #0d1b4a; stroke-width: 1.5; fill: none; }
+  .lead { stroke: #566180; stroke-width: 1; fill: none; }
+  .s1 { fill: #257de0; } .s2 { fill: #f47230; } .s3 { fill: #00b894; } .s0 { fill: #c9d1e3; }
+  .o3 { fill: none; stroke: #00b894; stroke-width: 2; }
+  .in { fill: #ffffff; font-size: 12.5px; font-weight: 600; }
+  .in0 { fill: #0d1b4a; font-size: 12.5px; font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .bg { fill: #0d1117; }
+    .sub, .sm, .tk { fill: #9ba7c0; }
+    .g, .sep { stroke: #30363d; }
+    .ax { stroke: #484f58; }
+    .err { stroke: #e6edf3; }
+    .lead { stroke: #9ba7c0; }
+    .s1 { fill: #338ced; } .s2 { fill: #e76624; } .s3 { fill: #00a888; } .s0 { fill: #3a4255; }
+    .o3 { stroke: #00a888; }
+    .in { fill: #ffffff; }
+    .in0 { fill: #e6edf3; }
+  }
+</style>
+<title id="title">Risk tier against PR size</title>
+<desc id="desc">Risk tier test on 73 bug PRs and 120 random PRs. The model tier put 8 % of bug PRs in low and 1 % in high. PR size put 0 % of bug PRs in low and 14 % in high. Both pass rules failed, so the workflow gives a hint only.</desc>
+<rect class="bg" x="0" y="0" width="980" height="400" rx="12"/>
+<text class="ttl" x="20.0" y="34.0">The model risk tier did worse than PR size</text>
+<text class="sub" x="20.0" y="56.0">Share of PRs per tier, with 95 % intervals. A good tier puts few bug PRs in “low” and many in “high”.</text>
+<rect class="s3" x="20" y="76" width="12" height="12" rx="3"/>
+<text class="sm" x="38.0" y="86.0">Random PRs, model tier</text>
+<rect class="s1" x="207.2" y="76" width="12" height="12" rx="3"/>
+<text class="sm" x="225.2" y="86.0">Bug PRs, model tier</text>
+<rect class="s2" x="374.59999999999997" y="76" width="12" height="12" rx="3"/>
+<text class="sm" x="392.6" y="86.0">Bug PRs, PR size</text>
+<text class="lbb" x="20.0" y="153.0">Random PRs, model tier</text>
+<text class="sm" x="20.0" y="169.0">120 merged PRs</text>
+<text class="lbb" x="20.0" y="205.0">Bug PRs, model tier</text>
+<text class="sm" x="20.0" y="221.0">73 bug PRs (sets 1 and 4)</text>
+<text class="lbb" x="20.0" y="257.0">Bug PRs, PR size</text>
+<text class="sm" x="20.0" y="273.0">the same 73 bug PRs</text>
+<text class="hd" x="270.0" y="118.0">“Low”: no extra person</text>
+<line class="ax" x1="270.0" y1="130" x2="270.0" y2="290"/>
+<text class="tk" x="270.0" y="306.0" text-anchor="middle">0 %</text>
+<line class="g" x1="370.0" y1="130" x2="370.0" y2="290"/>
+<text class="tk" x="370.0" y="306.0" text-anchor="middle">10 %</text>
+<line class="g" x1="470.0" y1="130" x2="470.0" y2="290"/>
+<text class="tk" x="470.0" y="306.0" text-anchor="middle">20 %</text>
+<line class="g" x1="570.0" y1="130" x2="570.0" y2="290"/>
+<text class="tk" x="570.0" y="306.0" text-anchor="middle">30 %</text>
+<path class="s3" d="M270.0,146.0 h186.0 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-186.0 z"/>
+<path class="err" d="M400.0,150.0 v12 M400.0,156.0 H540.0 M540.0,150.0 v12"/>
+<text class="val" x="550.0" y="160.0">19 %</text>
+<path class="s1" d="M270.0,198.0 h76.0 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-76.0 z"/>
+<path class="err" d="M300.0,202.0 v12 M300.0,208.0 H440.0 M440.0,202.0 v12"/>
+<text class="val" x="450.0" y="212.0">8 %</text>
+<path class="err" d="M270.0,254.0 v12 M270.0,260.0 H320.0 M320.0,254.0 v12"/>
+<text class="val" x="330.0" y="264.0">0 %</text>
+<text class="hd" x="630.0" y="118.0">“High”: two people</text>
+<line class="ax" x1="630.0" y1="130" x2="630.0" y2="290"/>
+<text class="tk" x="630.0" y="306.0" text-anchor="middle">0 %</text>
+<line class="g" x1="730.0" y1="130" x2="730.0" y2="290"/>
+<text class="tk" x="730.0" y="306.0" text-anchor="middle">10 %</text>
+<line class="g" x1="830.0" y1="130" x2="830.0" y2="290"/>
+<text class="tk" x="830.0" y="306.0" text-anchor="middle">20 %</text>
+<line class="g" x1="930.0" y1="130" x2="930.0" y2="290"/>
+<text class="tk" x="930.0" y="306.0" text-anchor="middle">30 %</text>
+<path class="s3" d="M630.0,146.0 h16.0 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-16.0 z"/>
+<path class="err" d="M630.0,150.0 v12 M630.0,156.0 H690.0 M690.0,150.0 v12"/>
+<text class="val" x="700.0" y="160.0">2 %</text>
+<path class="s1" d="M630.0,198.0 h6.0 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-6.0 z"/>
+<path class="err" d="M630.0,202.0 v12 M630.0,208.0 H700.0 M700.0,202.0 v12"/>
+<text class="val" x="710.0" y="212.0">1 %</text>
+<path class="s2" d="M630.0,250.0 h136.0 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-136.0 z"/>
+<path class="err" d="M700.0,254.0 v12 M700.0,260.0 H870.0 M870.0,254.0 v12"/>
+<text class="val" x="880.0" y="264.0">14 %</text>
+<text class="sm" x="20.0" y="332.0">“Low”: size put no bug PR in “low”, the model tier 6 of 73 (paired p = 0.031). “High”: size flagged 10 of 73, the model tier 1 (p = 0.012).</text>
+<text class="sm" x="20.0" y="350.0">Both pass rules failed. Our bug labels start from the changed lines, so large PRs enter the set more easily: this favours size.</text>
+<text class="sm" x="20.0" y="368.0">Bug PRs of sets 1 and 4 are one group only for this question. Decision: the workflow gives facts and a hint, no tier.</text>
+</svg>
