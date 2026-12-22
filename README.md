@@ -76,6 +76,12 @@ On set 4, both arms ran on the same 34 PRs. Most PRs were found by both or by ne
 <img src="docs/img/set4-paired.svg" width="900" alt="Set 4, the same 34 bug PRs for both arms. Both named the bug on 10 PRs, only reviewer v4 on 4, only the plain agent on 1, neither on 19. Paired exact test p = 0.375: no difference shown, which does not mean equal.">
 </p>
 
+Where the gap comes from: the extra agents of v4 find more right ideas, but v4's own later steps lose about half of that gain. The next version must keep these ideas without winning only by more alerts.
+
+<p align="center">
+<img src="docs/img/ideas-vs-hits.svg" width="900" alt="Set 4, 34 bug PRs. Reviewer v4 had the right idea on 18 PRs and a hit on 14: its later steps lost 4. The plain agent had the right idea on 12 PRs and a hit on 11. v4 had 6 more right ideas but ended with only 3 more hits.">
+</p>
+
 The multi-agent reviewer costs more and writes more alerts:
 
 <p align="center">
