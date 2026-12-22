@@ -1,0 +1,99 @@
+{
+ "record": "n24-amend",
+ "source_record": "mas-exec/FREEZE-N24-AMEND.json",
+ "source_record_sha256": "e76fdf375a67f98692ff919e7c2f5f9a4edaf9423d3d14cf1b6ca32a70558b6c",
+ "date": "2026-11-01 14:35:29",
+ "status": "signed by the owner",
+ "purpose": "Amends the l3v4 freeze for runs on Node 24. Freezes the Node 24 runtime files and the container image ids.",
+ "files": [
+  {
+   "private_path": "mas-exec/runtime-n24/bridge-n24.Dockerfile",
+   "sha256": "f0f9762eaff38c49a16a5936acf7609b5aabc59297fbc00f1646ba6650a9c480",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/fa_tip_prep_n24.sh",
+   "sha256": "5ad708095cebfc20c7c0dc64ff93255a008cc803026d112f3381df9f30022d32",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/n24.py",
+   "sha256": "8ed659476940e80bb3537a37b2f9c98d0831b61b82cf146907309a7a889f4f64",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/n24_dry.py",
+   "sha256": "6e28a51447c87314bacf2483bad9f1493c5e7f115135ff31750e1bcca1e67ade",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/n24_replay.py",
+   "sha256": "b8814ab2b3d0c5b508460c6b7fc3ef6a23ece0e17aeb4dc6fb67b0e29e235bf4",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/n24_report.py",
+   "sha256": "012b1db052be0abeeb41e17245b36d10b15b74544d71a5420ea90a8f6dd7e2fe",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/n24_selftest.py",
+   "sha256": "b54837e42209fce645181c531c960bbc0dca36097fa6eb0df8a6e29863c6f13a",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/n24_testrun.py",
+   "sha256": "c9e474cff3340a209afcb6a13f014d15d2d4804447fdca55abeb44831ba230ac",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/prep_n24.sh",
+   "sha256": "68d567423ace0bd85494356351c8bf82150071c592a442f10a342ce752af54b0",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/runner-n24.Dockerfile",
+   "sha256": "c789e886563426c4a2ebedab6ffdc11b7fc0bbcc2e2d2babcedc1b14a6bd282c",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/site/sitecustomize.py",
+   "sha256": "d29129a9b52246ca5738a2ba4abaeca6f4f9839ba0a4ee3ca337933b4a027ebf",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/val_queue.sh",
+   "sha256": "aa38cee3314aed1a058558a381bd9b2417bec3591831f1c5dfd22127d68c5114",
+   "lab_path": null,
+   "state": "private file, not published"
+  }
+ ],
+ "runtime": {
+  "name": "node24",
+  "node": "v24.22.2",
+  "ci_image": "n8n-ci-runner:24.22.2",
+  "agent_image": "agentic-pr-pilot-claude-bridge-n24:24.22.2",
+  "ci_image_id": "sha256:ad19d38c2f5e1fb13a8ec779a6ed23b346621301159f1fc8084baf789128148d",
+  "agent_image_id": "sha256:8890c1c8114d2bf15c81224f1d9e026e054b2739c56c05ba5b57275ab2703b40"
+ },
+ "pooling_rule": "Node 24 numbers are not pooled with Node 26 numbers. Every report names its runtime.",
+ "gates_passed": [
+  "G1",
+  "G2",
+  "G3",
+  "G4",
+  "G5",
+  "G6"
+ ]
+}

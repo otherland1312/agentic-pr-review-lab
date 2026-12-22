@@ -1,0 +1,363 @@
+{
+ "record": "newset4",
+ "source_record": "newset4/FREEZE.json",
+ "source_record_sha256": "a938b6ac1c0dbc06d059af3832acaba9bbb674041e839a4199c21b60a7e9a7c3",
+ "date": "2026-11-12 21:38:18",
+ "status": "frozen before the first paid call of set 4",
+ "purpose": "Freezes the build code, plan and inputs of set 4 (new n8n bug fixes) before the attribution and label check. The amendments add the set hashes before any reviewer call.",
+ "files": [
+  {
+   "private_path": "newset4/PLAN.md",
+   "sha256": "a09b6525038ddf8c9b8162b12b9f25de8111c9c1da1cf5bd8bed564a21d83194",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/DIFFS.md",
+   "sha256": "bb15cc8ebdc6cff6b5421321f823ebfecae89e3c52d2105357baf0e21753db40",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/build.py",
+   "sha256": "56a5c47202101c3cd562e531a455a8febb549a5e2cfd69b304d0b8ec94bdfd06",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/make_used.py",
+   "sha256": "ff282b4030502debdd27a665bcedae9f7c7101dddf17af53bad8dd643b993a91",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/make_batches.py",
+   "sha256": "77c7a522180bb29620ed749f9e3c8086625e5043a54edb52f7c919f771382791",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/final_set.py",
+   "sha256": "99a102d03ab07960ee25922e90199eccd80cf447b46f87580951cc7addc4386a",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/score.py",
+   "sha256": "96dc2d07d287306597e1e9aba38c0797a1ca2980c18d9397a108f766bd9e1819",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/mark_stacked.py",
+   "sha256": "6815a4c9364a33b40eee2d4f865fbbb4a969fce71c0bafb8a56a9110d07c406c",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/ref_check.py",
+   "sha256": "321a6fd7b4cc0b594504bf906d90282c0c3438e3f41efeb64c8135cde6441622",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/make_fixbodies.py",
+   "sha256": "bca9286703c1167e2821a5d89f983ece720fdceab284e1631e28d3333adf1e95",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/count_forbidden.py",
+   "sha256": "2eac6ba0f6c4df919d7faf1603e197d262fa6b346885e3c53f5b0e02113b6ed1",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/label-check/label-base.md",
+   "sha256": "171cbc40ab7ece743a62d08d01d31ff0af7c9ec2f968a7a73c8c3c45cf3c1cea",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/candidates.jsonl",
+   "sha256": "e4935c895ff4952f82552b704219419a5c6ddcbc3dc44bebf3e335a7022ef462",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/used-before.json",
+   "sha256": "1444174b02a852ece109a952ca268582058fb3cf64e8873e583a57936ad0fdb8",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/prmeta-new.json",
+   "sha256": "b249d5f889a683ad76ae16c580b4c408969329bfaa6665ab4ae9d79771119742",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/judge-pools.json",
+   "sha256": "f7da0fdca6b8cc94145f15e6e52b5c0e16d4da7c6a86e94764ef4d7e34471c76",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset4/review/ADJ.md",
+   "sha256": "83094e527bf147a05b10ac1de3a467704bdc862e7023ab5c12e2fb7b1fd107ea",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "attr-judge/newset4_attr.py",
+   "sha256": "abb87e5b507e4bee8ce50c35035c56a9e6226b1406ccfa961503dee25bd30625",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/run_w98.py",
+   "sha256": "8c46a5b7d5fcd8783dbd06bed1f79186dec9b7a0683ec6541f0b345be0da98f9",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/l3v1.py",
+   "sha256": "4363224004472f868646471c59ab1b3d578086c9e43b9e5940db3c699955402f",
+   "lab_path": "reviewer/l3v1.py",
+   "state": "published"
+  },
+  {
+   "private_path": "attr-judge/judge_v3.py",
+   "sha256": "421aca87c2539c2742c8236bd77c8b6f2347d97fc2806335c24c2a01514836dd",
+   "lab_path": "attribution/judge_v3.py",
+   "state": "published"
+  },
+  {
+   "private_path": "attr-judge/agent_p3.py",
+   "sha256": "2c6095b5802a63ffc6cf6338510c83c4433ab86259b6267fa123a2e199640390",
+   "lab_path": "attribution/agent_p3.py",
+   "state": "published"
+  },
+  {
+   "private_path": "attr-judge/cascade_v3.py",
+   "sha256": "a5065643a06c002a0fdc4c87184be4563d0b0a277b7767c50c0f21adb873b931",
+   "lab_path": "attribution/cascade_v3.py",
+   "state": "published"
+  },
+  {
+   "private_path": "attr-judge/pool.py",
+   "sha256": "02aa282f3bccbf0678abdd0e56e5e78351d8b785946e20353e5b5e028ce2759a",
+   "lab_path": "attribution/pool.py",
+   "state": "published"
+  },
+  {
+   "private_path": "attr-judge/harness.py",
+   "sha256": "1248d859f7dcfec4dd6132dc4b534e69ba68e71194386d38e8e06e2a10bd4fa7",
+   "lab_path": "attribution/harness.py",
+   "state": "published with edits (private paths replaced), so the hash is different"
+  },
+  {
+   "private_path": "attr-judge/silver_run.py",
+   "sha256": "d8d715f4f47fa186a9664c0b44daef4c15eaf13a4243fe3a691fa3e1851ba665",
+   "lab_path": "attribution/silver_run.py",
+   "state": "published"
+  }
+ ],
+ "n8n_ref": "1ae5175a008fc464cc27579b4d7613b60e203ed1",
+ "kept_fixes": 194,
+ "final_bug_prs": 34,
+ "amendments": [
+  {
+   "id": "A1",
+   "date": "2026-11-12 21:39:52",
+   "files": [
+    {
+     "private_path": "mas-exec/run_w98.py",
+     "sha256": "7db9f5b9a9d4a4ed2ccbde539a3231db9866d80a4d7889f75098c42d9c03cd1e",
+     "lab_path": null,
+     "state": "private file, not published"
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "date": "2026-11-12 23:48:50",
+   "files": [
+    {
+     "private_path": "newset4/score.py",
+     "sha256": "96dc2d07d287306597e1e9aba38c0797a1ca2980c18d9397a108f766bd9e1819",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/fixbodies.json",
+     "sha256": "a8ec0e2bd8392319e8cf6a6b26622dac3eae433be354e59ad9f31b4ca4caabe0",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/batches.json",
+     "sha256": "48d5f3b68f4e7beb656072dc15af94c3183930e56d6360c81ab531d52fde3489",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/decoys.json",
+     "sha256": "681b56c7dbaeff98692965ce14fc6526dcf46975183b53186093587f2674e47e",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/SET.json",
+     "sha256": "135c30426dcde04b5c545c3bf1f753cd14c355d178abd50fb9a33865c6b138e2",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/attribution.jsonl",
+     "sha256": "5fb23041e424042fa22bc113591ef9b4750a0a04c2745f8a1fd8eb3e386f4073",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/prmeta-new.json",
+     "sha256": "fe99e21c962e1a8b6a807845c628c108237c8f95858c5085b5da88c5a56b1c9c",
+     "lab_path": null,
+     "state": "private file, not published"
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "date": "2026-11-12 23:55:10",
+   "files": []
+  },
+  {
+   "id": "A4",
+   "date": "2026-11-12 23:59:17",
+   "files": [
+    {
+     "private_path": "newset4/SET.json",
+     "sha256": "dd1df20c89162fd02eeae672958f0722e090be5b946d5dcb4741f346baa131dc",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/SET-before-removal.json",
+     "sha256": "135c30426dcde04b5c545c3bf1f753cd14c355d178abd50fb9a33865c6b138e2",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "mas-exec/newset4-run/REMOVED.json",
+     "sha256": "54e9b27ad2f6a95eab6e29bd776c2d05adefdacd1e27413402bd3d95a531700b",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-ADJ.md",
+     "sha256": "151353c71e0473616b94a9c95bcc8a5d0bf062b6192fe3937ce289187eb93cd0",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-C2-b0.md",
+     "sha256": "4f2c159101ebe119363e80825b8a5629c2f2584f62183da4f73830dee6e9edae",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-C2-b1.md",
+     "sha256": "deacc41d66dbb2b89bf5e4b3e70a879541ddea0ef8659a485de31c30a7ef1617",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-C2-b2.md",
+     "sha256": "63c235c210b6d28312f30ca1bfd7ea8ff398ecb84f71b76b7e7b40db44369707",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-C2-b3.md",
+     "sha256": "1a31f3f73e1b44b6a925d69468a4eba00a8e5eb7da42f169ab86922b9cb7be58",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-C2-b4.md",
+     "sha256": "2c85921598b397fc2c486a9ce4d4b8cf02aa39dcd6507a72677ae57e9ebbe31f",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-D2-b0.md",
+     "sha256": "d05489443b4248486b0b322c748e7a857cad03ed818485784f881d34f4af525b",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-D2-b1.md",
+     "sha256": "1ad51f5b94d5a54479ec0779f876c6057181f8dab7acf329e74b03dad4481fd7",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-D2-b2.md",
+     "sha256": "0f5980608c2b4a183dbdb8d2543e8c632abcfbbab71f8c96d8fc1d372efebb7b",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-D2-b3.md",
+     "sha256": "99854405db62ecafbe965c26fc38cd09213cb3d32c275e86a65a86ceb16905ff",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-D2-b4.md",
+     "sha256": "48ac7021abbecddbea76d1054a1fe33355770af059c5415333e703c5702d93f4",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-ADJ-p0.md",
+     "sha256": "6dde619b512e1775498d4af41b4f8951d5358d65b031382258e11885fecf0e55",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-ADJ-p1.md",
+     "sha256": "4410e083c38e37c725cafc865ecb3b30296e410cae861307801d929dd640fb69",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "newset4/label-check/LABEL-ADJ-p2.md",
+     "sha256": "2f3d3680c6d63efe3e2c613902b78ba72dab328192a19910cc0bd0252599e649",
+     "lab_path": null,
+     "state": "private file, not published"
+    }
+   ]
+  },
+  {
+   "id": "A5",
+   "date": "2026-11-17 09:26:40",
+   "files": [
+    {
+     "private_path": "mas-exec/PLAN-V4N4.md",
+     "sha256": "a8f637a2c116459b6764336f281e96ea49d65d78dce8d984a4a3cb1267a47025",
+     "lab_path": null,
+     "state": "private file, not published"
+    },
+    {
+     "private_path": "mas-exec/v4n4-run/FREEZE.json",
+     "sha256": "c5427c1f54380dc2d214a0668a414f134da65e8e9aa9d883637319cf1ff693cc",
+     "lab_path": null,
+     "state": "private file, not published"
+    }
+   ]
+  }
+ ],
+ "omitted": "One input file that is closed to readers is not shown."
+}
