@@ -145,6 +145,22 @@ Only the new alerts went to the frozen judge ($3.89).
 - Limit: together, these changes reach at most 3 of the 19 set-4 bugs that both v4 and the plain agent missed. 10 of
   the 19 had no right idea at all.
 
+## 6c. The plain agent: where it lost bugs, and what the extra agents add (22 December 2026)
+
+A loss trace of the plain agent on set 4, the counterpart of the v4 trace in section 6b. $0: stored outputs only.
+
+- Right idea at the idea level: v4 on 18 of 34 PRs, the plain agent on 12. Every right idea of the plain agent was also a
+  right idea of v4. The extra v4 agents add 6 PRs.
+- Lost after the idea: v4 lost 4 of 18 (test gates, a test that could not show the bug, show rules). The plain agent lost
+  1 of 12. So v4 ends with 3 more hits, not 6.
+- The one plain-agent loss is a fault of our sandbox audit: it read the `-p` option of a TypeScript compiler command as a
+  forbidden npx option and voided both runs. A void removes a whole plain-agent run but only one v4 agent, so this
+  fault works against the plain agent. The set-4 result stays as scored; a general fix is in review before the next run.
+- The plain agent never hit its turn, budget or time limit. It used about 30 turns per PR and read code outside the diff
+  in 33 of 34 PRs. On 4 PRs it answered "no bug" after 7 to 10 turns.
+- 16 PRs had no right idea in either arm.
+- Limits: idea level read from stored output against the fix, without a model call; seen data; no human check.
+
 ## 7. Smaller points
 
 - The top-3 cap of v4 loses 4 of the 9 all-alert hits on set 2. The ranking features are weak.
