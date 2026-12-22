@@ -21,6 +21,8 @@ Commands (PAID only with --go; without --go everything is $0: GitHub GET, git fe
     python3 prcheck_run.py reproduce <key> <rank> [--go] [--w-now W] [--result F]   -> FA verifier + harness replay
     python3 prcheck_run.py review <pr> --reviewer l3.1 [--go] [--w-now W] [--result F]   -> l3.1 (prcheck_l3v1.py): without
                                                                    --go prepare + S0 + P0 plan ($0); with --go the l3.1 run, cap $14
+                                   [--ticket auto | --ticket-file F]  optional ticket context (l3.1 only): auto = public GitHub
+                                                                   issues that the PR body closes; F = pasted ticket text. Added to pr.md.
     python3 prcheck_run.py result <key> --reviewer l3.1           -> $0: test-backed top alerts (with test code) + untested list
 Rules: never posts to GitHub; GitHub calls are unauthenticated GETs. Only open PRs and PRs merged on or after 2026-10-04 are
 allowed; PRs in an evaluation set are refused too, with the same message."""
@@ -133,6 +135,9 @@ def eval_prs_later():
         out |= {str(c.get('pr') if isinstance(c, dict) else c) for c in (s.get('clean') or []) + (s.get('removed') or [])}
         out |= {str(f) for b in (s.get('bugs') or {}).values() if isinstance(b, dict) for f in b.get('fixes') or []}
     out |= {str(x.get('pr') if isinstance(x, dict) else x) for x in (jload(HERE + 'idea-check/REPORT.json') or {}).get('prs') or []}
+    for f in ('newset4/SET.json', 'newset4/SET-before-removal.json', 'newset5/SET.json', 'newset5/SET-before-removal.json'):
+        for b in (jload(ROOT + f) or {}).get('bugs') or []:   # 2026-12-22: set 4 and set 5 (bug PR and fix PRs only)
+            out |= {str(x) for x in [b.get('bug_pr'), *(b.get('fix_prs') or [])] if x is not None}
     for d in glob.glob(HERE + 'ideacheck-v2/out-l3-*/*/'):
         out.add(os.path.basename(d.rstrip('/')))
     out |= {os.path.basename(f)[:-5] for f in glob.glob(ROOT + 'reviewer-eval/cubic-data/*.json')}
@@ -296,7 +301,55 @@ def load_R(key=None):
 
 def pr_text(key):
     m = jload(f'{MXP}{key}/meta.json') or {}
-    return f"# PR #{m.get('pr')}: {m.get('title', '')}\n\n## Description\n{(m.get('body') or '').strip()[:6000]}\n"
+    s = f"# PR #{m.get('pr')}: {m.get('title', '')}\n\n## Description\n{(m.get('body') or '').strip()[:6000]}\n"
+    t = f'{MXP}{key}/ticket.md'   # optional ticket context (2026-12-22); without it the text is the same as before
+    if os.path.exists(t):
+        s += ("\n## Linked ticket\nContext from the ticket that the PR links. It can be old or incomplete. "
+              "The code and the diff are the facts.\n\n" + open(t, errors='replace').read().strip() + "\n")
+    return s
+
+
+# ---------------- optional ticket context (new 2026-12-22) ----------------
+TICKET_MAX = 6000
+CLOSES = re.compile(r'\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+(?:https://github\.com/n8n-io/n8n/issues/|#)(\d+)', re.I)
+LINEAR = re.compile(r'https://linear\.app/[\w-]+/issue/([A-Za-z][A-Za-z0-9]*-\d+)')
+
+
+def ticket_auto(meta):
+    """Public GitHub issues that the PR body closes (closing keywords, max 3). Linear tickets are private: listed, not read."""
+    body = meta.get('body') or ''
+    parts, used, errors = [], [], []
+    for n in list(dict.fromkeys(CLOSES.findall(body)))[:3]:
+        try:
+            i = gh_get(f'/issues/{n}')
+        except Exception as e:   # noqa: BLE001  (a missing issue is not a reason to stop the review)
+            errors.append(f'#{n}: {type(e).__name__}')
+            continue
+        if i.get('pull_request'):
+            continue
+        parts.append(f"### GitHub issue #{n}: {i.get('title') or ''}\n\n{(i.get('body') or '').strip()[:3000]}")
+        used.append(f'#{n}')
+    return '\n\n'.join(parts), {'issues': used, 'linear_not_read': list(dict.fromkeys(LINEAR.findall(body))), 'errors': errors}
+
+
+def set_ticket(meta, mode=None, text_file=None):
+    """Writes (or removes) <tree dir>/ticket.md before S0, so pr_text and pr.md include it. mode: None or 'auto'."""
+    f = f"{MXP}{meta['key']}/ticket.md"
+    if mode not in (None, 'auto'):
+        raise SystemExit(f'refused: ticket mode {mode!r} unknown (auto)')
+    if text_file:
+        text, info = open(text_file, errors='replace').read().strip(), {'source': 'text'}
+    elif mode == 'auto':
+        text, info = ticket_auto(meta)
+        info['source'] = 'auto'
+    else:
+        text, info = '', {'source': 'none'}
+    text = text[:TICKET_MAX]
+    if text:
+        open(f, 'w').write(text + '\n')
+    elif os.path.exists(f):
+        os.remove(f)
+    return {**info, 'used': bool(text), 'chars': len(text), 'sha': hashlib.sha256(text.encode()).hexdigest()[:12] if text else None}
 
 
 def guard_thread(R, w_now):
@@ -495,7 +548,9 @@ def main(a):
             out = prepare(a[1])
         elif cmd == 'review' and rv == 'l3.1':   # new 2026-10-27: l3.1 per-PR run (prcheck_l3v1.py)
             import prcheck_l3v1 as V
-            out = V.review(a[1], '--go' in a, w_now)
+            out = V.review(a[1], '--go' in a, w_now, ticket=(opt('--ticket'), opt('--ticket-file')))
+        elif cmd == 'review' and (opt('--ticket') or opt('--ticket-file')):
+            raise SystemExit('refused: ticket context is for reviewer l3.1 (v4) only')
         elif cmd == 'review':
             out = review(a[1], '--go' in a, w_now)
         elif cmd == 'result' and rv == 'l3.1':

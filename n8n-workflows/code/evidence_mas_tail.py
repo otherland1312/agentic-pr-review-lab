@@ -215,6 +215,12 @@ job = [f"job {mas['id']}" if mas.get("id") else None, f"key {mas['key']}" if mas
        f"reviewer l3.1, code {mas['code_sha']}" if l3 and mas.get("code_sha") else None]
 if any(job):
     lines.append("- Multi-agent review: " + ", ".join(j for j in job if j))
+tk = mas.get("ticket") if isinstance(mas.get("ticket"), dict) else {}
+if tk.get("used"):
+    lines.append(f"- Ticket context: {tk.get('source')}" + (f", issues {', '.join(tk.get('issues') or [])}" if tk.get("issues") else "")
+                 + f", {tk.get('chars')} characters, sha {tk.get('sha')}")
+elif tk.get("linear_not_read"):
+    lines.append(f"- Ticket context: none. Linked Linear ticket(s) {', '.join(tk['linear_not_read'])} are private; not read")
 qw = (mas.get("quota_start") or {}).get("W")
 if l3:
     lines.append(f"- Limits: ${mas.get('cap_usd', 14)} per PR (reserve-based: $13 for agents and provers, $1 for duplicate "

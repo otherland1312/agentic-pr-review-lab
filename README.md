@@ -156,7 +156,8 @@ What we learned: most misses need knowledge that the diff and the code do not sh
 - False alerts of the current reviewer on PRs without a known bug: the run is done, the human rating is open.
 - Offline replay of merged PRs. The PR authors never saw an alert. The sets hold only bugs that got through human review and cubic
   (the AI reviewer that n8n uses), so they do not measure cubic.
-- The reviewer workflow has one paid live run (merged PR #41937): 16 minutes, 5 test-backed alerts, 3 shown. Nobody checked them.
+- The reviewer workflow has three paid live runs ([table](n8n-workflows/AGENT-PR-CHECK-MAS.md#result-so-far)), $3.91 to $5.69 and 10 to 16
+  minutes each. Nobody checked the alerts.
 - The CI containers are not the agent sandbox: they run PR code as root, with network and a shared cache. Do not use them for PRs
   that you do not trust.
 - The evaluation data is not in this repo, so you can read the runs but not repeat them.
@@ -166,6 +167,11 @@ What we learned: most misses need knowledge that the diff and the code do not sh
 1. Human rating of the hits and of the alerts on PRs without a known bug.
 2. Sort the 19 set 4 bugs that both arms missed: was there no idea, or was it lost later?
 3. With a team: a pilot on open PRs. First measure: the share of comments that developers act on.
+4. Ticket context. Most misses need product intent, and the ticket often states it. The live workflow can now add the
+   linked ticket to the reviewer's input ([how](n8n-workflows/AGENT-PR-CHECK-MAS.md#optional-ticket-context-v4-only)).
+   We could not measure it: about 87 % of n8n PRs link a private Linear ticket, and we have no access. Only about 4 % close a
+   public GitHub issue. One live run (PR #46667) checked that the input works. With access to the tickets, this is the
+   first experiment we would run.
 
 ## Find your way
 

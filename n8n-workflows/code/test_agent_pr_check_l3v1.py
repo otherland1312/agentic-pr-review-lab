@@ -177,10 +177,10 @@ class GatesL3v1(unittest.TestCase):
         with mock.patch.object(self.V, "review", return_value={"status": "dry-done", "reviewer": "l3.1"}) as rv, \
                 mock.patch.object(self.P, "review") as r1, tempfile.TemporaryDirectory() as tmp:
             self.P.main(["review", "7", "--reviewer", "l3.1", "--result", tmp + "/r.json"])
-            rv.assert_called_once_with("7", False, None)
+            rv.assert_called_once_with("7", False, None, ticket=(None, None))
             r1.assert_not_called()
             self.P.main(["review", "7", "--reviewer", "l3.1", "--go", "--w-now", "0.5", "--result", tmp + "/r.json"])
-            rv.assert_called_with("7", True, 0.5)
+            rv.assert_called_with("7", True, 0.5, ticket=(None, None))
             self.P.main(["review", "7", "--reviewer", "l9", "--result", tmp + "/r.json"])
             self.assertIn("unknown", json.load(open(tmp + "/r.json"))["error"])
             self.P.main(["reproduce", "7-abcdef12", "1", "--reviewer", "l3.1", "--result", tmp + "/r.json"])
