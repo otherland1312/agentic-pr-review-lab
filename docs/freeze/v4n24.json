@@ -1,0 +1,246 @@
+{
+ "record": "v4n24",
+ "source_record": "mas-exec/v4n24-run/FREEZE.json",
+ "source_record_sha256": "6d4b98a84c04f11fa94d615621f9b8bc2241ad652d4f1e8ab24f40120c5a2bdf",
+ "date": "2026-11-12 10:40:30",
+ "status": "frozen",
+ "purpose": "Freezes the v4 reviewer run on Node 24 (sets 1 to 3): code, plan, PR list, PR order and seed, before the first paid call.",
+ "files": [
+  {
+   "private_path": "mas-exec/judge_l3.py",
+   "sha256": "ff416a89e0b95412bdba0ea7de6f44e0b8379a2c82ec2e8f1d4eff76bae804a9",
+   "lab_path": "reviewer/judge_l3.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/l3_audit.py",
+   "sha256": "6cdad0ff7417ac7ad45f6ae9dae67dad80992e71cce06e03d68006cfa29dc558",
+   "lab_path": "reviewer/l3_audit.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/l3_dossier.py",
+   "sha256": "4a32a573cb5a246e38f811e6aea008b5a7ae4424b8fecb24c7225ba90782cb7b",
+   "lab_path": "reviewer/l3_dossier.py",
+   "state": "published with edits (private paths replaced), so the hash is different"
+  },
+  {
+   "private_path": "mas-exec/l3_run.py",
+   "sha256": "4b0864038fc567785425613026f13e1f5ca0f7a8448165d096184431eedec743",
+   "lab_path": "reviewer/l3_run.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/l3v1.py",
+   "sha256": "4363224004472f868646471c59ab1b3d578086c9e43b9e5940db3c699955402f",
+   "lab_path": "reviewer/l3v1.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/prompts_l3.py",
+   "sha256": "924c8ce9d7744e0042f49b9002a39bf65137d9d97cfebac6e8055a1cd756c014",
+   "lab_path": "reviewer/prompts_l3.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/prompts_l3v1.py",
+   "sha256": "73d4cbcc2b09d8bb9d67c6dd2f1618d5dbcea9f84fb1a5d47945b39a0eec69cb",
+   "lab_path": "reviewer/prompts_l3v1.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/tests_l3.py",
+   "sha256": "de24d692b4cf9773b3c2d3d721d6bbe2e52df1f6365fa4d05cbacb218544c9ba",
+   "lab_path": "reviewer/tests_l3.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/tests_l3v1.py",
+   "sha256": "810a43b0e989fefb693ad2b83e3ac278f8ba621da66a1f0552a8db13d453ab41",
+   "lab_path": "reviewer/tests_l3v1.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/judge_step5.py",
+   "sha256": "3b7048992774ae2d3d181c48902da5bf4434738bee340cf8a1d1ad6cfda809fb",
+   "lab_path": "reviewer/judge_step5.py",
+   "state": "published with edits (private paths replaced), so the hash is different"
+  },
+  {
+   "private_path": "mas-exec/fa_verify.py",
+   "sha256": "fb8d297b9d2d0c394866bbf3c694dd0333ad414082137dc5daa188a85897a36a",
+   "lab_path": "reviewer/fa_verify.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/newset_run.py",
+   "sha256": "88f2447152479bce3e7bf577df2f1a8c69b68b95cb45ece5ce5494a5c32410a3",
+   "lab_path": "reviewer/newset_run.py",
+   "state": "published with edits (private paths replaced), so the hash is different"
+  },
+  {
+   "private_path": "mas-exec/newset_analysis.py",
+   "sha256": "7be0dc49fba0c2606d7835a2e010d6444ef8554cc8041456b2dbd6c16e96df1e",
+   "lab_path": "reviewer/newset_analysis.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/fresh_run_v1.py",
+   "sha256": "6d9c83cb0420079985193ab240f7679e84da198ae4a5a63a9c1f6856e3bccd4c",
+   "lab_path": "reviewer/fresh_run_v1.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/run_v4n24.py",
+   "sha256": "4282b4677ad3431e9875951ae285bd2d7149eae36df6aced390456de5c392004",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/tests_v4n24.py",
+   "sha256": "b732c5b73279d430213e8d0b65e09f408156d53ad1fd3b8a6eaf92d0d26f67ed",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/bridge-n24.Dockerfile",
+   "sha256": "f0f9762eaff38c49a16a5936acf7609b5aabc59297fbc00f1646ba6650a9c480",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/fa_tip_prep_n24.sh",
+   "sha256": "5ad708095cebfc20c7c0dc64ff93255a008cc803026d112f3381df9f30022d32",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/n24.py",
+   "sha256": "8ed659476940e80bb3537a37b2f9c98d0831b61b82cf146907309a7a889f4f64",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/n24_dry.py",
+   "sha256": "6e28a51447c87314bacf2483bad9f1493c5e7f115135ff31750e1bcca1e67ade",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/n24_replay.py",
+   "sha256": "b8814ab2b3d0c5b508460c6b7fc3ef6a23ece0e17aeb4dc6fb67b0e29e235bf4",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/n24_report.py",
+   "sha256": "012b1db052be0abeeb41e17245b36d10b15b74544d71a5420ea90a8f6dd7e2fe",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/n24_selftest.py",
+   "sha256": "b54837e42209fce645181c531c960bbc0dca36097fa6eb0df8a6e29863c6f13a",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/n24_testrun.py",
+   "sha256": "c9e474cff3340a209afcb6a13f014d15d2d4804447fdca55abeb44831ba230ac",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/prep_n24.sh",
+   "sha256": "68d567423ace0bd85494356351c8bf82150071c592a442f10a342ce752af54b0",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/runner-n24.Dockerfile",
+   "sha256": "c789e886563426c4a2ebedab6ffdc11b7fc0bbcc2e2d2babcedc1b14a6bd282c",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/site/sitecustomize.py",
+   "sha256": "d29129a9b52246ca5738a2ba4abaeca6f4f9839ba0a4ee3ca337933b4a027ebf",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/runtime-n24/val_queue.sh",
+   "sha256": "aa38cee3314aed1a058558a381bd9b2417bec3591831f1c5dfd22127d68c5114",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/PLAN-V4N24.md",
+   "sha256": "788b0b9d80038d15eda3dc7a7be5641db4e0035ed5c4bc0919aec80d396d2db6",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/v4n24-run/newset-set.json",
+   "sha256": "4c00ae50bf4650608f1926a62585a4c4954498d5acae0304204ff44f9fb1bbab",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/v4n24-run/null-pairs.json",
+   "sha256": "7882f6ed1fa1ce60a7faee8f49490cd41a37e2dbe470d77ee540307da8fa9cff",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset3/SET.json",
+   "sha256": "1aa592125e91fecd5e5d23ac592f6ac5f496f0f161b3c6cb2eb41e55009d529e",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "newset3/prmeta-new.json",
+   "sha256": "ca277655a8974cceb568beaae3f943e47e1f9928380030814a86868b1786a376",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "defect-backtest/data/prmeta.json",
+   "sha256": "39e389e20465ae16c498224f037fe1ff6c1aca7141a775d7d22e5487b0f53a5e",
+   "lab_path": null,
+   "state": "private file, not published"
+  }
+ ],
+ "seed": "20261101-v4n24",
+ "n_prs": 24,
+ "pr_ids": [
+  "20459",
+  "21306",
+  "21437",
+  "21574",
+  "21888",
+  "22095",
+  "23166",
+  "26307",
+  "27992",
+  "28289",
+  "30012",
+  "30738",
+  "31010",
+  "31126",
+  "32407",
+  "32957",
+  "33793",
+  "38012",
+  "40044",
+  "40285",
+  "40625",
+  "40690",
+  "41714",
+  "41974"
+ ],
+ "pr_ids_sha256": "30b9d8c3ec3ded0829ccff0bc25c255be9d627d9f83b2b528af551276de44527",
+ "order_sha256": "ccf5dd3bef4e7b5a179a96a58f6d5aeaefaacb242e8ab42b4208b83cd6069541",
+ "removed": 0,
+ "omitted": "Hashes of private set files in a closed folder are not shown."
+}

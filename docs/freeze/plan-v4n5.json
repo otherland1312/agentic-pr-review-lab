@@ -1,0 +1,16 @@
+{
+ "record": "plan-v4n5",
+ "source_record": null,
+ "source_record_sha256": null,
+ "date": "2026-12-22",
+ "status": "final, not frozen yet",
+ "purpose": "Plan for the v4 reviewer run on set 5. The plan is final. The freeze record comes before the first paid call.",
+ "files": [
+  {
+   "private_path": "mas-exec/PLAN-V4N5.md",
+   "sha256": "31dd2969a9c5abc9d70a390fd986cd5529f81f56bd502259bd99434763992af7",
+   "lab_path": null,
+   "state": "private file, not published"
+  }
+ ]
+}

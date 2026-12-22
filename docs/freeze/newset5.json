@@ -1,0 +1,19 @@
+{
+ "record": "newset5",
+ "source_record": "newset5/FREEZE.json",
+ "source_record_sha256": "8a0964cacf7dd6aea2c0e489a22a6dcd4bfb3c79a3a3b8fdcd97b4581d5ce291",
+ "date": "2026-12-21 23:38:08",
+ "status": "set frozen; reviewer runs not done yet",
+ "purpose": "Freezes set 5 (new n8n bug fixes) after the label check and before any reviewer run. The set is not run yet, so this record gives only the set hash and the PR count.",
+ "files": [
+  {
+   "private_path": "newset5/SET.json",
+   "sha256": "a23222199f62de6947e25b365bcfe145965a52958931ee168ae5d62a698c2a91",
+   "lab_path": null,
+   "state": "private file, not published"
+  }
+ ],
+ "n_prs": 131,
+ "first_freeze_date": "2026-12-21 15:28:54",
+ "omitted": "PR numbers and all other file hashes of set 5 are not shown until the set is run."
+}

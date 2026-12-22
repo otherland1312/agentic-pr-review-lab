@@ -1,0 +1,275 @@
+{
+ "record": "l3v4",
+ "source_record": "mas-exec/FREEZE-L3V4.json",
+ "source_record_sha256": "3ae35e6b9cb8cfe6451cfebc0ead97afd4ca036d89011685c1217bca1317b3e9",
+ "date": "2026-10-31 10:24:12",
+ "status": "frozen",
+ "purpose": "Freezes the l3v4 reviewer code, the seeds, the go/no-go rule and the decision code before the first paid call (the smoke run).",
+ "files": [
+  {
+   "private_path": "2026-10-04-defect-backtest/analysis.py",
+   "sha256": "c616c20b8b0dfa995d69e1e5211633a30714bf5e2c194636accf77257cd967d2",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "2026-10-04-defect-backtest/szz.py",
+   "sha256": "bc29b00fb044cd79d23ffd9131a738d5ab20222aa049da82529463b4f57329b5",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "2026-10-04-showcase-plan/controls-backtest-data/common.py",
+   "sha256": "a20ff3d18a28fcc91e297b09ed0b2f727b4552ad5170aa3ddd97a063ed868d4d",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "checks/bughunt_prep.py",
+   "sha256": "ee2f213f3d2074484beb56600f2ef939a9509eadc997cbb3804ab7a3b51774eb",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "checks/bughunt_prompts.py",
+   "sha256": "1146291b96f28e2e122d6cd944e66be27ce87d1b7e217997082dae67abf69378",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "checks/bughunt_stage2.py",
+   "sha256": "fff39583f8e230551813466341f15f9c88c1e83fe2dee3dffcc3985edcd5e6f8",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "checks/groups.py",
+   "sha256": "33bb02f981edd84d29e235aeda37b6d8fe4681acb5c8a27d6ae05794c6f3c6ec",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "impact-pilot/prep.py",
+   "sha256": "c10492fc8d24950944f744b8228b70e8adc6071e467ec9dde7ce4f9520bac7e5",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "reviewer-eval/evaluate.py",
+   "sha256": "a054c403bf1b33aec2c360e4bbd5e0ac4eace5a5c759d10eb5c99fbd795304af",
+   "lab_path": "reviewer/eval/evaluate.py",
+   "state": "published with edits (private paths replaced), so the hash is different"
+  },
+  {
+   "private_path": "mas-exec/DESIGN-L3V4.md",
+   "sha256": "001fba970aaef9fe8d0bd801855ed510213990d2c2f4fc6a0374a17375013b34",
+   "lab_path": "method/records/DESIGN-L3V4.md",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/fa_oracle.py",
+   "sha256": "6e543b8dde73942c32e0fe5b173cc5c18bb9e2da3b7aee5956fc04ebdf9215ad",
+   "lab_path": "reviewer/fa_oracle.py",
+   "state": "published with edits (private paths replaced), so the hash is different"
+  },
+  {
+   "private_path": "mas-exec/fa_verify.py",
+   "sha256": "fb8d297b9d2d0c394866bbf3c694dd0333ad414082137dc5daa188a85897a36a",
+   "lab_path": "reviewer/fa_verify.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/fresh_run_v4.py",
+   "sha256": "9457c7c5af39715c491ca8cde2348e3e4361654e4bc7b4085bf9d77eb1a34e57",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/judge_l3.py",
+   "sha256": "ff416a89e0b95412bdba0ea7de6f44e0b8379a2c82ec2e8f1d4eff76bae804a9",
+   "lab_path": "reviewer/judge_l3.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/judge_step5.py",
+   "sha256": "3b7048992774ae2d3d181c48902da5bf4434738bee340cf8a1d1ad6cfda809fb",
+   "lab_path": "reviewer/judge_step5.py",
+   "state": "published with edits (private paths replaced), so the hash is different"
+  },
+  {
+   "private_path": "mas-exec/l3_audit.py",
+   "sha256": "6cdad0ff7417ac7ad45f6ae9dae67dad80992e71cce06e03d68006cfa29dc558",
+   "lab_path": "reviewer/l3_audit.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/l3_dossier.py",
+   "sha256": "4a32a573cb5a246e38f811e6aea008b5a7ae4424b8fecb24c7225ba90782cb7b",
+   "lab_path": "reviewer/l3_dossier.py",
+   "state": "published with edits (private paths replaced), so the hash is different"
+  },
+  {
+   "private_path": "mas-exec/l3_run.py",
+   "sha256": "4b0864038fc567785425613026f13e1f5ca0f7a8448165d096184431eedec743",
+   "lab_path": "reviewer/l3_run.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/l3v1.py",
+   "sha256": "4363224004472f868646471c59ab1b3d578086c9e43b9e5940db3c699955402f",
+   "lab_path": "reviewer/l3v1.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/l3v2.py",
+   "sha256": "549a8fbf1e53102a609303ad616e2401b446e244c6fcbeec68b3e9bbf3f77271",
+   "lab_path": "reviewer/archive/l3v2.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/l3v4.py",
+   "sha256": "699c9efa8a50be3b32187a808b085bad55d7e66c90c01af716f4355843b8d2bf",
+   "lab_path": null,
+   "state": "private file, not published"
+  },
+  {
+   "private_path": "mas-exec/newset_analysis.py",
+   "sha256": "7be0dc49fba0c2606d7835a2e010d6444ef8554cc8041456b2dbd6c16e96df1e",
+   "lab_path": "reviewer/newset_analysis.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/newset_run.py",
+   "sha256": "88f2447152479bce3e7bf577df2f1a8c69b68b95cb45ece5ce5494a5c32410a3",
+   "lab_path": "reviewer/newset_run.py",
+   "state": "published with edits (private paths replaced), so the hash is different"
+  },
+  {
+   "private_path": "mas-exec/prep.sh",
+   "sha256": "53ea3434cd425c0d0c76e43eae66f02e359a73ee33fd59e31399fe5590972e89",
+   "lab_path": "reviewer/prep.sh",
+   "state": "published with edits (private paths replaced), so the hash is different"
+  },
+  {
+   "private_path": "mas-exec/prompts.py",
+   "sha256": "61bd0f70a1ed3be1d94b9f90821e5c4924f1894942bb5a4dba17b90fa19b4cac",
+   "lab_path": "reviewer/prompts.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/prompts_fa.py",
+   "sha256": "3ee6fb279307964dbd9129f4cfe07b40365b91832a8e047e77711714dd905944",
+   "lab_path": "reviewer/prompts_fa.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/prompts_l1.py",
+   "sha256": "7cca40e36d526026a5c6c370d16cc1b1d73bdb02f5b123836b7db7b6ca3c7573",
+   "lab_path": "reviewer/prompts_l1.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/prompts_l3.py",
+   "sha256": "924c8ce9d7744e0042f49b9002a39bf65137d9d97cfebac6e8055a1cd756c014",
+   "lab_path": "reviewer/prompts_l3.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/prompts_l3v1.py",
+   "sha256": "73d4cbcc2b09d8bb9d67c6dd2f1618d5dbcea9f84fb1a5d47945b39a0eec69cb",
+   "lab_path": "reviewer/prompts_l3v1.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/prompts_l3v2.py",
+   "sha256": "ea3d12d66235fadcd0516d7002e6a2c0719d301078aa7a249afa9b00e583ad09",
+   "lab_path": "reviewer/archive/prompts_l3v2.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/quota.py",
+   "sha256": "4675b40575b086f35c8df3e49d1c7e6c54f95600a9f0c1aa04543c66c61a3271",
+   "lab_path": "reviewer/quota.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/review/L3V4-ADJ.md",
+   "sha256": "33ea5ee6ef434b91f5ca61db260439d6beb66b9efe412478506628be675dddcb",
+   "lab_path": "method/records/L3V4-ADJ.md",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/run.py",
+   "sha256": "ca0414ea90b931a678ce78fcb2d73d87d8567cce3f40c426fcae3c8a460aa525",
+   "lab_path": "reviewer/run.py",
+   "state": "published with edits (private paths replaced), so the hash is different"
+  },
+  {
+   "private_path": "mas-exec/sandbox.py",
+   "sha256": "32d906375b4be00907dd0f00f536170176fe0987ffe5b36ab625bfe2677cc6ee",
+   "lab_path": "reviewer/sandbox.py",
+   "state": "published with edits (private paths replaced), so the hash is different"
+  },
+  {
+   "private_path": "mas-exec/tests_l3v1.py",
+   "sha256": "810a43b0e989fefb693ad2b83e3ac278f8ba621da66a1f0552a8db13d453ab41",
+   "lab_path": "reviewer/tests_l3v1.py",
+   "state": "published"
+  },
+  {
+   "private_path": "mas-exec/tests_l3v4.py",
+   "sha256": "3ba5221257772d4022672d35293c35b2be3d1dce0e941f1c63b01bb389607eda",
+   "lab_path": null,
+   "state": "private file, not published"
+  }
+ ],
+ "decision_sha256": "0a7f35cd7f14a5dbb6be6b3e835291529dbad339e6d5ec7e5ed70b57fbf5f92c",
+ "decision_const": {
+  "GNG_N": 8,
+  "GNG_RUNS": [
+   2,
+   3
+  ],
+  "GNG_CAP": 100.0,
+  "GNG_SEED": "20261031-l3v4-gonogo",
+  "GNG_NULL_SEED": "20261025-newset2|null",
+  "GNG_MIN_M1": 2,
+  "GNG_MIN_GAP": 2,
+  "N_MAX": 30,
+  "TOTAL_CAP": 940.0,
+  "FUTILITY_N": 15,
+  "DECISION_N_MIN": 20,
+  "G4_MIN_POST": 8,
+  "ALPHA": 0.1,
+  "LIST_SEED": "20261031-l3v4-list",
+  "JUDGE_SEED": "20261031-l3v4-judge",
+  "CLEAN_MAX_EXTRA": 3,
+  "NOT_SHOWN_LINE": "If v7 has no effect, this outcome comes in about 4 of 10 runs (equal rates 5-10 %).",
+  "B_CFG": {
+   "k": 3,
+   "effort": "high",
+   "c2": false,
+   "v2_p2": true,
+   "run_gen_cap": 7.0,
+   "usd_scale": 1.0,
+   "prover_share": 10.0
+  },
+  "MAX_PROVERS_PR": 48
+ },
+ "gonogo": {
+  "prs": [
+   "38283",
+   "40891",
+   "39935",
+   "41398",
+   "39169",
+   "34680",
+   "40520",
+   "38698"
+  ],
+  "prs_sha256": "679f808d4a92082ce453b7f070f345b1cd7d4f852896074b28f46956179d0914",
+  "n_prs": 8,
+  "cap_usd": 100.0
+ },
+ "amendments": 0
+}

@@ -54,7 +54,7 @@ Most fixes do not lead to a usable label. For set 4, 194 fixes gave 34 bug PRs:
 ### How the test stays honest
 
 - **Frozen first:** set, code, judge and plan get a sha256 hash before each scored run. Each new version gets a new
-  set. The hashes prove that files did not change; the freeze dates are our own record.
+  set. The hashes prove that files did not change; the freeze dates are our own record. Public copies of the records and a check script: [docs/freeze](docs/freeze/README.md).
 - **Judge control:** the judge also gets alerts paired with an unrelated bug. It must say "no".
 - **Label check:** model reviewers check each bug label, with planted wrong labels between them. They removed 17 of 51 on set 4.
 - **No overfit by design:** prompt rules must be general bug classes. Tests reject PR numbers and file names in prompts.
