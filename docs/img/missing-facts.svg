@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 450" width="980" height="450" role="img" aria-labelledby="title desc">
-<!-- Source: outside-facts reach check of 22 Dec 2026 (audit repo, idea round 2). One model agent sorted each miss; no human check. Static SVG: no script, no web font. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 360" width="980" height="360" role="img" aria-labelledby="title desc">
+<!-- Source: method/MISSED-BUGS.md (one model agent, no human check). Static SVG: no script, no web font. -->
 <style>
   /* chart style: dataviz palette slots 1-3 (validated all-pairs, light on #ffffff, dark on #0d1117) */
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
@@ -37,41 +37,27 @@
     .in0 { fill: #e6edf3; }
   }
 </style>
-<title id="title">What the reviewer missed, by the fact it needed</title>
-<desc id="desc">Sets 2 and 4, 58 bug PRs. On 37 PRs, none of the first 7 alerts of reviewer v4 named the bug. For 28 of the 37, the fact needed to see the bug was not public: design and wording choices (11), internal rules or product decisions (7), n8n code or deployment facts (4), facts made public only after the merge (3), load (2), and 1 where the source does not state the fact. For 5, the fact was public but hard to find. For 4, a search term in the PR leads to it.</desc>
-<rect class="bg" x="0" y="0" width="980" height="450" rx="12"/>
-<text class="ttl" x="20" y="34">Most missed bugs need facts that are not public</text>
+<title id="title">What the reviewer missed, by the fact a reviewer needed</title>
+<desc id="desc">Sets 2 and 4, 58 bug PRs. On 37 PRs, none of the first 7 alerts of reviewer v4 named the bug. One model agent sorted each miss by the fact a reviewer needed. 18 need intent: a design, wording or product decision that is not written down in public. 3 needed a fact that became public only after the merge. 7 need no outside fact, only reasoning about code, load or deployment. 5 need a public outside fact that is hard to find, and 4 a public fact that a term in the PR leads to.</desc>
+<rect class="bg" x="0" y="0" width="980" height="360" rx="12"/>
+<text class="ttl" x="20" y="34">About half of the missed bugs need intent that is not written down in public</text>
 <text class="sub" x="20" y="56">Sets 2 and 4: on 37 of 58 bug PRs, the first 7 alerts of reviewer v4 did not name the bug.</text>
-<text class="sub" x="20" y="74">Each miss is sorted by the fact that a reviewer needed to see the bug.</text>
-<text class="lbb" x="20" y="118">37 missed PRs</text>
-<rect class="s2" x="200.0" y="100" width="527.7" height="28" rx="4"/>
-<text class="in" x="208.0" y="119">28 not public</text>
-<rect class="s1" x="729.7" y="100" width="92.6" height="28" rx="4"/>
-<text class="in" x="737.7" y="119">5</text>
-<rect class="s3" x="824.3" y="100" width="73.7" height="28" rx="4"/>
-<text class="in" x="832.3" y="119">4</text>
-<path class="lead" d="M769.7,130 V146"/>
-<text class="sm" x="769.7" y="160" text-anchor="middle">public, hard to find</text>
-<path class="lead" d="M860.3,130 V172"/>
-<text class="sm" x="860.3" y="186" text-anchor="middle">public, term in the PR</text>
-<text class="hd" x="20" y="220">The 28 facts that are not public</text>
-<text class="lb" x="20" y="249">Design, layout or wording choice</text>
-<rect class="s2" x="260" y="234" width="206.1" height="20" rx="4"/>
-<text class="val" x="474.1" y="249">11</text>
-<text class="lb" x="20" y="277">Internal rule or product decision</text>
-<rect class="s2" x="260" y="262" width="130.4" height="20" rx="4"/>
-<text class="val" x="398.4" y="277">7</text>
-<text class="lb" x="20" y="305">n8n code or deployment fact</text>
-<rect class="s2" x="260" y="290" width="73.7" height="20" rx="4"/>
-<text class="val" x="341.7" y="305">4</text>
-<text class="lb" x="20" y="333">Made public only after the merge</text>
-<rect class="s2" x="260" y="318" width="54.8" height="20" rx="4"/>
-<text class="val" x="322.8" y="333">3</text>
-<text class="lb" x="20" y="361">Behaviour under load</text>
-<rect class="s2" x="260" y="346" width="35.8" height="20" rx="4"/>
-<text class="val" x="303.8" y="361">2</text>
-<text class="lb" x="20" y="389">Source does not state the fact</text>
-<rect class="s2" x="260" y="374" width="16.9" height="20" rx="4"/>
-<text class="val" x="284.9" y="389">1</text>
-<text class="sm" x="20" y="430">On 8 of the 37 PRs, v4 had the right idea and lost it in a later step. One model agent made the sort; no human checked it.</text>
+<text class="sub" x="20" y="74">A hypothesis: one model agent sorted each miss by the fact that a reviewer needed. No human check.</text>
+<text class="lb" x="20" y="117">Intent: design, wording or product decision</text>
+<text class="sm" x="20" y="133">11 design or wording, 7 product decisions or rules</text>
+<rect class="s2" x="400" y="100" width="438.0" height="24" rx="4"/>
+<text class="val" x="846.0" y="117">18</text>
+<text class="lb" x="20" y="171">A fact made public only after the merge</text>
+<rect class="s2" x="400" y="154" width="71.3" height="24" rx="4"/>
+<text class="val" x="479.3" y="171">3</text>
+<text class="lb" x="20" y="213">No outside fact: code, load or deployment reasoning</text>
+<rect class="s0" x="400" y="196" width="169.1" height="24" rx="4"/>
+<text class="val" x="577.1" y="213">7</text>
+<text class="lb" x="20" y="255">A public outside fact, hard to find</text>
+<rect class="s1" x="400" y="238" width="120.2" height="24" rx="4"/>
+<text class="val" x="528.2" y="255">5</text>
+<text class="lb" x="20" y="297">A public outside fact, a term in the PR leads to it</text>
+<rect class="s3" x="400" y="280" width="95.8" height="24" rx="4"/>
+<text class="val" x="503.8" y="297">4</text>
+<text class="sm" x="20" y="340">On 8 of the 37 PRs, v4 had the right idea and lost it in a later step. All 37 rows: method/MISSED-BUGS.md.</text>
 </svg>

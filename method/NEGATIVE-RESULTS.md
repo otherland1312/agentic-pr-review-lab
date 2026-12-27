@@ -13,11 +13,12 @@ and 3c).
 - v4 cost about 6 times more per PR and wrote about 4 times more alerts.
 - Both missed the same 19 bugs. Details: [RESULTS.md](RESULTS.md), main result.
 
-## 1. The reviewer v3 design overfit: 65 % to 28 %
+## 1. Reviewer v3 dropped from 65 % to 28 % on unseen PRs
 
 - On its design PRs, v3 found the later-fixed bug in 15 of 23 PRs (65 %).
 - On set 1 (39 fresh bug PRs, never used for design), it found 11 of 39 (28 %, CP 95 % 15-45 %).
-- So the design-set number was too high. We report 28 % as the estimate. Each new version now gets a new, unseen set.
+- So the design-set number was too high. We report 28 % as the estimate. Overfit to the design PRs is the likely
+  cause; the two sets can also differ in difficulty and label source. Each new version now gets a new, unseen set.
 - v4 then found 9 of 24 (38 %, 19-59 %) on set 2. The difference to v3 is within noise. So v4 does not show
   that the overfit was repaired.
 
@@ -142,8 +143,8 @@ Only the new alerts went to the frozen judge ($3.89).
   hidden. Result: 2 new hit PRs and no lost hit, but the top 3 changed on 3 PRs that had a top-3 hit. The rule written
   before the check forbids that. **NO-GO.** We do not change the rule after the result.
 - Not tested: a second test attempt when the first test cannot show the bug (about $4 to check).
-- Limit: together, these changes reach at most 3 of the 19 set-4 bugs that both v4 and the plain agent missed. 10 of
-  the 19 had no right idea at all.
+- Limit: together, these changes reach at most 3 of the 19 set-4 bugs that both v4 and the plain agent missed. 16 of
+  the 19 had no right idea in either arm (section 6c).
 
 ## 6c. The plain agent: where it lost bugs, and what the extra agents add (22 December 2026)
 

@@ -136,7 +136,8 @@ Amendments during the run (a higher total cost cap, the label check) are recorde
 Where the 28 misses were lost: no matching idea 25, test gate 1, proof 1, intent check 1.
 So the idea stage is the main loss, not the test stage.
 
-Overfit: on its design PRs, v3 found 15 of 23 (65 %). On set 1 it found 28 %. We report the drop as overfit.
+Overfit: on its design PRs, v3 found 15 of 23 (65 %). On set 1 it found 28 %. We report 28 % as the estimate. Overfit is the likely cause of the drop; the sets can also differ in
+difficulty and label source.
 
 Survivorship: these 39 bugs got through human review and cubic\*. cubic\* named 0 of the 39 (5 partial). This number
 does not measure how many bugs cubic finds, because the set holds only bugs that got through.

@@ -53,7 +53,7 @@
 <!-- figure-style:end -->
 <!-- Source: README.md table "What did not work" (dates, ideas, results, costs at API list price); method/NEGATIVE-RESULTS.md sections 0-3c and 6b. -->
 <title id="title">Reviewer versions and show rules, October to December 2026</title>
-<desc id="desc">Each attempt had a pass rule written before the check. v1 to v2 showed no gain, v3 overfit, v4 was kept but its gain over v3 was within noise. v4 showed no gain over one plain agent. v5 failed, v6, v7 and v8 were NO-GO. Show rule C2 was NO-GO; show rule C1 passed on seen PRs and waits for an unseen set.</desc>
+<desc id="desc">Each attempt had a pass rule written before the check. v1 to v2 showed no gain, v3 dropped on unseen PRs, v4 was kept but its gain over v3 was within noise. v4 showed no gain over one plain agent. v5 failed, v6, v7 and v8 were NO-GO. Show rule C2 was NO-GO; show rule C1 passed on seen PRs and waits for an unseen set.</desc>
 <rect class="bg" x="0" y="0" width="980" height="520" rx="12"/>
 <rect class="grp" x="20" y="16" width="300" height="436" rx="16"/>
 <text class="h1" x="36" y="44">October 2026</text>
@@ -64,7 +64,7 @@
 <text class="t" x="46" y="123">7 vs 4 of 23; interval includes 0; $531</text>
 <rect class="box" x="32" y="142" width="276" height="66" rx="10"/>
 <text class="b" x="46" y="164">Reviewer v3</text>
-<text class="b" x="294" y="164" text-anchor="end">✗ overfit</text>
+<text class="b" x="294" y="164" text-anchor="end">✗ dropped</text>
 <text class="s" x="46" y="182">a test per idea, on the PR and the base</text>
 <text class="t" x="46" y="199">65 % on design PRs, 28 % on set 1</text>
 <rect class="agent" x="32" y="218" width="276" height="66" rx="10"/>

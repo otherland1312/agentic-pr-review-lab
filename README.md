@@ -23,11 +23,6 @@ Colours in the diagrams: blue = AI agent, amber = human, green = automatic step 
 **Main lesson:** a clean test is worth more than more agents. The multi-agent reviewer costs about 6 times more than one
 plain agent, and we could not show that it finds more bugs.
 
-**Main finding:** most bugs that the reviewer missed need facts that are not public: product intent, internal rules and
-how n8n runs in production. On 28 of 37 missed PRs, no public source held the fact. More agents, more effort and new
-pipelines cannot add these facts. The next gain needs the team's own intent, for example the linked Linear ticket.
-[What limits the reviewer](#what-limits-the-reviewer).
-
 ## How the reviewer works
 
 <p align="center">
@@ -103,48 +98,60 @@ All numbers in one table:
 | Reviewer v4, set 2 | 9 of 24 (38 %) | 19-59 % |
 | Reviewer v3, set 1 | 11 of 39 (28 %) | 15-45 % |
 | Judge control on set 4 (alerts with an unrelated bug): "yes" | 0 of 34 (v4), 0 of 28 (plain agent) | |
-| Bug attribution, fixes where the developer named the cause (older than the cutoff; the model recalled about 2 % from memory) | 23 of 24 answers right; no answer on 9 of 33 | 79-100 % |
+| Bug attribution on set 4, before the label check (the labels of the main result) | 32 of 49 answers right (65 %); the label check then removed 17 of 51 labels | 50-78 % |
+| Bug attribution, older fixes where the developer named the cause (older than the cutoff; the model recalled about 2 % from memory) | 23 of 24 answers right; no answer on 9 of 33 | 79-100 % |
 
 - **Hits count all alerts** (about 6 per PR on set 4). A developer sees at most 3. On set 2, some hits were not among these 3.
 - **No difference shown is not "equal".** A true gap of 20 points would show only about half of the time.
 - **v4 wrote about 4 times more alerts** than the plain agent. This can favour v4.
+- **A fault of our sandbox audit worked against the plain agent.** The audit read a `-p` option of the TypeScript
+  compiler as a forbidden download option. It voided both plain-agent runs on 2 PRs. On one of them (41648), the plain
+  agent had the right idea at alert 2, and v4 had a hit. Without the fault, the result could be 14 against 12 (p = 0.63).
+  The set stays as scored. Details: [NEGATIVE-RESULTS.md, section 6c](method/NEGATIVE-RESULTS.md).
+- **The label check is not perfect.** It removed 8 of 10 planted wrong labels, so some wrong labels can remain in set 4.
 - **Set 3** has only 8 PRs and a label check that was not valid, so it is only in the [full results](method/RESULTS.md).
 - **Cost on set 4, per PR, at API list price:** v4 $7.60, plain agent $1.21. All runs used a Claude subscription, so
   these are list-price values of the tokens, not money paid.
 
 ## What limits the reviewer
 
+This section is a hypothesis from one model agent, not a measured result.
+
 <p align="center">
-<img src="docs/img/missing-facts.svg" width="900" alt="Sets 2 and 4, 58 bug PRs. On 37 PRs, none of the first 7 alerts of reviewer v4 named the bug. For 28 of the 37, the fact needed to see the bug was not public: design and wording choices (11), internal rules or product decisions (7), n8n code or deployment facts (4), facts made public only after the merge (3), load (2), and 1 where the source does not state the fact. For 5, the fact was public but hard to find. For 4, a search term in the PR leads to it.">
+<img src="docs/img/missing-facts.svg" width="900" alt="Sets 2 and 4, 58 bug PRs. On 37 PRs, none of the first 7 alerts of reviewer v4 named the bug. One model agent sorted each miss by the fact a reviewer needed. 18 need intent: a design, wording or product decision that is not written down in public. 3 needed a fact that became public only after the merge. 7 need no outside fact, only reasoning about code, load or deployment. 5 need a public outside fact that is hard to find, and 4 a public fact that a term in the PR leads to.">
 </p>
 
-For each missed PR, we read the later fix and asked: which fact did a reviewer need to see the bug, and was that fact
-public before the PR merged? Examples of facts that were not public:
+For each missed PR, the agent read the later fix and asked: which fact did a reviewer need to see the bug, and was that
+fact public before the PR merged? Examples of intent that is not written down in public:
 
 - The project dropdown must follow the agent that the user picked (a design choice).
 - The usage limit must follow the billing rule (a product decision).
-- n8n Cloud does not set `N8N_HOST` (a deployment fact).
 
-The reviewer already reads all public context of a PR: the diff, the code around it, the PR text and the history. We
-checked other public sources, and none of them fills the gap:
+Public outside facts (docs of APIs, libraries and services) could help on at most 9 of the 37. We checked other public
+sources, and none of them holds the missing intent:
 
 | Source | What we found |
 |---|---|
 | Human review comments made before the merge | On 40 of 58 PRs. They give a useful hint on 1 of the 37 misses, and it is weak |
 | Public GitHub issues that the PR closes | Only about 4 % of n8n PRs close one |
 | Docs and rules that the repo writes down | Reviewer v8 used them: 0 of 8 |
-| Outside docs (APIs, libraries, services) | Could help on at most 9 of 37; about 1 to 2 PRs expected |
 | An idea round: 16 agents, papers, forums, 5 new pipelines, other models and effort | No idea reached our bar for a strong idea (3 more hit PRs). Even a perfect choice from v4's own ideas reaches about 30 of 58, against 21 today |
 
-What could fill the gap is the intent that the team writes down before the code: Linear tickets, internal discussion
-and design decisions. About 87 % of n8n PRs link a Linear ticket, and these are private. The live workflow can already
-add a linked ticket to the reviewer's input ([how](n8n-workflows/AGENT-PR-CHECK-MAS.md#optional-ticket-context-v4-only)).
-With access to the tickets, this is the first experiment we would run.
+If the hypothesis holds, the next gain needs the intent that the team writes down before the code: Linear tickets,
+internal discussion and design decisions. About 87 % of n8n PRs link a Linear ticket, and these are private. The live
+workflow can already add a linked ticket to the reviewer's input
+([how](n8n-workflows/AGENT-PR-CHECK-MAS.md#optional-ticket-context-v4-only)). With access to the tickets, this is the
+first experiment we would run.
 
-Limits of this check: one model agent sorted the misses, after the results were known, and no human checked the sort.
-On 8 of the 37 PRs, v4 had the right idea and lost it in a later step, so not every miss is a missing fact. All 58 PRs
-were used for design. The counts are at the first 7 alerts per PR (21 hit PRs); the results table above counts all
-alerts (23).
+Limits:
+- One model agent made the sort, after the results were known. No second grader and no human checked it.
+- On 8 of the 37 PRs, v4 had the right idea and lost it in a later step, so not every miss is a missing fact.
+- An earlier analysis of 11 set-2 misses asked another question (where is the information?) and pointed to code in the
+  repo ([RESULTS.md section 5](method/RESULTS.md#5-ceiling-analysis-of-set-2-misses-internal-triage-not-a-result)).
+- All 58 PRs were used for design. The counts are at the first 7 alerts per PR (21 hit PRs). The results table counts
+  all alerts (23).
+
+All 37 PRs, one line each: [MISSED-BUGS.md](method/MISSED-BUGS.md).
 
 ## Risk check
 
@@ -165,7 +172,7 @@ Details: [RESULTS.md, section 11](method/RESULTS.md#11-risk-step-does-a-model-ti
 ## What did not work
 
 <p align="center">
-<img src="docs/img/version-timeline.svg" width="900" alt="Each attempt had a pass rule written before the check. v1 to v2 showed no gain, v3 overfit, v4 was kept but its gain over v3 was within noise. v4 showed no gain over one plain agent. v5 failed, v6, v7 and v8 were NO-GO. Show rule C2 was NO-GO; show rule C1 passed on seen PRs and waits for an unseen set.">
+<img src="docs/img/version-timeline.svg" width="900" alt="Each attempt had a pass rule written before the check. v1 to v2 showed no gain, v3 dropped on unseen PRs, v4 was kept but its gain over v3 was within noise. v4 showed no gain over one plain agent. v5 failed, v6, v7 and v8 were NO-GO. Show rule C2 was NO-GO; show rule C1 passed on seen PRs and waits for an unseen set.">
 </p>
 
 Each attempt had a pass rule that we wrote down before the check. Most checks used PRs that we had already seen. Such a check can stop a change, but it cannot prove one. Details and records: [NEGATIVE-RESULTS.md](method/NEGATIVE-RESULTS.md).
@@ -173,7 +180,7 @@ Each attempt had a pass rule that we wrote down before the check. Most checks us
 | Date | Attempt | Idea | Result | Cost |
 |---|---|---|---|---|
 | Oct 2026 | Reviewer v1 → v2 | better prompts for the first multi-agent reviewer | 7 of 23 against 4 of 23; the interval includes 0. The refuter step dropped right ideas: before it, both had the bug on 9 of 23 | $531 (both arms) |
-| Oct 2026 | Reviewer v3 | a test per idea, run on the PR and on the base | design PRs 65 %, unseen set 1 only 28 %: the design overfit | |
+| Oct 2026 | Reviewer v3 | a test per idea, run on the PR and on the base | design PRs 65 %, unseen set 1 only 28 %. Overfit to the design PRs is the likely cause; the sets can also differ in difficulty | |
 | Oct 2026 | Reviewer v4 | v3 plus bug-class spread and two new lenses | 38 % on set 2 against 28 % for v3: within noise | |
 | Nov 2026 | Reviewer v4 against one plain agent | is the multi-agent pipeline worth it? | 14 against 11 of 34, p = 0.375: no difference shown, at 6 times the cost per PR | $311 (both arms, with judge) |
 | Nov 2026 | Reviewer v5 | maximum effort plus caller and callee code | 0 of 4 against 0 of 4: FAIL | $75 |
@@ -188,7 +195,7 @@ Each attempt had a pass rule that we wrote down before the check. Most checks us
 | Dec 2026 | Idea round | 16 agents read papers and forums and designed new pipelines: can any change give 3 more hit PRs on sets 2 and 4? | best idea about 0.08 chance by the agents' own estimate: no strong idea ([why](#what-limits-the-reviewer)) | no reviewer runs |
 | Dec 2026 | Model risk tier | how many people must approve a PR | worse than PR size on 73 bug PRs: hint only | |
 
-What we learned: most misses need knowledge that the diff and the code do not show, such as product intent, conventions and outside systems ([details](#what-limits-the-reviewer)). More effort, more agents and more runs did not find them. Where v4 had the right idea and still missed, the loss was in a code step after the idea (a test gate, a test that cannot show the bug, the show rules), not in a model verdict.
+What we learned: many misses need knowledge that the diff and the code do not show, such as product intent, conventions and outside systems ([details](#what-limits-the-reviewer)). More effort, more agents and more runs did not find them. Where v4 had the right idea and still missed, the loss was in a code step after the idea (a test gate, a test that cannot show the bug, the show rules), not in a model verdict.
 
 ## Limits
 
@@ -205,9 +212,8 @@ What we learned: most misses need knowledge that the diff and the code do not sh
 ## Next
 
 1. Human rating of the hits and of the alerts on PRs without a known bug.
-2. Sort the 19 set 4 bugs that both arms missed: was there no idea, or was it lost later?
-3. With a team: a pilot on open PRs. First measure: the share of comments that developers act on.
-4. Ticket context. Most misses need product intent ([why](#what-limits-the-reviewer)), and the ticket often states it. The live workflow can now add the
+2. With a team: a pilot on open PRs. First measure: the share of comments that developers act on.
+3. Ticket context. Many misses may need product intent ([why](#what-limits-the-reviewer)), and the ticket often states it. The live workflow can now add the
    linked ticket to the reviewer's input ([how](n8n-workflows/AGENT-PR-CHECK-MAS.md#optional-ticket-context-v4-only)).
    We could not measure it: about 87 % of n8n PRs link a private Linear ticket, and we have no access. Only about 4 % close a
    public GitHub issue. One live run (PR #46667) checked that the input works. With access to the tickets, this is the
