@@ -158,12 +158,13 @@ class GatesL3v1(unittest.TestCase):
             r = self.V.review("7", go=True)
         self.assertEqual(r["status"], "refused")
         self.assertIn("cap", r["error"])
-        a, b, L = self.fake(gate=(False, "W 0.80 >= 0.78 (owner rule)", {}))
+        a, b, L = self.fake(gate=(False, "W 0.80 >= 0.78 (usage guard)", {}))
         with a, b:
             r = self.V.review("7", go=True)
-        self.assertEqual((r["status"], r["error"]), ("refused", "W 0.80 >= 0.78 (owner rule)"))
+        self.assertEqual((r["status"], r["error"]), ("refused", "W 0.80 >= 0.78 (usage guard)"))
         L.safe_review.assert_not_called()
 
+    @unittest.skipUnless(os.environ.get("PROJECT_ROOT"), "needs private modules under PROJECT_ROOT (docs/RUN.md)")
     def test_cap_value_is_l3v1_cap_plus_pair_reserve(self):
         code = "import l3v1, l3_run as L; print(L.CAP_PR, L.DUP_RESERVE, L.W_STOP, L.VERSION)"
         env = {k: v for k, v in os.environ.items() if not k.startswith("ANTHROPIC_")}

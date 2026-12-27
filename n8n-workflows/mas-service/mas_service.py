@@ -20,7 +20,9 @@ import json, os, re, socketserver, subprocess, sys, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__)) + '/'
-MAS = os.environ.get('PROJECT_ROOT', '<PROJECT_ROOT>') + '/research/2026-10-04-phase2/v3/mas-exec/'
+# Full stack: the private layout under PROJECT_ROOT. Repo alone (stub mode and tests): reviewer/ of this repo.
+MAS = (os.environ['PROJECT_ROOT'] + '/research/2026-10-04-phase2/v3/mas-exec/' if os.environ.get('PROJECT_ROOT')
+       else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'reviewer') + '/')
 RUNNER = MAS + 'prcheck_run.py'
 JOBS = HERE + 'jobs/'
 DONE = ('done', 'dry-done', 'skipped', 'failed', 'refused', 'stopped')

@@ -392,7 +392,7 @@ def quota_now():
     if not fresh and OPS['w_now'] is None:
         return None, f'quota reading too old ({None if age is None else int(age)} s); give --w-now (and --h-now) from /usage'
     out = dict(q) if q else {'status': 'allowed', 'W': 0.0, 'H': 0.0}
-    if not fresh or out.get('status') == 'allowed_warning':   # owner rule 2026-10-14: warning is not a block; W stops apply
+    if not fresh or out.get('status') == 'allowed_warning':   # a provider warning is not a block; W stops apply
         out['status'] = 'allowed'
     if OPS['w_now'] is not None:
         out['W'] = max(OPS['w_now'], out.get('W') or 0) if fresh else OPS['w_now']

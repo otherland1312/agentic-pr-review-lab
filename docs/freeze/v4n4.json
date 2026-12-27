@@ -165,26 +165,26 @@
   {
    "private_path": "mas-exec/run_v4n4.py",
    "sha256": "dd7de89ffc647802c5fc34d068f8495418b4e73c0f7fd7f55c314d484d1d8d13",
-   "lab_path": null,
-   "state": "private file, not published"
+   "lab_path": "reviewer/run_v4n4.py",
+   "state": "published with edits (private paths replaced), so the hash is different"
   },
   {
    "private_path": "mas-exec/tests_v4n4.py",
    "sha256": "7e64603390fb9c3b3ee7a6a4a9080f0ee0379c6d42ecb413d4cc29e961058a0f",
-   "lab_path": null,
-   "state": "private file, not published"
+   "lab_path": "reviewer/tests_v4n4.py",
+   "state": "published"
   },
   {
    "private_path": "mas-exec/base1.py",
    "sha256": "d96fb92a5a8304db5740a881291e7acb78ac13be5b04d800e9f1ba94ec558f88",
-   "lab_path": null,
-   "state": "private file, not published"
+   "lab_path": "reviewer/base1.py",
+   "state": "published"
   },
   {
    "private_path": "mas-exec/tests_base1.py",
    "sha256": "81c355eac24370168f37b7c3658441ae4dc061a568f546466574709c5baf34fb",
-   "lab_path": null,
-   "state": "private file, not published"
+   "lab_path": "reviewer/tests_base1.py",
+   "state": "published"
   },
   {
    "private_path": "mas-exec/run_v4n4_null2.py",
@@ -201,8 +201,8 @@
   {
    "private_path": "mas-exec/PLAN-V4N4.md",
    "sha256": "a8f637a2c116459b6764336f281e96ea49d65d78dce8d984a4a3cb1267a47025",
-   "lab_path": null,
-   "state": "private file, not published"
+   "lab_path": "method/records/PLAN-V4N4.md",
+   "state": "published"
   },
   {
    "private_path": "mas-exec/v4n4-run/newset-set.json",

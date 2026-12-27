@@ -10,7 +10,7 @@ It imports run.py unchanged and patches it at runtime only (same pattern as run_
   R.MAX_REFUTE 16, R.PR_CAP_USD 40  ($40 cap per PR, reserve-based as in run.py; agent budgets as evaluated: $6 each)
   R.E.run_job                       dedup: refused after QUOTA_STOP or above the cap ($2 reserve); its cost is stored as agents/dedup-*.json
   R.v1b_candidates                  None
-Quota gate (owner rule): no new work at W >= 0.88 before Thu 15 Oct 19:00, W >= 0.78 after it. W = max(newest reading W,
+Usage guard (stops before the subscription's weekly limit): no new work at W >= 0.88 before 15 Oct 19:00, W >= 0.78 after it. W = max(newest reading W,
 operator W) until that reading's W_resetsAt (an operator W never lowers W); a reading older than 30 min needs an operator W.
 During a run, a guard thread sets R.QUOTA_STOP when W reaches the limit. No ANTHROPIC_* key, token or base URL may be set.
 Commands (PAID only with --go; without --go everything is $0: GitHub GET, git fetch, local prep, S0 tests, plan):
@@ -91,12 +91,12 @@ def gate(w_now=None, running=False, now=None):
             'W_resetsAt': reset, 'operator_W': w_now, 'limit_W': lim}
     if not fresh and w_now is None and not (running and q):
         return False, f'quota reading too old ({age} s > {Q_MAX_AGE} s); give operatorW from /usage', info
-    if (fresh or running) and q and q.get('status') not in ('allowed', 'allowed_warning'):   # allowed_warning: owner-approved 2026-10-14
+    if (fresh or running) and q and q.get('status') not in ('allowed', 'allowed_warning'):   # allowed_warning: a provider warning, not a block
         return False, f"quota status {q.get('status')}", info
     w = max((q.get('W') or 0) if known else 0, w_now or 0)   # F1: an operator W never lowers a known W
     info['W'] = w
     if w >= lim:
-        return False, f'W {w:.2f} >= {lim} (owner rule)', info
+        return False, f'W {w:.2f} >= {lim} (usage guard)', info
     return True, f'W {w:.2f} < {lim}', info
 
 
@@ -576,4 +576,6 @@ def main(a):
 
 
 if __name__ == '__main__':
+    if '<PROJECT_ROOT>' in ROOT:
+        sys.exit('Set PROJECT_ROOT to the full stack layout (docs/RUN.md). This repo alone cannot prepare or run a review.')
     sys.exit(main(sys.argv[1:]))

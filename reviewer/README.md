@@ -18,6 +18,7 @@ Most runners need the research folders that are not in this repo (see [../docs/R
 | `judge_l3.py`, `judge_step5.py` | frozen hit judge | v3, v4 | current |
 | `newset_run.py`, `fresh_run.py`, `fresh_run_v1.py`, `newset_analysis.py` | set runs and analysis: set 1 (v3), set 2 (v4) | v3, v4 | measured |
 | `tests_l3.py`, `tests_l3v1.py` | unit tests and overfit checks of the prompt text | v3, v4 | current |
+| `base1.py`, `run_v4n4.py`, `tests_base1.py`, `tests_v4n4.py` | the plain-agent baseline (one Opus agent, same sandbox and trees) and the set-4 driver for both arms. Plan: [PLAN-V4N4.md](../method/records/PLAN-V4N4.md). Not the older `single_agent.py` | base1, v4 | measured (set 4) |
 | `quota.py` | reads weekly-limit use from transcripts | all | current |
 | `ceiling/ceiling.py` | ceiling analysis of set-2 misses | - | measured |
 | `archive/l3v2.py`, `archive/prompts_l3v2.py`, `archive/fresh_run_v2.py`, `archive/tests_l3v2.py` | repeated idea runs, effort max, caller and callee context | v5 (l3.2) | history: failed idea check |

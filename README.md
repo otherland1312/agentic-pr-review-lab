@@ -2,6 +2,9 @@
 
 **Agents that check n8n pull requests, and a test bench that shows if they really help.**
 
+**Result so far:** on 34 unseen bug PRs, one plain agent named the bug about as often as our multi-agent reviewer (11
+against 14 PRs, no difference shown), at about one sixth of the cost. A model judged the hits; no human has checked them yet.
+
 [n8n-io/n8n](https://github.com/n8n-io/n8n) is the test subject: a real monorepo with many merged PRs each day. This lab
 has n8n workflows around its PRs, a sandbox for the agents, and a benchmark made from bugs that got through review.
 
@@ -57,7 +60,8 @@ Most fixes do not lead to a usable label. For set 4, 194 fixes gave 34 bug PRs:
   set. The hashes prove that files did not change; the freeze dates are our own record. Public copies of the records and a check script: [docs/freeze](docs/freeze/README.md).
 - **Judge control:** the judge also gets alerts paired with an unrelated bug. It must say "no".
 - **Label check:** model reviewers check each bug label, with planted wrong labels between them. They removed 17 of 51 on set 4.
-- **No overfit by design:** prompt rules must be general bug classes. Tests reject PR numbers and file names in prompts.
+- **Against overfit:** prompt rules must be general bug classes. A test rejects PR numbers and file names in prompts (it runs only
+  in the full stack). This catches copied cases, not every overfit.
 - **Failures stay visible:** reviewer v3 found 65 % on PRs that we used for design, and 28 % on unseen PRs. This and other failures are in
   [NEGATIVE-RESULTS.md](method/NEGATIVE-RESULTS.md).
 

@@ -16,7 +16,9 @@ import unittest
 from test_agent_pr_check import CI, FILES, PR, SEL
 from test_code_nodes import HERE
 
-MAS_EXEC = os.environ.get("PROJECT_ROOT", "<PROJECT_ROOT>") + "/research/2026-10-04-phase2/v3/mas-exec"
+# Full stack: the private layout under PROJECT_ROOT. Repo alone: the copies in reviewer/ of this repo.
+MAS_EXEC = (os.environ["PROJECT_ROOT"] + "/research/2026-10-04-phase2/v3/mas-exec" if os.environ.get("PROJECT_ROOT")
+            else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "reviewer"))
 MARK = 'lines += ["### Model claims'
 
 
@@ -100,8 +102,8 @@ class EvidenceMas(unittest.TestCase):
         self.assertFalse(out["summary"]["masAnswered"])
 
     def test_no_mas_answer(self):
-        out = evidence(item(mas={"status": "not started", "error": "W 0.80 >= 0.78 (owner rule)"}))
-        self.assertIn("No review result: **not started** (W 0.80 >= 0.78 (owner rule))", out["comment_md"])
+        out = evidence(item(mas={"status": "not started", "error": "W 0.80 >= 0.78 (usage guard)"}))
+        self.assertIn("No review result: **not started** (W 0.80 >= 0.78 (usage guard))", out["comment_md"])
         self.assertIn("- Cost: no paid model call", out["comment_md"])
         self.assertFalse(out["summary"]["masAnswered"])
         out = evidence(item(mas={"status": "dry-done", "alerts": [], "plan": {"hunks": 2, "lenses": ["GEN-1", "L-logic"]}},
@@ -157,7 +159,7 @@ class Gate(unittest.TestCase):
                 os.environ["ANTHROPIC_API_KEY"] = old
         self.P.env_check()
 
-    def test_owner_rule_before_and_after_19(self):
+    def test_usage_guard_before_and_after_switch(self):
         self.reading(self.P.W_AFTER + 0.05, 60, now=self.P.SWITCH)
         self.assertTrue(self.P.gate(None, now=self.P.SWITCH - 10)[0])
         self.assertFalse(self.P.gate(None, now=self.P.SWITCH + 10)[0])

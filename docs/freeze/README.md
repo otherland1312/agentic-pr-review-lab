@@ -43,7 +43,7 @@ The public copies do not contain host paths, user names, credentials, or the nam
 | [v4n24](v4n24.json) | 2026-11-12 10:40 | frozen | v4 reviewer run on Node 24: code, plan, 24 PRs, order and seed | 34 | 11 | 3 |
 | [l3v5-prereg](l3v5-prereg.json) | 2026-11-12 20:38 | frozen | l3v5 test (knowledge base for the reviewer): code, design, prompt texts, decision rule and seeds | 9 | 2 | 0 |
 | [newset4](newset4.json) | 2026-11-12 21:38 | frozen | Set 4 build code, plan and inputs; amendments add the set hashes (34 bug PRs) | 26 | 6 | 1 |
-| [v4n4](v4n4.json) | 2026-11-17 09:26 | frozen | v4 and base1 reviewer runs on set 4: code, plan, 34 PRs, order and seed | 38 | 11 | 3 |
+| [v4n4](v4n4.json) | 2026-11-17 09:26 | frozen | v4 and base1 reviewer runs on set 4: code, plan, 34 PRs, order and seed | 38 | 15 | 4 |
 | [newset5](newset5.json) | 2026-12-21 23:38 | set frozen, not run yet | Set 5: hash of `SET.json` and PR count (131) only | 1 | 0 | 0 |
 | [plan-v4n5](plan-v4n5.json) | 2026-12-22 | final, not frozen yet | Plan for the v4 run on set 5; hash of the final plan text | 1 | 0 | 0 |
 
@@ -55,4 +55,4 @@ The "Files" column counts the main file rows of each record. The newset4 record 
 python3 docs/freeze/verify.py
 ```
 
-The script uses only the Python standard library. It prints one line for each published file and a total. Result at the time of writing: 47 match, 0 mismatch.
+The script uses only the Python standard library. It prints one line for each published file and a total. Result at the time of writing: 51 match, 0 mismatch.

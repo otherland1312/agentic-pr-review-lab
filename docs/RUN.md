@@ -2,7 +2,10 @@
 
 ## Tests ($0)
 
-From this repo alone: `cd n8n-workflows/code && python3 -m unittest -q test_agent_pr_check test_agent_pr_risk test_bug_attribution`.
+From this repo alone: `python3 run_tests.py`. It needs Python 3 and no packages. CI runs it on each push.
+
+Modules that need private code or data (the reviewer core tests `tests_l3`, `tests_l3v1`, the attribution tests and
+the attribution service) report `SKIPPED` with the reason. They run only in the full stack (below).
 
 ## Full stack
 
@@ -19,5 +22,6 @@ n8n workflows (the `build_*.py` scripts write the workflow JSON again; the JSON 
 3. On the host: `python3 mas-service/mas_service.py --allow-paid` (without the flag, each job is a $0 dry run).
 4. `curl -X POST localhost:5678/webhook/agent-pr-check-mas -H 'content-type: application/json' -d '{"pr": 48273}'` (reviewer v4 is the default)
 
-Without n8n: `python3 reviewer/prcheck_run.py review <pr> --reviewer l3.1` (the code name of v4) gives a $0 plan; `--go` makes a paid run
+Without n8n, in the full stack: `python3 reviewer/prcheck_run.py review <pr> --reviewer l3.1` (the code name of v4) gives a $0 plan
+(without `PROJECT_ROOT` it stops at once); `--go` makes a paid run
 (cap $14 per PR at API list price).
