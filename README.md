@@ -105,6 +105,9 @@ All numbers in one table:
 | Bug attribution on set 4, before the label check (the labels of the main result) | 32 of 49 answers right (65 %); the label check then removed 17 of 51 labels | 50-78 % |
 | Bug attribution, older fixes where the developer named the cause (older than the cutoff; the model recalled about 2 % from memory) | 23 of 24 answers right; no answer on 9 of 33 | 79-100 % |
 
+- **Set 4 per PR:** [method/data/set4-rows.csv](method/data/set4-rows.csv) has one row for each PR.
+  `python3 method/recompute_set4.py` recomputes the set 4 rows of this table from it ($0). One hit, step by step:
+  [WORKED-EXAMPLE.md](method/WORKED-EXAMPLE.md).
 - **Hits count all alerts** (about 6 per PR on set 4). A developer sees at most 3. On set 2, some hits were not among these 3.
 - **No difference shown is not "equal".** A true gap of 20 points would show only about half of the time.
 - **v4 wrote about 4 times more alerts** than the plain agent. This can favour v4.

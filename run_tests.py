@@ -19,6 +19,7 @@ MODULES = [
     ("reviewer", "tests_l3"),
     ("reviewer", "tests_l3v1"),
     ("attribution", "test_v4"),
+    ("method", "test_set4_rows"),
 ]
 # These need private modules or data. Without PROJECT_ROOT they are reported as SKIPPED and not run.
 # (They stay unchanged here, so their hashes match the freeze records.)
