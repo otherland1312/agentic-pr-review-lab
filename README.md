@@ -2,8 +2,10 @@
 
 **Agents that check n8n pull requests, and a test bench that shows if they really help.**
 
-**Result so far:** on 34 unseen bug PRs, one plain agent named the bug about as often as our multi-agent reviewer (11
-against 14 PRs, no difference shown), at about one sixth of the cost. A model judged the hits; no human has checked them yet.
+**Result so far:** 34 unseen PRs, each with a bug that got through code review and was fixed later. Our multi-agent
+reviewer named the bug at the merge commit on 14 (41 %), one plain agent on 11 (32 %). The test is too small to show a
+difference in either direction (p = 0.375). The plain agent costs about one sixth as much. A model judged the hits; no
+human has checked them yet.
 
 [n8n-io/n8n](https://github.com/n8n-io/n8n) is the test subject: a real monorepo with many merged PRs each day. This lab
 has n8n workflows around its PRs, a sandbox for the agents, and a benchmark made from bugs that got through review.
