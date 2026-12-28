@@ -1,6 +1,6 @@
 # Missed bugs of sets 2 and 4, by the fact a reviewer needed
 
-This is the data behind the section "What limits the reviewer" in the README.
+This is the data behind the page [What limits the reviewer](WHAT-LIMITS-THE-REVIEWER.md).
 
 - **Items:** the 37 of 58 bug PRs in sets 2 and 4 where none of the first 7 alerts of reviewer v4 named the bug.
 - **Question:** which fact did a reviewer need to see the bug, and was that fact public before the PR merged?

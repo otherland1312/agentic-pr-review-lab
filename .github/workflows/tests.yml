@@ -1,16 +1,42 @@
-name: tests
+name: Tests
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_call:      # a release runs them too
 permissions:
   contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  tests:
+  checks:
+    name: Quick checks
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
-          python-version: "3.12"
-      - name: Run the tests that need only this repo
+          python-version: "3.14"
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+      - run: python3 tools/check.py
+  tests:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Tests that need only this repo
         run: python3 run_tests.py
+      - name: The main result from its rows
+        run: python3 method/recompute_set4.py

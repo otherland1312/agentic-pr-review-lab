@@ -1,0 +1,22 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: The tag is the newest version in the list of changes, and its text makes the notes
+        run: python3 tools/notes.py "$GITHUB_REF_NAME" > notes.md && cat notes.md
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "Agentic PR review lab ${GITHUB_REF_NAME#v}" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -91,6 +91,12 @@ Smaller groups of v4 (run v4n24, 12 Nov 2026), for description only. Each has fe
 
 One more PR of these groups could not be built, so it did not run.
 
+Hits and cost of all scored sets. The sets are never pooled:
+
+<p align="center">
+<img src="../docs/img/hits-and-cost-usd.svg" width="900" alt="Bugs named and cost per PR. Reviewer v4: 14 of 34 on set 4 at $7.60, and 9 of 24 on set 2 at $8.27. One plain agent: 11 of 34 on set 4 at $1.21. Reviewer v3: 11 of 39 on set 1 at $6.17.">
+</p>
+
 ## 1. Reviewer v4 (current) on set 2 (pre-registered)
 
 Set: 24 bug PRs, merged 22 Jul - 20 Oct 2026. The reviewer, judge and analysis were frozen by hash before the run.

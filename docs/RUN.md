@@ -2,10 +2,16 @@
 
 ## Tests ($0)
 
-From this repo alone: `python3 run_tests.py`. It needs Python 3 and no packages. CI runs it on each push.
+From this repo alone: `python3 run_tests.py`. It needs Python 3.10 or newer and no packages. `python3 tools/check.py`
+checks links, file formats, the README numbers and the frozen hashes. CI runs both on each push.
 
 Modules that need private code or data (the reviewer core tests `tests_l3`, `tests_l3v1`, the attribution tests and
 the attribution service) report `SKIPPED` with the reason. They run only in the full stack (below).
+
+## Release
+
+Write the new version at the top of [CHANGES.md](../CHANGES.md), push, and wait until the tests pass on `main`. Then push
+the tag, for example `v0.2.0`. CI runs the tests again and makes the release with the text from the list of changes.
 
 ## Full stack
 
