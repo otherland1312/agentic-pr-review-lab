@@ -1,4 +1,4 @@
-# Records: design notes and pre-registrations
+# Records: design notes and plans
 
 These files are working records. They keep internal code names and the history of each decision. The results are in
 [../RESULTS.md](../RESULTS.md) and [../NEGATIVE-RESULTS.md](../NEGATIVE-RESULTS.md). Files marked "frozen" were fixed
@@ -6,7 +6,7 @@ before their run and are not edited here.
 
 | File | What it is |
 |---|---|
-| [STEP5-PREREG.md](STEP5-PREREG.md) | Pre-registration of step 5 (reviewer v1, v2 and a single agent). Frozen. |
+| [STEP5-PREREG.md](STEP5-PREREG.md) | Plan of step 5 (reviewer v1, v2 and a single agent), fixed before the run. Frozen. |
 | [F2-DEVIATIONS.md](F2-DEVIATIONS.md) | Operator changes after the step-5 freeze, with date and reason. |
 | [DESIGN-L3V1.md](DESIGN-L3V1.md) | Design of reviewer v4 (code name l3.1), the current reviewer. |
 | [L3V1-CLEAN-TEXT.md](L3V1-CLEAN-TEXT.md) | The 10 bug classes and two lens texts of reviewer v4, written without data access. |

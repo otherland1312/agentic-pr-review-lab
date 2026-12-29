@@ -1,7 +1,12 @@
 # Bug attribution
 
 Code that traces a bug fix back to the PR that caused the bug. The test bench uses it to make the bug labels of each set.
-The [README](../README.md#how-the-test-bench-works) shows how the labels are made and checked.
+The [README](../README.md#how-it-works) shows how the labels are made and checked. Most fixes do not give a usable
+label. For set 4, 194 fixes gave 34 bug PRs:
+
+<p align="center">
+<img src="../docs/img/set4-funnel.svg" width="900" alt="How set 4 was made: 194 fixes, 76 with a cause PR, 51 labels in the label check, 34 bug PRs kept. The label reviewers rejected 8 of 10 planted wrong labels.">
+</p>
 
 | File | What it does |
 |---|---|

@@ -1,26 +1,27 @@
 # Experiments
 
-Every experiment of the lab, the failed ones too, newest first. Each card gives the question, the rule that we fixed
-before the run, the result, the cost and what we learned. The words set 4, hit, K, plain agent, arm, null control and
-seen data are explained in the [README](../README.md#words-used-here).
+Every experiment of the lab, the failed ones too, newest first. Each card gives the question, the rule fixed before
+the run, the result, the cost and the lesson. Terms (set 4, hit, K, plain agent, arm, null control, seen data):
+[README](../README.md).
 
 How to read the numbers:
 
-- Set 4 has only bugs that got through review and were found later (survivorship). A hit is a bug that the review
-  process missed and the reviewer named.
-- Cost is the reviewer run at API list price in USD, without the judge.
-- p is the two-sided exact McNemar test on the paired PRs. With 34 PRs, a gap of 2 or 3 bugs is noise. Most cards
-  make several comparisons on the same PRs with no correction, so a single p below 0.05 would still be weak.
-- All experiments since card 2 ran on set 4, after we had looked at it. They can drop an idea or pick one for the next
-  set. They cannot prove one. Set 5 is an unseen set that is ready. It runs when the PI decides on its budget and on
-  which designs go into it.
-- Models: every reviewer arm used Claude 5.5 models (the plain agent Claude Opus 5.5 at high effort, v4 Opus 5.5 for
-  ideas and Sonnet 5.5 for most test steps). The judge is Claude Opus 5.5 at low effort. It sees the alert, the fix and
-  the PR. A judge of the same family may favour the reviewers' wording.
+- Set 4 has 34 PRs from one TypeScript monorepo, and only bugs that got through review and were found later
+  (survivorship). Some bug labels can be wrong ([RESEARCH.md](RESEARCH.md)).
+- A model judged every hit, and no human has checked the judge. One run per arm, except where a card says 2.
+- Cost is the reviewer run at API list price in USD, without the judge. The runs used a subscription, so the real
+  spend was different.
+- p is the two-sided exact McNemar test on the paired PRs. With 34 PRs, a gap of 2 or 3 bugs is noise. Most cards make
+  several comparisons on the same PRs with no correction, so a single p below 0.05 would still be weak.
+- All experiments since card 2 ran on set 4 after it was seen. They can drop an idea or pick one for the next set, but
+  not prove one. Set 5 is an unseen set that is ready. It runs when the PI decides on its budget and its designs.
+- Models: every reviewer arm used Claude 5.5 models (plain agent: Opus 5.5 at high effort. v4: Opus 5.5 for ideas,
+  Sonnet 5.5 for most test steps). The judge is Claude Opus 5.5 at low effort and sees the alert, the fix and the PR.
+  A judge of the same family may favour the reviewers' wording, and the cards cannot separate the design from the model.
 - Rows: one row per PR for every experiment, in [method/data/set4-experiments.csv](../method/data/set4-experiments.csv).
-  `python3 method/recompute_experiments.py` recomputes the numbers on this page, and `run_tests.py` checks them.
-- Rules: we wrote the rule of each experiment before its paid run. The full plans are in the audit repo, which is not
-  public yet. This page gives each rule in short. The rules of the voting test are copied here unchanged:
+  `python3 method/recompute_experiments.py` recomputes this page, and `run_tests.py` checks it.
+- Each rule was written before its paid run. The full plans are in an audit repo that is not public yet, so this page
+  gives each rule in short. The rules of the voting test are copied unchanged:
   [method/rules/2026-12-29-vote-RULES.md](../method/rules/2026-12-29-vote-RULES.md) (sha256 starts with `f50b9ef5`).
 
 ## Summary
@@ -36,9 +37,7 @@ How to read the numbers:
 | 2 | [Reviewer v4 and one plain agent](#2-reviewer-v4-and-one-plain-agent) | No difference shown | $7.60 and $1.21 per PR |
 | 1 | [Reviewer v3 and v4 on fresh sets](#1-reviewer-v3-and-v4-on-fresh-sets) | v3 failed on a fresh set. v4 against v3: no difference shown | $6.17 and $8.27 per PR |
 
-Together, the cards give the result in the [README](../README.md#review-agent-lab): no design showed a difference that
-34 PRs can detect, and 15 bugs were never found. Counting all alerts of every run, 19 of the 34 bugs were found at least
-once. In the first 7 alerts of every run it is 18, because one bug (PR 42815) was found only at alert 12 of v4's first
+Counting all alerts of every run, 19 of the 34 bugs were found at least once, so 15 were never found. In the first 7 alerts of every run it is 18, because one bug (PR 42815) was found only at alert 12 of v4's first
 run.
 
 ---
@@ -77,7 +76,7 @@ single run, the alerts shown per PR and the number of distinct alerts.
 
 **Verdict.** Failed its rule (11 at K=3, 11 at K=7). Cost of the judge pass $6.61.
 
-**What we learned.** A vote of 3 runs gives 1 more bug than one run, at 2.7 times the cost. That is noise. Even 7 runs
+**Lesson.** A vote of 3 runs gives 1 more bug than one run, at 2.7 times the cost. That is noise. Even 7 runs
 together only equal v4 at 7 alerts.
 
 ## 7. A written ticket for v4
@@ -101,7 +100,7 @@ T found no new bug and lost one (PR 41989). Null control: 0 hits in both arms.
 
 **Verdict.** Failed its rule, so the ticket is dropped. Cost $134.27.
 
-**What we learned.** v4 is noisy. The fresh run C found 3 of the 7 bugs that v4 missed in its first run on set 4
+**Lesson.** v4 is noisy. The fresh run C found 3 of the 7 bugs that v4 missed in its first run on set 4
 (PRs 34317, 41989, 43550). So "the bugs that v4 misses" changes from run to run.
 
 ## 6. Ticket leak probe
@@ -118,7 +117,7 @@ is in any PR text or ticket. Card 7 used only the 31 tickets that do not leak.
 
 ## 5. A fair judge for the first K alerts
 
-**Question.** Earlier we counted K=3 from the position of the one alert that the judge marked in the full list. Does a
+**Question.** Earlier counts of K=3 came from the position of the one alert that the judge marked in the full list. Does a
 judge that sees only the first K alerts give the same count?
 
 **Rule before the run.** The same frozen judge grades the first 1, 3 and 7 alerts of v4 and of the plain agent.
@@ -136,7 +135,7 @@ Null control: 0 hits in 34 pairs. Cost $6.23.
 **Verdict.** Measurement. The earlier count of 7 for v4 at K=3 was too low. The old method could see only one matching alert per PR,
 so it missed other correct alerts in the first 3. The fair count is 10.
 
-**What we learned.** With a reader who reads 1 to 3 alerts, v4 does not find more than one plain agent. Its small lead
+**Lesson.** With a reader who reads 1 to 3 alerts, v4 does not find more than one plain agent. Its small lead
 shows only at 7 alerts.
 
 ## 4. Sorting v4's alerts
@@ -197,13 +196,5 @@ proof.
 Reviewer v4 found 9 of 24 on set 2 (38 %) at $8.27 per PR, which is not better than v3 within the noise. Details:
 [RESULTS.md](../method/RESULTS.md), four later versions that failed their checks: [ATTEMPTS.md](../method/ATTEMPTS.md).
 
-**What we learned.** Only fresh sets that are frozen before the run give a rate that we can believe. This is why the
+**Lesson.** Only fresh sets that are frozen before the run give a rate that can be trusted. This is why the
 lab freezes each set, plan and judge by hash.
-
----
-
-**Limits of all cards.** A model judged every hit, and no human has checked the judge. One run per arm, except where a
-card says 2. All arms use Claude 5.5 models, so the cards cannot separate the design from the model. Set 4 has 34 PRs from
-one TypeScript monorepo. Some bug labels can be wrong, because tracing a fix back to its cause is not exact (see
-[RESEARCH.md](RESEARCH.md)). All costs are at API list price. The runs used a subscription, so the real spend was
-different.

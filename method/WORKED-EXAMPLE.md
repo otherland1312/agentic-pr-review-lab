@@ -10,7 +10,7 @@ merged on 2026-10-26. The reviewers saw the PR at its merge commit, before the f
 
 ## 2. The alert
 
-Reviewer v4 wrote 2 alerts on this PR. Alert 1 (our own reviewer output, shortened):
+Reviewer v4 wrote 2 alerts on this PR. Alert 1 (the lab's reviewer output, shortened):
 
 > **File:** `packages/cli/src/events/relays/telemetry.event-relay.ts`, line 2129
 >

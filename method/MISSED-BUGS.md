@@ -2,13 +2,13 @@
 
 This is the data behind the page [What limits the reviewer](WHAT-LIMITS-THE-REVIEWER.md).
 
-- **Items:** the 37 of 58 bug PRs in sets 2 and 4 where none of the first 7 alerts of reviewer v4 named the bug.
-- **Question:** which fact did a reviewer need to see the bug, and was that fact public before the PR merged?
-- **Method:** one model agent (Claude Opus 5.5) read each later fix and the bug PR diff, then searched the web.
+- Items: the 37 of 58 bug PRs in sets 2 and 4 where none of the first 7 alerts of reviewer v4 named the bug.
+- Question: which fact did a reviewer need to see the bug, and was that fact public before the PR merged?
+- Method: one model agent (Claude Opus 5.5) read each later fix and the bug PR diff, then searched the web.
   Dates came from docs history, issue dates and web-archive copies. It used only the hit flag of the judge.
-- **Limits:** one model agent, no second grader, no human check. The sort was made after the results were known.
+- Limits: one model agent, no second grader, no human check. The sort was made after the results were known.
   All 58 PRs were used for design. Treat this as a hypothesis, not a result.
-- **Traced:** v4 had the right idea on this PR and lost it in a later step. On these 8 PRs the main loss is not a missing fact.
+- Traced: v4 had the right idea on this PR and lost it in a later step. On these 8 PRs the main loss is not a missing fact.
 
 ## Counts
 
@@ -50,8 +50,8 @@ explorer brief) found the needed fact in 0 of 6 briefs.
 | [38698](https://github.com/n8n-io/n8n/pull/38698) | 2 | Intent | The retry response must not show execution data without read scope (internal rule) | yes |
 | [39535](https://github.com/n8n-io/n8n/pull/39535) | 2 | Intent | Tag policy for a selective Apply (internal rule) |  |
 | [42538](https://github.com/n8n-io/n8n/pull/42538) | 4 | Intent | The limit rule must be the billing rule for one mode (product rule) |  |
-| [42815](https://github.com/n8n-io/n8n/pull/42815) | 4 | Intent | An error after approval must return the approved plan (product decision; a human reviewer already asked for this) |  |
-| [39075](https://github.com/n8n-io/n8n/pull/39075) | 4 | Intent | A finished thread must not wake and replay tool calls (internal rule; a human reviewer already named this bug) | yes |
+| [42815](https://github.com/n8n-io/n8n/pull/42815) | 4 | Intent | An error after approval must return the approved plan (product decision, a human reviewer already asked for this) |  |
+| [39075](https://github.com/n8n-io/n8n/pull/39075) | 4 | Intent | A finished thread must not wake and replay tool calls (internal rule, a human reviewer already named this bug) | yes |
 | [38681](https://github.com/n8n-io/n8n/pull/38681) | 4 | Public only later | Advice that became public one day after the merge |  |
 | [42076](https://github.com/n8n-io/n8n/pull/42076) | 4 | Public only later | Upstream issue opened 2 days after the merge |  |
 | [41398](https://github.com/n8n-io/n8n/pull/41398) | 2 | Public only later | One MCP client hides a tool with this name (no public source found) |  |
@@ -62,8 +62,8 @@ explorer brief) found the needed fact in 0 of 6 briefs.
 | [40106](https://github.com/n8n-io/n8n/pull/40106) | 4 | No outside fact | Prune holds the SQLite write lock on big tables (load) | yes |
 | [35075](https://github.com/n8n-io/n8n/pull/35075) | 4 | No outside fact | One retire batch per pass falls behind (load) |  |
 | [40727](https://github.com/n8n-io/n8n/pull/40727) | 4 | No outside fact | Tool search does not match names with dashes (the vendor docs do not state it) |  |
-| [40891](https://github.com/n8n-io/n8n/pull/40891) | 2 | Public, hard | pg-types parsers are process-wide (docs state it, far from the diff; label doubtful) |  |
-| [38283](https://github.com/n8n-io/n8n/pull/38283) | 2 | Public, hard | The n8n MCP server gives agents tools that change agents (n8n docs; the diff does not name MCP) | yes |
+| [40891](https://github.com/n8n-io/n8n/pull/40891) | 2 | Public, hard | pg-types parsers are process-wide (docs state it, far from the diff, label doubtful) |  |
+| [38283](https://github.com/n8n-io/n8n/pull/38283) | 2 | Public, hard | The n8n MCP server gives agents tools that change agents (n8n docs, the diff does not name MCP) | yes |
 | [36716](https://github.com/n8n-io/n8n/pull/36716) | 2 | Public, hard | A transport can fail during connect, so listeners must exist first (Node.js docs) |  |
 | [40547](https://github.com/n8n-io/n8n/pull/40547) | 2 | Public, hard | A no-argument RPC POST needs a JSON body (an issue in another project) |  |
 | [39976](https://github.com/n8n-io/n8n/pull/39976) | 4 | Public, hard | Managed Redis can enforce cluster slots behind one endpoint (cloud docs, term not in the PR) |  |

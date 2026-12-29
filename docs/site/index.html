@@ -67,7 +67,7 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <a class="skip" href="#main">Skip to the content</a>
 <header>
 <div class="wrap">
-<nav aria-label="Main"><b>Review agent lab</b><a href="https://github.com/otherland223/agentic-pr-review-lab">GitHub</a><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/EXPERIMENTS.md">Experiments</a><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Research</a></nav>
+<nav aria-label="Main"><b>Review agent lab</b><a href="https://github.com/otherland223/agentic-pr-review-lab">GitHub</a><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/LEADERBOARD.md">Leaderboard</a><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/EXPERIMENTS.md">Experiments</a><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Research</a></nav>
 <div class="hero">
 <p class="tag">n8n PRs · set 4 · December 2026</p>
 <h1>Do AI code reviewers catch the bugs that got through review?</h1>
@@ -93,11 +93,11 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <tr><th scope="row">Reviewer v4 (multi-agent)</th><td>10</td><td>13</td><td>7.60</td></tr>
 <tr><th scope="row">Vote of 7 runs of 3 single-agent designs</th><td>12</td><td>13</td><td>8.47</td></tr>
 </tbody></table></div>
-<small>Set 4: 34 PRs. A model judged the hits, and no human has checked them yet. With 34 PRs, a true gap of 15 points shows in about 1 of 3 tests. The experiments since the first result ran on PRs that we had already seen, so they can drop an idea, not prove one.</small>
+<small>Set 4: 34 PRs. A model judged the hits, and no human has checked them yet. With 34 PRs, a true gap of 15 points shows in about 1 of 3 tests. The experiments since the first result ran on PRs that were already seen, so they can drop an idea, not prove one.</small>
 <div class="readings">
-<div class="reading"><p class="num">10 = 10</p><p>bugs in the first 3 alerts, for the multi-agent reviewer and for one plain agent. The plain agent costs about one sixth.</p></div>
+<div class="reading"><p class="num">10 and 10</p><p>bugs in the first 3 alerts, for the multi-agent reviewer and for one plain agent. The plain agent costs about one sixth.</p></div>
 <div class="reading"><p class="num">15 / 34</p><p>bugs that no run of any design found. Three untested explanations: facts outside the PR, wrong labels, or a limit of the shared model family.</p></div>
-<div class="reading"><p class="num">29 % · 55 %</p><p>our rate at 3 alerts, and the best agent in the closest published benchmark. That test used an older Claude model, 98 other repos and a stricter bug selection, so it is not the same test. <a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Comparison</a></p></div>
+<div class="reading"><p class="num">29 % · 55 %</p><p>the rate of the lab at 3 alerts, and of the best agent in the closest published benchmark. That test used an older Claude model, 98 other repos and a stricter bug selection, so it is not the same test. <a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Comparison</a></p></div>
 </div>
 </div>
 </section>
@@ -143,8 +143,9 @@ python3 run_tests.py</code></pre>
 <h2>Read more</h2>
 <ul class="links">
 <li><a href="https://github.com/otherland223/agentic-pr-review-lab#readme">README</a> <span>the lab, the reviewer, the test bench, the results and the limits</span></li>
+<li><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/LEADERBOARD.md">Leaderboard</a> <span>all review designs, with intervals and a paired test</span></li>
 <li><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/EXPERIMENTS.md">Experiments</a> <span>each experiment with its rule, result, cost and verdict, the failed ones too</span></li>
-<li><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Research</a> <span>our numbers next to published benchmarks, and how far they compare</span></li>
+<li><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Research</a> <span>the numbers next to published benchmarks, and how far they compare</span></li>
 <li><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/method/ATTEMPTS.md">Attempts</a> <span>reviewer versions that failed their checks</span></li>
 </ul>
 </div>

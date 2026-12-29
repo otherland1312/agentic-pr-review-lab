@@ -5,8 +5,9 @@ The newest version is first. The version is the one of this repository. The revi
 
 ## Not released yet
 
-- Benchmark concept: [docs/BENCHMARK.md](docs/BENCHMARK.md) describes the lab as a benchmark for review strategies, with n8n as the first target. 8 candidate cards in [candidates/](candidates/README.md), and a first leaderboard ([docs/LEADERBOARD.md](docs/LEADERBOARD.md)) with 95% intervals and a paired test, written by `tools/leaderboard.py` and checked in CI. On seen data: all ranked candidates are in one group.
-- Test jobs on Kubernetes: [cloud/](cloud/README.md) runs the tests that the agents wrote as Kubernetes jobs, on a local kind cluster or on GKE Autopilot, with Terraform, BigQuery tables and a budget alert. The agents and the model calls stay on the PC. The test pods have no network and no cloud rights. Tested on kind with a demo case, not run on GKE yet.
+- Benchmark: [docs/BENCHMARK.md](docs/BENCHMARK.md) treats n8n as the first target of a benchmark for review designs. 8 cards in [candidates/](candidates/README.md) and a [leaderboard](docs/LEADERBOARD.md) with 95% intervals and a paired test, made by `tools/leaderboard.py` and checked in CI. On seen data, all ranked candidates are in one group.
+- Test jobs on Kubernetes: [cloud/](cloud/README.md) runs the stored tests on a local kind cluster or on GKE, with Terraform and BigQuery. Model calls stay on the PC, and the test pods have no network. Tested on kind only.
+- Shorter texts: the README went from about 3500 to about 1600 words, and the other pages were cut too. Each fact has one page, and the others link to it. No number changed.
 
 ## 0.2.0, 29 December 2026
 
@@ -15,7 +16,7 @@ README and start page reorganised around the experiments, with a comparison to p
 - Eight experiments in one place: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) gives each experiment with its question, the rule fixed before the run, the result, the cost and the verdict. New since 0.1.0: a single-agent pilot, other orders of v4's alerts, a fair judge for the first K alerts, a ticket leak probe, a written ticket for v4, and votes of several plain runs. None of them showed a better reviewer.
 - A corrected number: a judge that sees only the first 3 alerts gives v4 10 hits there, not 7. With 3 alerts, v4 and one plain agent each find 10 of 34.
 - Main finding so far: no design showed a difference that 34 PRs can detect, and 15 bugs were never found by any run. Three explanations are open: facts outside the PR, wrong labels, or the shared model family. This is on seen data.
-- Comparison with research: [docs/RESEARCH.md](docs/RESEARCH.md) puts our numbers next to published benchmarks, with a note on how far each one compares and which models were used.
+- Comparison with research: [docs/RESEARCH.md](docs/RESEARCH.md) puts the numbers of the lab next to published benchmarks, with a note on how far each one compares and which models were used.
 - Reproducibility: one row per PR for all new experiments, a script that recomputes them with readable output, tests that check them, and the power of the test. The rules of the voting test are published unchanged with their hash.
 - New in the repository: a start page for GitHub Pages, a chart of the designs that one judge graded the same way, a glossary, SECURITY.md, READMEs for the folders `attribution/` and `tools/`, and CI that draws the chart again, checks the start-page table, recomputes all experiments and pins each action by its commit.
 

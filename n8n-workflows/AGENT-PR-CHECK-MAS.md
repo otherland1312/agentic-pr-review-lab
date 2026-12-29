@@ -7,7 +7,7 @@ GitHub: it has no GitHub credential and sends only GET requests.
 The full work log of this workflow (fix rounds, stub runs, earlier reviewer v1 mode) is in
 [../method/records/AGENT-PR-CHECK-MAS-LOG.md](../method/records/AGENT-PR-CHECK-MAS-LOG.md).
 
-![A successful run of the workflow in n8n (open PR #48273, 21 Dec 2026; all nodes green)](../docs/img/n8n-agent-pr-check-mas.png)
+![A successful run of the workflow in n8n (open PR #48273, 21 Dec 2026, all nodes green)](../docs/img/n8n-agent-pr-check-mas.png)
 
 ## Flow
 
@@ -21,8 +21,8 @@ webhook (PR number)
   -> draft evidence comment as a local file
 ```
 
-Reviewer v4 writes and runs a test for each idea itself. So the workflow has no separate "reproduce the top finding"
-step. The first version of this workflow had one for reviewer v1, which wrote no tests. We removed it on 21 Dec 2026.
+Reviewer v4 writes and runs a test for each idea itself, so the workflow has no separate "reproduce the top finding"
+step. The first version had one for reviewer v1, which wrote no tests. It was removed on 21 Dec 2026.
 
 ## Draft evidence comment
 
@@ -39,9 +39,9 @@ The text keeps measured facts (CI results, test results) apart from model claims
 - All agents run in containers without direct network access. A proxy outside the container holds the real login
   token. The agents get a dummy token only.
 - Paid runs only with an explicit flag (`--allow-paid` on the service, `--go` on the command line). Without it, each
-  job is a $0 dry run (fetch, prepare, plan; no agent).
+  job is a $0 dry run (fetch, prepare, plan, no agent).
 - Cost cap: $14 per PR. A weekly-limit stop line in the code ends the run before the cap when the subscription use is
-  too high. No `ANTHROPIC_*` key may be in the environment; all model calls use the subscription login.
+  too high. No `ANTHROPIC_*` key may be in the environment. All model calls use the subscription login.
 - Only open PRs and PRs merged on or after 4 Oct 2026 that are in no evaluation set are allowed. All other PRs get
   one generic refusal, so a live run cannot leak or change an evaluation set.
 
@@ -80,8 +80,8 @@ The text goes into `pr.md` under "Linked ticket", with a note that the code and 
 the source, the issue numbers, the length and a hash. Without these fields, `pr.md` is the same as before, byte for byte.
 A second run on the same PR with a different ticket text is refused, because the first run's files are reused.
 
-We have no access to n8n's Linear tickets. About 87 % of n8n PRs link one, and about 4 % close a public GitHub issue. So the
-evaluation sets do not use ticket context, and we have no measured effect.
+The lab has no access to n8n's Linear tickets. About 87 % of n8n PRs link one, and about 4 % close a public GitHub issue. So
+the evaluation sets do not use ticket context, and its effect is not measured.
 
 ## Result so far
 
@@ -90,7 +90,7 @@ Three paid runs. Nobody checked yet if the shown alerts are real bugs.
 | Run | Cost | Time | Ideas | Alerts | With a test that fails on the PR and passes on the base |
 |---|---|---|---|---|---|
 | Merged PR #41937, 27 Oct 2026 | $5.53 | 16 min | 9 | 5 (3 shown) | 5 |
-| Open PR #48273, 21 Dec 2026 (after the reproduce step was removed; v4 by default) | $3.91 | 10 min | 6 | 1 | 0 |
+| Open PR #48273, 21 Dec 2026 (after the reproduce step was removed, v4 by default) | $3.91 | 10 min | 6 | 1 | 0 |
 | Merged PR #46667, 22 Dec 2026 (with `"ticket": "auto"`: public issue #46472, 1,640 characters) | $5.69 | 16 min | 11 | 1 | 0 |
 
 The third run is a check of the ticket input, not a measure of its effect. One run cannot show if the ticket helps.
@@ -99,6 +99,6 @@ The third run is a check of the ticket input, not a measure of its effect. One r
 
 - The host service is a manual process (no system service). If it stops, polls get an error.
 - The relay has no shared secret: each container in the compose network can start a job (inside the gates).
-- The reviewer uses the merge commit; CI uses the head commit. For an open PR, the merge commit changes when the base
+- The reviewer uses the merge commit. CI uses the head commit. For an open PR, the merge commit changes when the base
   moves.
 - The prepared trees are not cleaned up.

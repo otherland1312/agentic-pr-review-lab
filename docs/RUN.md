@@ -21,7 +21,7 @@ reviewer run is not possible from this repo alone. You can read the code, recomp
 and run the n8n workflows below with your own Claude login. The files here are sanitized copies, so their hashes differ
 from the frozen hashes that the runners check before a paid run.
 
-n8n workflows (the `build_*.py` scripts write the workflow JSON again; the JSON here has placeholder webhook ids):
+n8n workflows (the `build_*.py` scripts write the workflow JSON again, the JSON here has placeholder webhook ids):
 
 1. Copy `n8n-workflows/.env.example` to `n8n-workflows/.env` and fill in the values.
 2. `cd n8n-workflows && docker compose up -d`, then run the `deploy-*.sh` scripts (`deploy-agent-pr-check-mas.sh --restart`).
@@ -29,5 +29,5 @@ n8n workflows (the `build_*.py` scripts write the workflow JSON again; the JSON 
 4. `curl -X POST localhost:5678/webhook/agent-pr-check-mas -H 'content-type: application/json' -d '{"pr": 48273}'` (reviewer v4 is the default)
 
 Without n8n, in the full stack: `python3 reviewer/prcheck_run.py review <pr> --reviewer l3.1` (the code name of v4) gives a $0 plan
-(without `PROJECT_ROOT` it stops at once); `--go` makes a paid run
+(without `PROJECT_ROOT` it stops at once). `--go` makes a paid run
 (cap $14 per PR at API list price).

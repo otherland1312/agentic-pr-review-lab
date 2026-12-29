@@ -3,12 +3,12 @@
 One n8n PR goes in. A short note for the reviewer comes out: which rules ask for a person, how large the PR is, and what
 can go wrong. It is a local file. The workflow never writes to GitHub and never approves a PR.
 
-![A successful run of the workflow in n8n (all nodes green; this PR took the branch "No rule applies")](../docs/img/n8n-agent-pr-risk-run.png)
+![A successful run of the workflow in n8n (all nodes green, this PR took the branch "No rule applies")](../docs/img/n8n-agent-pr-risk-run.png)
 
 ## Flow
 
 <p align="center">
-<img src="../docs/img/risk-flow.svg" width="900" alt="The workflow reads the PR with GET requests only. Fixed code rules decide if a person must look. One model question says what can go wrong. The note goes to the reviewer; the workflow never approves a PR.">
+<img src="../docs/img/risk-flow.svg" width="900" alt="The workflow reads the PR with GET requests only. Fixed code rules decide if a person must look. One model question says what can go wrong. The note goes to the reviewer. The workflow never approves a PR.">
 </p>
 
 - **Code rules** (`code/risk_input.py`): paths that `OWNERS` marks as `required`, CI, database migrations, login and access,
@@ -37,11 +37,10 @@ hint does not mean that the PR is risky.
 
 ## Why it gives no risk tier
 
-The first version did: "low" = no extra person, "medium" = one, "high" = two. We tested it on past PRs before use, with
-pass rules that were fixed first. It failed, and PR size alone did better. So we removed the tier from the prompt. The prompt of
-today is therefore not the tested prompt. The tested one is in the
-audit repo (not public yet). Numbers:
-[../method/RESULTS.md](../method/RESULTS.md#11-risk-step-does-a-model-tier-find-risky-prs), section 11.
+The first version did: "low" = no extra person, "medium" = one, "high" = two. A test on past PRs, with pass rules fixed
+first, failed, and PR size alone did better. So the tier was removed from the prompt, and today's prompt is not the
+tested one. The tested one is in the audit repo (not public yet). Numbers:
+[../method/RESULTS.md](../method/RESULTS.md#9-risk-step-does-a-model-tier-find-risky-prs), section 9.
 
 ## How to run
 

@@ -13,8 +13,8 @@ Log: `validation-2026-10-04.log`.
 
 | PR | Job | Local | GitHub | Same cause |
 |---|---|---|---|---|
-| #40152 | Install & Build, Format check, Typecheck | passed | passed | – |
-| #39493 | Install & Build, Format check | passed | passed | – |
+| #40152 | Install & Build, Format check, Typecheck | passed | passed | not needed |
+| #39493 | Install & Build, Format check | passed | passed | not needed |
 | #39493 | Typecheck | failed | failed | yes |
 | #39493 | Unit tests / Frontend (2/4) | failed | failed | yes |
 | #40218 | Install & Build, Static Analysis, Unused Dependencies | failed | failed | yes: `ERR_PNPM_OUTDATED_LOCKFILE` (dependency added without lockfile update), identical in GitHub's job log |
@@ -24,7 +24,7 @@ Log: `validation-2026-10-04.log`.
 ## Known differences from GitHub
 
 - Not executed locally: e2e (browsers, container stack, runtime shard matrix), Docker image builds, Chromatic, Codecov, jobs that call the GitHub API (required reviews, CLA, title action).
-- Jobs run sequentially in one checkout (GitHub: parallel machines); install once, build per job (turbo cache shared).
+- Jobs run sequentially in one checkout (GitHub: parallel machines). Install once, build per job (turbo cache shared).
 - Checkout is the PR head commit, not GitHub's merge ref `refs/pull/N/merge`.
 - Only the `pull_request: opened` event is modelled.
-- Runner resources: 8 CPUs / 16 GB per job container (GitHub: Blacksmith 4–8 vCPU).
+- Runner resources: 8 CPUs / 16 GB per job container (GitHub: Blacksmith 4 to 8 vCPU).

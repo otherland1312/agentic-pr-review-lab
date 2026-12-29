@@ -59,7 +59,7 @@ The budget alert only sends mail at 50, 90 and 100 percent. It does not stop spe
 
 ## Cost
 
-Estimates from Autopilot list prices ($0.0445 per vCPU hour, $0.0049225 per GiB hour, read on 29 December 2026; prices
+Estimates from Autopilot list prices ($0.0445 per vCPU hour, $0.0049225 per GiB hour, read on 29 December 2026, prices
 can differ by region).
 
 | Part | Size | Per hour | Measured time |
@@ -68,7 +68,7 @@ can differ by region).
 | test pod | 4 vCPU, 12 GiB | $0.24 | not measured on n8n yet |
 | cluster fee | one Autopilot cluster | $0.10 | covered by the free tier credit of $74.40 a month |
 
-Our estimate for a first run of 34 cases with 3 repeats is under $10, plus small amounts for the NAT, disks and storage.
+The estimate for a first run of 34 cases with 3 repeats is under $10, plus small amounts for the NAT, disks and storage.
 The first GKE run gives the real number.
 
 ## What may go to the cloud

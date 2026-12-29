@@ -1,10 +1,10 @@
 # All attempts and what they gave
 
 <p align="center">
-<img src="../docs/img/version-timeline.svg" width="900" alt="Each attempt had a pass rule written before the check. v1 to v2 showed no gain, v3 dropped on unseen PRs, v4 was kept but its gain over v3 was within noise. v4 showed no gain over one plain agent. v5 failed, v6, v7 and v8 were NO-GO. Show rule C2 was NO-GO; show rule C1 passed on seen PRs and waits for an unseen set.">
+<img src="../docs/img/version-timeline.svg" width="900" alt="Each attempt had a pass rule written before the check. v1 to v2 showed no gain, v3 dropped on unseen PRs, v4 was kept but its gain over v3 was within noise. v4 showed no gain over one plain agent. v5 failed, v6, v7 and v8 were NO-GO. Show rule C2 was NO-GO. Show rule C1 passed on seen PRs and waits for an unseen set.">
 </p>
 
-Each attempt had a pass rule that we wrote down before the check. Most checks used PRs that we had already seen. Such a check can stop a change, but it cannot prove one. Details and records: [NEGATIVE-RESULTS.md](NEGATIVE-RESULTS.md).
+Each attempt had a pass rule written before the check. Most checks used PRs that were already seen, so they can stop a change but not prove one. Details and records: [NEGATIVE-RESULTS.md](NEGATIVE-RESULTS.md).
 
 | Date | Attempt | Idea | Result | Cost |
 |---|---|---|---|---|
@@ -24,4 +24,4 @@ Each attempt had a pass rule that we wrote down before the check. Most checks us
 | Dec 2026 | Idea round | 16 agents read papers and forums and designed new pipelines: can any change give 3 more hit PRs on sets 2 and 4? | best idea about 0.08 chance by the agents' own estimate: no strong idea ([why](WHAT-LIMITS-THE-REVIEWER.md)) | no reviewer runs |
 | Dec 2026 | Model risk tier | how many people must approve a PR | worse than PR size on 73 bug PRs: hint only | |
 
-What we learned: many misses need knowledge that the diff and the code do not show, such as product intent, conventions and outside systems ([details](WHAT-LIMITS-THE-REVIEWER.md)). More effort, more agents and more runs did not find them. Where v4 had the right idea and still missed, the loss was in a code step after the idea (a test gate, a test that cannot show the bug, the show rules), not in a model verdict.
+Lesson: many misses need knowledge that the diff and the code do not show, such as product intent, conventions and outside systems ([details](WHAT-LIMITS-THE-REVIEWER.md)). Where v4 had the right idea and still missed, the loss was in a code step after the idea (a test gate, a test that cannot show the bug, the show rules), not in a model verdict.
