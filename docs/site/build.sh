@@ -5,6 +5,11 @@ set -euo pipefail
 [ -n "${1:-}" ] || { echo "usage: docs/site/build.sh FOLDER"; exit 2; }
 cd "$(dirname "$0")/../.."; out=$(realpath -m "$1")
 [ "$out" != "/" ] || { echo "docs/site/build.sh: will not use / as the output folder"; exit 2; }
+repo=$(pwd -P)
+# Refuse folders whose deletion would hit the repo, the home folder or a parent. Inside the repo only _site/ is allowed.
+case "$repo/" in "$out"/*) echo "docs/site/build.sh: $out holds the repo, refused"; exit 2;; esac
+[ "$out" != "$(realpath -m "$HOME")" ] || { echo "docs/site/build.sh: will not use the home folder"; exit 2; }
+case "$out/" in "$repo"/*) case "$out/" in "$repo/_site/"*) ;; *) echo "docs/site/build.sh: inside the repo only _site/ is allowed"; exit 2;; esac;; esac
 rm -rf "$out"; mkdir -p "$out/img"; cp docs/site/index.html "$out/"; cp docs/img/* "$out/img/"
 page_url="https://otherland1312.github.io/agentic-pr-review-lab/"
 { grep -oE '(src|srcset|href)="[^"]+"' "$out/index.html"; grep -oE 'property="og:image" content="[^"]+"' "$out/index.html" | sed 's/.*content=//'; } \

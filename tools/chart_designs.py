@@ -22,7 +22,7 @@ def main():
         rows = [r for r in csv.DictReader(f) if r["judging"] == SAME]
     rows.sort(key=lambda r: float(r["usd_per_pr"]))
     h = TOP + ROW * len(rows) + 70
-    desc = "; ".join(f"{r['design']}: {r['k3']} of 34 at 3 alerts, {r['k7']} at 7 alerts, ${r['usd_per_pr']} per PR"
+    desc = ". ".join(f"{r['design']}: {r['k3']} of 34 at 3 alerts, {r['k7']} at 7 alerts, ${r['usd_per_pr']} per PR"
                      for r in rows)
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{h}" viewBox="0 0 {W} {h}" role="img" aria-labelledby="t d">',
          '<title id="t">Bugs found by each reviewer design, and cost per PR</title>',

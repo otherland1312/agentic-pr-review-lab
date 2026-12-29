@@ -111,7 +111,7 @@ T found no new bug and lost one (PR 41989). Null control: 0 hits in both arms.
 **Rule before the run.** A probe sees only the ticket and the PR title and guesses the bug. The frozen judge grades the
 guess. A ticket leaks at grade 1 or 2. A text search looks for the number of the fix PR.
 
-**Result.** 3 of 34 tickets leak (one at grade 2, two at grade 1). All 3 are bugs that v4 had found. No fix PR number
+**Result.** 3 of 34 tickets leak (one at grade 2, two at grade 1). All 3 are bugs that v4 had found in all its alerts. No fix PR number
 is in any PR text or ticket. Card 7 used only the 31 tickets that do not leak.
 
 **Verdict.** Measurement: 3 of 34 tickets leak, and card 7 excludes them. Cost $2.62.

@@ -7,8 +7,8 @@ are preprints, so they are not peer reviewed yet. Vendor numbers are marked as v
 
 Short version: the closest benchmark, CRBugBench, uses a method like ours and reports higher rates. Its best agent
 (claude-opus-5) finds 55.4 % of bugs in its first 3 comments. Ours find about 29 %, with a newer model of the same
-family (claude-opus-5-5). So the model alone does not explain the gap. The bug selection, the repos and the judges
-differ, and these can explain part of it. We have not measured which part. Two of its findings match ours: more agents
+family (claude-opus-5-5). A newer model did not close the gap, so the model version is probably not the main reason.
+The bug selection, the repos, the harness and the judges differ, and these can explain part of it. We have not measured which part. Two of its findings match ours: more agents
 add little for a much higher cost, and agents do worse when a bug needs project knowledge that is not in the diff.
 
 ## Our setup, so that you can compare
@@ -54,8 +54,9 @@ We cannot say for certain. These are the differences that we can see:
    partly matching comment more often. Our judge has no human agreement check yet.
 4. Model and harness. Our reviewers ran on claude-opus-5-5 (and claude-sonnet-5-5 for test steps in v4) through
    Claude Code, not through the harness of the paper. That model is newer than CRBugBench's best row, and a vendor
-   benchmark reports 72.5 % for Claude Code with the same model (on severe bugs only). So the model does not explain
-   our lower rate. The harness, the effort level and the bug selection can. CRBugBench reports that more reasoning
+   benchmark reports 72.5 % for Claude Code with the same model (on severe bugs only, a vendor claim). A newer model did
+   not close the gap, so the model version is probably not the main reason. The harness, the effort level and the bug
+   selection can explain part of it. CRBugBench reports that more reasoning
    effort raised one model from 36 % to 57 % at 23 times the cost. Our runs used high effort.
 5. Size. With 34 PRs, 10 hits (29 %) have a 95 % interval of about 15 % to 47 % (Clopper-Pearson).
 

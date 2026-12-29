@@ -79,7 +79,7 @@
 <text class="b" x="366" y="88">Plain-agent test</text>
 <text class="b" x="614" y="88" text-anchor="end">no difference</text>
 <text class="s" x="366" y="106">is the multi-agent pipeline worth it?</text>
-<text class="t" x="366" y="123">14 vs 11 of 34, p = 0.375; $311</text>
+<text class="t" x="366" y="123">14 vs 11 of 34 (all alerts vs first 7), p = 0.375, $311</text>
 <rect class="box" x="352" y="142" width="276" height="66" rx="10"/>
 <text class="b" x="366" y="164">Reviewer v5</text>
 <text class="b" x="614" y="164" text-anchor="end">✗ failed</text>
