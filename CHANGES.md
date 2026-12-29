@@ -1,7 +1,7 @@
 # Changes
 
 The newest version is first. The version is the one of this repository. The reviewer has its own version names
-(v1 to v8), which [RESULTS.md](https://github.com/otherland1312/agentic-pr-review-lab/blob/main/method/RESULTS.md#version-names) explains. The research is in progress, so the version stays below 1.0.
+(v1 to v8), which [RESULTS.md](https://github.com/otherland223/agentic-pr-review-lab/blob/main/method/RESULTS.md#version-names) explains. The research is in progress, so the version stays below 1.0.
 
 ## 0.2.0, 29 December 2026
 

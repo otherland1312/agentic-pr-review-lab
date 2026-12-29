@@ -2,8 +2,8 @@
 
 **A test bench for AI code reviewers on real bugs that got through code review.**
 
-[![Tests](https://github.com/otherland1312/agentic-pr-review-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/otherland1312/agentic-pr-review-lab/actions/workflows/tests.yml)
-[![Release](https://img.shields.io/github/v/release/otherland1312/agentic-pr-review-lab)](https://github.com/otherland1312/agentic-pr-review-lab/releases)
+[![Tests](https://github.com/otherland223/agentic-pr-review-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/otherland223/agentic-pr-review-lab/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/otherland223/agentic-pr-review-lab)](https://github.com/otherland223/agentic-pr-review-lab/releases)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 AI code reviewers are easy to build and hard to judge, because a demo shows the bugs that a reviewer finds, not the ones
@@ -11,7 +11,7 @@ that it misses. This lab takes merged PRs of a real project, [n8n-io/n8n](https:
 bug that a later PR fixed, and asks each reviewer design whether it names that bug at merge time. The PR set, the plan
 and the model judge get a hash before each scored run, and every experiment is published, the failed ones too. AI agents
 wrote most of the code and the texts and ran the experiments. The PI chose the questions and made the decisions
-([how it was made](#how-it-was-made)). Start page: [otherland1312.github.io/agentic-pr-review-lab](https://otherland1312.github.io/agentic-pr-review-lab/).
+([how it was made](#how-it-was-made)). Start page: [otherland223.github.io/agentic-pr-review-lab](https://otherland223.github.io/agentic-pr-review-lab/).
 
 <p align="center">
 <img src="docs/img/designs.svg" width="900" alt="Bugs found of 34 at the first 3 and the first 7 alerts, and the cost per PR, for the four designs that one judge graded the same way. One plain agent: 10 and 11, 1.21 dollars per PR. Vote of 3 plain runs: 11 and 11, 3.27 dollars. Reviewer v4: 10 and 13, 7.60 dollars. Vote of 7 runs: 12 and 13, 8.47 dollars. The designs are close together.">
@@ -39,7 +39,7 @@ published numbers from the stored rows. They do not run a reviewer: the runs nee
 repo, so you can read the runs but not repeat them ([docs/RUN.md](docs/RUN.md)).
 
 ```bash
-git clone https://github.com/otherland1312/agentic-pr-review-lab.git
+git clone https://github.com/otherland223/agentic-pr-review-lab.git
 cd agentic-pr-review-lab
 python3 method/recompute_set4.py
 python3 method/recompute_experiments.py

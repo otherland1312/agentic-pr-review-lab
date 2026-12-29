@@ -7,8 +7,8 @@
 <meta name="description" content="Do AI code reviewers find the bugs that got through review? A test bench on real n8n PRs, with every experiment, its rule and its result published.">
 <meta property="og:title" content="Review agent lab: a test bench for AI code reviewers">
 <meta property="og:description" content="Reviewer designs on 34 real bugs that got through review. No design showed a difference that 34 PRs can detect, and 15 bugs were never found. Every experiment, its rule and its cost are published.">
-<meta property="og:image" content="https://otherland1312.github.io/agentic-pr-review-lab/img/social-preview.png">
-<meta property="og:url" content="https://otherland1312.github.io/agentic-pr-review-lab/">
+<meta property="og:image" content="https://otherland223.github.io/agentic-pr-review-lab/img/social-preview.png">
+<meta property="og:url" content="https://otherland223.github.io/agentic-pr-review-lab/">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{color-scheme:light dark;
@@ -67,12 +67,12 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <a class="skip" href="#main">Skip to the content</a>
 <header>
 <div class="wrap">
-<nav aria-label="Main"><b>Review agent lab</b><a href="https://github.com/otherland1312/agentic-pr-review-lab">GitHub</a><a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/docs/EXPERIMENTS.md">Experiments</a><a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Research</a></nav>
+<nav aria-label="Main"><b>Review agent lab</b><a href="https://github.com/otherland223/agentic-pr-review-lab">GitHub</a><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/EXPERIMENTS.md">Experiments</a><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Research</a></nav>
 <div class="hero">
 <p class="tag">n8n PRs · set 4 · December 2026</p>
 <h1>Do AI code reviewers catch the bugs that got through review?</h1>
 <p class="lead">A test bench on merged PRs of n8n, a large open-source project. Each PR caused a bug that a later PR fixed. Each reviewer design reads the PR at merge time, and a frozen model judge decides whether it named that bug.</p>
-<a class="go main" href="https://github.com/otherland1312/agentic-pr-review-lab#readme">Read the README</a><a class="go" href="#try">Recompute the numbers</a>
+<a class="go main" href="https://github.com/otherland223/agentic-pr-review-lab#readme">Read the README</a><a class="go" href="#try">Recompute the numbers</a>
 </div>
 </div>
 </header>
@@ -97,7 +97,7 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <div class="readings">
 <div class="reading"><p class="num">10 = 10</p><p>bugs in the first 3 alerts, for the multi-agent reviewer and for one plain agent. The plain agent costs about one sixth.</p></div>
 <div class="reading"><p class="num">15 / 34</p><p>bugs that no run of any design found. Three untested explanations: facts outside the PR, wrong labels, or a limit of the shared model family.</p></div>
-<div class="reading"><p class="num">29 % · 55 %</p><p>our rate at 3 alerts, and the best agent in the closest published benchmark. That test used an older Claude model, 98 other repos and a stricter bug selection, so it is not the same test. <a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Comparison</a></p></div>
+<div class="reading"><p class="num">29 % · 55 %</p><p>our rate at 3 alerts, and the best agent in the closest published benchmark. That test used an older Claude model, 98 other repos and a stricter bug selection, so it is not the same test. <a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Comparison</a></p></div>
 </div>
 </div>
 </section>
@@ -117,7 +117,7 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <div>
 <h2>What a review looks like</h2>
 <p>The multi-agent reviewer also runs as an n8n workflow: a PR goes in, the CI jobs run, agents write bug ideas and a test for each idea, and a draft comment comes out. The draft stays local. Nothing is posted to GitHub.</p>
-<p><a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/method/WORKED-EXAMPLE.md">One hit, step by step</a></p>
+<p><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/method/WORKED-EXAMPLE.md">One hit, step by step</a></p>
 </div>
 <figure class="shot" style="margin:18px 0 0">
 <img src="img/n8n-agent-pr-check-mas.png" alt="A successful run of the multi-agent review workflow in the local n8n editor: PR in, fetch, CI plan, CI jobs, review, draft comment, result.">
@@ -129,23 +129,23 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <div class="wrap">
 <h2>Recompute the numbers</h2>
 <p>Python 3.10 or newer, no packages. Nothing calls a model or costs money. The commands recompute every lab number on this page from one row per PR, and check the frozen hashes. They do not run a reviewer: the runs need evaluation data that is not public.</p>
-<pre tabindex="0" aria-label="Commands to recompute the numbers"><code>git clone https://github.com/otherland1312/agentic-pr-review-lab.git
+<pre tabindex="0" aria-label="Commands to recompute the numbers"><code>git clone https://github.com/otherland223/agentic-pr-review-lab.git
 cd agentic-pr-review-lab
 python3 method/recompute_set4.py
 python3 method/recompute_experiments.py
 python3 docs/freeze/verify.py
 python3 run_tests.py</code></pre>
-<p><a href="https://github.com/otherland1312/agentic-pr-review-lab#recompute-the-numbers">What each command should print</a></p>
+<p><a href="https://github.com/otherland223/agentic-pr-review-lab#recompute-the-numbers">What each command should print</a></p>
 </div>
 </section>
 <section>
 <div class="wrap">
 <h2>Read more</h2>
 <ul class="links">
-<li><a href="https://github.com/otherland1312/agentic-pr-review-lab#readme">README</a> <span>the lab, the reviewer, the test bench, the results and the limits</span></li>
-<li><a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/docs/EXPERIMENTS.md">Experiments</a> <span>each experiment with its rule, result, cost and verdict, the failed ones too</span></li>
-<li><a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Research</a> <span>our numbers next to published benchmarks, and how far they compare</span></li>
-<li><a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/method/ATTEMPTS.md">Attempts</a> <span>reviewer versions that failed their checks</span></li>
+<li><a href="https://github.com/otherland223/agentic-pr-review-lab#readme">README</a> <span>the lab, the reviewer, the test bench, the results and the limits</span></li>
+<li><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/EXPERIMENTS.md">Experiments</a> <span>each experiment with its rule, result, cost and verdict, the failed ones too</span></li>
+<li><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Research</a> <span>our numbers next to published benchmarks, and how far they compare</span></li>
+<li><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/method/ATTEMPTS.md">Attempts</a> <span>reviewer versions that failed their checks</span></li>
 </ul>
 </div>
 </section>

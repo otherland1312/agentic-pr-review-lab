@@ -11,7 +11,7 @@ case "$repo/" in "$out"/*) echo "docs/site/build.sh: $out holds the repo, refuse
 [ "$out" != "$(realpath -m "$HOME")" ] || { echo "docs/site/build.sh: will not use the home folder"; exit 2; }
 case "$out/" in "$repo"/*) case "$out/" in "$repo/_site/"*) ;; *) echo "docs/site/build.sh: inside the repo only _site/ is allowed"; exit 2;; esac;; esac
 rm -rf "$out"; mkdir -p "$out/img"; cp docs/site/index.html "$out/"; cp docs/img/* "$out/img/"
-page_url="https://otherland1312.github.io/agentic-pr-review-lab/"
+page_url="https://otherland223.github.io/agentic-pr-review-lab/"
 { grep -oE '(src|srcset|href)="[^"]+"' "$out/index.html"; grep -oE 'property="og:image" content="[^"]+"' "$out/index.html" | sed 's/.*content=//'; } \
   | sed -E 's/^[a-z]+=//' | tr -d '"' | while read -r link; do
   link=${link#"$page_url"}                       # the page's own address points into this folder
