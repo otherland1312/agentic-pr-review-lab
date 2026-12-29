@@ -252,6 +252,7 @@ cannot show the bug, the show rules), not in a model verdict. Each attempt with 
 | [`process-model/`](process-model/VALIDATION.md) | a local model of n8n's PR CI: which jobs run, and a container executor |
 | [`method/`](method/RESULTS.md) | all results, negative results, design records, and the rows of each experiment |
 | [`tools/`](tools/README.md) | the quick checks, the chart and the release notes, used by CI |
+| [`cloud/`](cloud/README.md) | the stored tests as Kubernetes jobs, local (kind) or on GKE with Terraform and BigQuery |
 | [`docs/`](docs/RUN.md) | how to run the tests and the full stack, the experiments, the research comparison, the start page |
 
 Plans, hash files and panel reviews of each run are in a separate audit repo. It is not public yet.

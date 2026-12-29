@@ -3,6 +3,10 @@
 The newest version is first. The version is the one of this repository. The reviewer has its own version names
 (v1 to v8), which [RESULTS.md](https://github.com/otherland223/agentic-pr-review-lab/blob/main/method/RESULTS.md#version-names) explains. The research is in progress, so the version stays below 1.0.
 
+## Not released yet
+
+- Test jobs on Kubernetes: [cloud/](cloud/README.md) runs the tests that the agents wrote as Kubernetes jobs, on a local kind cluster or on GKE Autopilot, with Terraform, BigQuery tables and a budget alert. The agents and the model calls stay on the PC. The test pods have no network and no cloud rights. Tested on kind with a demo case, not run on GKE yet.
+
 ## 0.2.0, 29 December 2026
 
 README and start page reorganised around the experiments, with a comparison to published work.

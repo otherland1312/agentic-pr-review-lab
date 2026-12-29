@@ -44,3 +44,16 @@ jobs:
         run: python3 method/recompute_experiments.py
       - name: The chart is the one that its rows give
         run: python3 tools/chart_designs.py && git diff --exit-code docs/img/designs.svg
+
+  terraform:
+    name: Terraform (format and validate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e  # v4.0.1
+        with:
+          terraform_wrapper: false
+      - run: terraform -chdir=cloud/terraform fmt -check -recursive
+      - run: terraform -chdir=cloud/terraform init -backend=false -input=false
+      - run: terraform -chdir=cloud/terraform validate

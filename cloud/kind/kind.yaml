@@ -1,0 +1,6 @@
+# One-node local cluster for testing the jobs without a cloud account.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: lab
+nodes:
+  - role: control-plane

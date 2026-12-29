@@ -1,0 +1,37 @@
+{
+ "run_id": "kind-demo",
+ "cases": [
+  {
+   "id": "demo",
+   "sides": [
+    "old",
+    "new"
+   ],
+   "sources": {
+    "old": {
+     "files": {
+      "package.json": "{\n \"name\": \"lab-demo\",\n \"private\": true,\n \"type\": \"module\",\n \"scripts\": {\n  \"test\": \"vitest run\"\n },\n \"devDependencies\": {\n  \"vitest\": \"^3.2.0\"\n }\n}",
+      "src/total.js": "// Sum of the item prices. The old version drops the last item.\nexport function total(items) {\n  let s = 0;\n  for (let i = 0; i < items.length - 1; i++) s += items[i].price;\n  return s;\n}\n"
+     }
+    },
+    "new": {
+     "files": {
+      "package.json": "{\n \"name\": \"lab-demo\",\n \"private\": true,\n \"type\": \"module\",\n \"scripts\": {\n  \"test\": \"vitest run\"\n },\n \"devDependencies\": {\n  \"vitest\": \"^3.2.0\"\n }\n}",
+      "src/total.js": "// Sum of the item prices.\nexport function total(items) {\n  let s = 0;\n  for (let i = 0; i < items.length; i++) s += items[i].price;\n  return s;\n}\n"
+     }
+    }
+   },
+   "files": {
+    "test/total.test.js": "import { describe, expect, it } from 'vitest';\nimport { total } from '../src/total.js';\n\ndescribe('total', () => {\n  it('adds every item', () => {\n    expect(total([{ price: 2 }, { price: 3 }, { price: 5 }])).toBe(10);\n  });\n  it('has no network in the test pod', async () => {\n    await expect(fetch('https://registry.npmjs.org', { signal: AbortSignal.timeout(3000) })).rejects.toThrow();\n  }, 15000);\n});\n"
+   },
+   "cmd": "cd /repo && ./node_modules/.bin/vitest run test/total.test.js",
+   "repeats": 3,
+   "timeout": 300,
+   "disk": "2Gi",
+   "expect": {
+    "old": "assertion",
+    "new": "pass"
+   }
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+project         = "my-lab-project"
+operator_cidr   = "203.0.113.7/32"
+billing_account = "000000-000000-000000"
+budget_amount   = 10
+budget_currency = "EUR"

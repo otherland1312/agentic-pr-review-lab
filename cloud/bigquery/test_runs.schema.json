@@ -1,0 +1,14 @@
+[
+  {"name": "run_id", "type": "STRING", "mode": "REQUIRED", "description": "one call of labcloud.py run"},
+  {"name": "backend", "type": "STRING", "mode": "REQUIRED", "description": "kind or gke"},
+  {"name": "case_id", "type": "STRING", "mode": "REQUIRED", "description": "case id, for n8n cases the PR number"},
+  {"name": "side", "type": "STRING", "mode": "REQUIRED", "description": "which tree, for example old or new"},
+  {"name": "repeat", "type": "INT64", "mode": "REQUIRED", "description": "1..repeats"},
+  {"name": "rc", "type": "INT64", "mode": "NULLABLE", "description": "exit code of the test command, 124 = time limit, empty = tree did not unpack"},
+  {"name": "verdict", "type": "STRING", "mode": "REQUIRED", "description": "pass, assertion, load_error, other_error or unpack_failed (rules of reviewer/run.py classify)"},
+  {"name": "tests_ran_ok", "type": "BOOL", "mode": "REQUIRED", "description": "the runner reported passed tests and no failed test"},
+  {"name": "secs", "type": "FLOAT64", "mode": "REQUIRED", "description": "time of the test command"},
+  {"name": "unpack_secs", "type": "FLOAT64", "mode": "REQUIRED", "description": "time to unpack the tree"},
+  {"name": "out_tail", "type": "STRING", "mode": "NULLABLE", "description": "last 2000 characters of the test output"},
+  {"name": "recorded_at", "type": "TIMESTAMP", "mode": "REQUIRED", "description": "when the runner collected the row"}
+]

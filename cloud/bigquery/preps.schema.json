@@ -1,0 +1,13 @@
+[
+  {"name": "run_id", "type": "STRING", "mode": "REQUIRED"},
+  {"name": "backend", "type": "STRING", "mode": "REQUIRED"},
+  {"name": "case_id", "type": "STRING", "mode": "REQUIRED"},
+  {"name": "side", "type": "STRING", "mode": "REQUIRED"},
+  {"name": "ok", "type": "BOOL", "mode": "REQUIRED", "description": "the prep job ended without error"},
+  {"name": "job_secs", "type": "FLOAT64", "mode": "NULLABLE", "description": "job wall time, start to end"},
+  {"name": "prep_secs", "type": "INT64", "mode": "NULLABLE", "description": "install and build time"},
+  {"name": "pack_bytes", "type": "INT64", "mode": "NULLABLE", "description": "size of the packed tree"},
+  {"name": "install_rc", "type": "INT64", "mode": "NULLABLE"},
+  {"name": "build_rc", "type": "INT64", "mode": "NULLABLE"},
+  {"name": "log_tail", "type": "STRING", "mode": "NULLABLE"}
+]
