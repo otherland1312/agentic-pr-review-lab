@@ -24,3 +24,25 @@ set 4 numbers of the README results table from these rows. `run_tests.py` checks
 
 Limits: one run per arm. A model judged the hits, and no human checked them yet. The rows copy only the judge grade and
 the alert position, not the judge text.
+
+# Experiment rows
+
+`set4-experiments.csv` has one row for each set-4 PR and one column for each experiment arm and K. A cell is `1` (the
+frozen judge gave grade 2: an alert names the bug), `0` (no hit, or the arm wrote no alert on this PR) or empty (the PR
+was not in this experiment). `python3 method/recompute_experiments.py` recomputes the numbers of
+[docs/EXPERIMENTS.md](../../docs/EXPERIMENTS.md). `run_tests.py` checks them.
+
+| Columns | Experiment (card in EXPERIMENTS.md) | How K was judged |
+|---|---|---|
+| `v4_k1`, `v4_k3`, `v4_k7`, `plain_k1`, `plain_k3`, `plain_k7` | Fair judge for the first K alerts (card 5) | the judge saw only the first K alerts |
+| `b1_*`, `b2_*`, `p51_*`, `p52_*`, `td1_*`, `td2_*` | Single-agent pilot, 2 runs per arm (card 3) | the judge saw all alerts. K comes from the position of the hit |
+| `order_voter_k3`, `order_ranker1_k3`, `order_ranker2_k3`, `order_voter_ranker_k3` | Sorting v4's alerts (card 4) | the judge saw only the first 3 alerts of the new order |
+| `ticket_probe_grade`, `ticket_leak` | Ticket leak probe (card 6): grade of the probe's guess, and 1 if the grade is 1 or more | |
+| `p1_control_*`, `p1_ticket_*` | A written ticket for v4, 10 PRs (card 7) | K=3 and K=7 judged on the first K alerts |
+| `e3_*`, `e7_*` | Voting of several plain runs (card 8) | the judge saw only the first K alerts of the vote list |
+
+`designs.csv` has one line per reviewer design for the chart [docs/img/designs.svg](../../docs/img/designs.svg)
+(`python3 tools/chart_designs.py`). A test checks each line against its source columns.
+
+Limits: model judge, no human check yet. The rows copy only the judge grade (0, 1 or 2). They hold no alert text, no
+judge text and no ticket text.

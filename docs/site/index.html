@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review agent lab: a test bench for AI code reviewers</title>
+<meta name="description" content="Do AI code reviewers find the bugs that got through review? A test bench on real n8n PRs, with every experiment and its rule published.">
+<meta property="og:title" content="Review agent lab: a test bench for AI code reviewers">
+<meta property="og:description" content="Eight reviewer designs on 34 real bugs that got through review. All of them find 8 to 13. Every experiment, its rule and its cost are published.">
+<meta property="og:image" content="https://otherland1312.github.io/agentic-pr-review-lab/img/social-preview.png">
+<meta property="og:url" content="https://otherland1312.github.io/agentic-pr-review-lab/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#f7f5ef,#15181d);--card:light-dark(#fffdf8,#1d2128);--ink:light-dark(#1c1f24,#e8e6df);--soft:light-dark(#545862,#b3b1a8);
+--grid:light-dark(#e6e2d6,#232830);--line:light-dark(#d4cfc1,#363c46);--accent:light-dark(#1f5fbf,#7fb0ff);--mark:light-dark(#8a4b00,#f0b25c)}
+*{box-sizing:border-box;min-width:0}
+html{font-size:17px}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--card);padding:8px 12px;z-index:9}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,.go:focus-visible{outline:3px solid var(--mark);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1060px;margin:auto;padding:0 max(4vw,16px)}
+header{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;padding:22px 0 0}
+nav b{margin-right:auto;font:600 1rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em}
+nav a{padding:6px 0}
+.hero{padding:clamp(34px,6vw,76px) 0 clamp(30px,5vw,60px)}
+.tag{font:600 .78rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mark);margin:0 0 14px}
+h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.08;letter-spacing:-.01em;margin:0 0 18px;max-width:20ch;text-wrap:balance}
+h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;margin:0 0 16px;text-wrap:balance}
+h3{font-size:1rem;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+.lead{font-size:1.18rem;color:var(--soft)}
+.go{display:inline-block;margin:8px 18px 0 0;padding:11px 20px;border:1.5px solid var(--ink);border-radius:6px;color:var(--ink);font-weight:600;text-decoration:none;background:var(--card)}
+.go.main{background:var(--ink);color:var(--paper)}
+section{padding:clamp(34px,5vw,64px) 0;border-bottom:1px solid var(--line)}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+.fig img{display:block;width:100%;min-width:620px;height:auto}
+figcaption,small{display:block;font-size:.86rem;color:var(--soft);margin-top:10px;max-width:72ch}
+.readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;margin-top:26px}
+.reading{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:16px 18px}
+.num{font:600 1.9rem/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.02em;margin:0 0 8px}
+.reading p{color:var(--soft);margin:0;font-size:.95rem}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
+ol.steps li{counter-increment:s;padding-top:10px;border-top:1px solid var(--line)}
+ol.steps li::before{content:"0" counter(s);display:block;font:600 .8rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mark);margin-bottom:4px}
+ol.steps p{color:var(--soft);font-size:.95rem;margin:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:30px;align-items:start}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;overflow-x:auto;font:.9rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0 0 12px}
+ul.links{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.links a{font-weight:600}
+ul.links span{color:var(--soft)}
+footer{padding:28px 0 44px;color:var(--soft);font-size:.88rem}
+.tbl{display:none}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:8px}
+caption{text-align:left;color:var(--soft);font-size:.85rem;padding:0 0 8px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}
+th[scope=row],thead th:first-child{text-align:left;font-weight:500}
+td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (max-width:640px){.fig{display:none}.tbl{display:block}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header>
+<div class="wrap">
+<nav aria-label="Main"><b>review-agent-lab</b><a href="https://github.com/otherland1312/agentic-pr-review-lab">GitHub</a><a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/docs/EXPERIMENTS.md">Experiments</a><a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Research</a></nav>
+<div class="hero">
+<p class="tag">Lab notebook · 34 real bugs · 8 experiments</p>
+<h1>Do AI code reviewers catch the bugs that got through review?</h1>
+<p class="lead">A test bench on merged PRs of n8n, a large open-source project. Each PR caused a bug that a later PR fixed. Each reviewer design reads the PR at merge time, and a frozen model judge decides whether it named that bug.</p>
+<a class="go main" href="https://github.com/otherland1312/agentic-pr-review-lab#readme">Read the README</a><a class="go" href="#try">Try it in one minute</a>
+</div>
+</div>
+</header>
+<main id="main">
+<section>
+<div class="wrap">
+<h2>Eight designs, one narrow band</h2>
+<p>A multi-agent reviewer, one plain agent, other prompts, a written ticket, a model ranker and votes of several runs. All of them find 8 to 13 of the 34 bugs.</p>
+<figure class="fig" style="margin:0">
+<img src="img/designs.svg" width="900" height="446" alt="Bugs found of 34 at the first 3 and the first 7 alerts, and the cost per PR, for eight reviewer designs. All land between 8 and 13 bugs. Reviewer v4 finds 10 at 3 alerts and 13 at 7 alerts for 7.60 dollars per PR. One plain agent finds 10 and 11 for 1.21 dollars.">
+</figure>
+<div class="tbl"><table>
+<caption>Bugs found of 34, and cost per PR in USD. * mean of 2 pilot runs.</caption>
+<thead><tr><th scope="col">Design</th><th scope="col">3 alerts</th><th scope="col">7 alerts</th><th scope="col">$ per PR</th></tr></thead>
+<tbody>
+<tr><th scope="row">Plain agent rerun (2 runs) *</th><td>9</td><td>9</td><td>1.03</td></tr>
+<tr><th scope="row">Plain agent with a written ticket (2 runs) *</th><td>10</td><td>10</td><td>1.19</td></tr>
+<tr><th scope="row">One plain agent</th><td>10</td><td>11</td><td>1.21</td></tr>
+<tr><th scope="row">Plain agent with v4 prompts (2 runs) *</th><td>8</td><td>8</td><td>1.41</td></tr>
+<tr><th scope="row">Vote of 3 plain runs</th><td>11</td><td>11</td><td>3.27</td></tr>
+<tr><th scope="row">Reviewer v4 (multi-agent)</th><td>10</td><td>13</td><td>7.60</td></tr>
+<tr><th scope="row">Vote of 7 single runs</th><td>12</td><td>13</td><td>8.47</td></tr>
+<tr><th scope="row">v4 with plain agent as voter</th><td>12</td><td>13</td><td>8.81</td></tr>
+</tbody></table></div>
+<small>Set 4: 34 PRs. A model judged the hits, and no human has checked them yet. The experiments since the first result ran on PRs that we had already seen, so they can drop an idea, not prove one. Cost at API list price.</small>
+<div class="readings">
+<div class="reading"><p class="num">10 = 10</p><p>bugs in the first 3 alerts, for the multi-agent reviewer and for one plain agent. The plain agent costs about one sixth.</p></div>
+<div class="reading"><p class="num">15 / 34</p><p>bugs that no run of any design found. Most seem to need facts that are not in the PR, such as product intent.</p></div>
+<div class="reading"><p class="num">~30 % vs 55 %</p><p>our rate at 3 alerts against the best agent in the closest published benchmark. The setups differ. <a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Why</a></p></div>
+</div>
+</div>
+</section>
+<section>
+<div class="wrap">
+<h2>How a measurement works</h2>
+<ol class="steps">
+<li><h3>Trace</h3><p>An agent follows a later bug fix back to the PR that caused the bug. Model reviewers check each label, with planted wrong labels among them.</p></li>
+<li><h3>Freeze</h3><p>The set of PRs, the reviewer code, the judge and the plan get a sha256 hash before the scored run.</p></li>
+<li><h3>Replay</h3><p>The reviewer reads each PR at its merge commit, in a sandbox without direct network access, and writes alerts.</p></li>
+<li><h3>Judge</h3><p>A frozen model judge decides whether an alert names the fixed bug. A null control pairs alerts with a wrong fix and must get "no".</p></li>
+</ol>
+</div>
+</section>
+<section>
+<div class="wrap two">
+<div>
+<h2>What a review looks like</h2>
+<p>The multi-agent reviewer also runs as an n8n workflow: a PR goes in, the CI jobs run, agents write bug ideas and a test for each idea, and a draft comment comes out. The draft stays local. Nothing is posted to GitHub.</p>
+<p><a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/method/WORKED-EXAMPLE.md">One hit, step by step</a></p>
+</div>
+<figure class="shot" style="margin:0">
+<img src="img/n8n-agent-pr-check-mas.png" alt="A successful run of the multi-agent review workflow in the local n8n editor: PR in, fetch, CI plan, CI jobs, review, draft comment, result.">
+<figcaption>Screenshot of a real run in a local n8n.</figcaption>
+</figure>
+</div>
+</section>
+<section id="try">
+<div class="wrap two">
+<div>
+<h2>Try it</h2>
+<p>Python 3.10 or newer, no packages. Nothing calls a model or costs money. The commands recompute every number on this page from one row per PR, and check the frozen hashes.</p>
+</div>
+<div>
+<pre><code>git clone https://github.com/otherland1312/agentic-pr-review-lab.git
+cd agentic-pr-review-lab
+python3 method/recompute_experiments.py
+python3 docs/freeze/verify.py
+python3 run_tests.py</code></pre>
+</div>
+</div>
+</section>
+<section>
+<div class="wrap">
+<h2>Read more</h2>
+<ul class="links">
+<li><a href="https://github.com/otherland1312/agentic-pr-review-lab#readme">README</a> <span>the lab, the reviewer, the test bench, the results and the limits</span></li>
+<li><a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/docs/EXPERIMENTS.md">Experiments</a> <span>each experiment with its rule, result, cost and verdict, the failed ones too</span></li>
+<li><a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Research</a> <span>our numbers next to published benchmarks, and how far they compare</span></li>
+<li><a href="https://github.com/otherland1312/agentic-pr-review-lab/blob/main/method/ATTEMPTS.md">Attempts</a> <span>reviewer versions that failed their checks</span></li>
+</ul>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<p>Independent project with public data only. n8n did not make it and does not endorse it. AI agents (Claude, in Claude Code) wrote most of the code and texts and ran the experiments. One person chose the questions, set the budgets and made the decisions. MIT licence.</p>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,9 @@
+design,group,prs,k3,k7,usd_per_pr,judging,source_columns
+Reviewer v4 (multi-agent),main,34,10,13,7.60,first K re-judged,v4_k3 v4_k7
+One plain agent,main,34,10,11,1.21,first K re-judged,plain_k3 plain_k7
+Vote of 3 plain runs,vote,34,11,11,3.27,first K re-judged,e3_k3 e3_k7
+Vote of 7 single runs,vote,34,12,13,8.47,first K re-judged,e7_k3 e7_k7
+v4 with plain agent as voter,order,34,12,13,8.81,K=3 re-judged and K=7 from the hit position,order_voter_k3 v4_k7
+Plain agent rerun (2 runs),pilot,34,9,9,1.03,all alerts judged and K from the hit position (mean of 2 runs),b1_k3 b2_k3 b1_k7 b2_k7
+Plain agent with v4 prompts (2 runs),pilot,34,8,8,1.41,all alerts judged and K from the hit position (mean of 2 runs),p51_k3 p52_k3 p51_k7 p52_k7
+Plain agent with a written ticket (2 runs),pilot,34,10,10,1.19,all alerts judged and K from the hit position (mean of 2 runs),td1_k3 td2_k3 td1_k7 td2_k7

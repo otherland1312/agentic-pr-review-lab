@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="446" viewBox="0 0 900 446" role="img" aria-labelledby="t d">
+<title id="t">Bugs found by each reviewer design, and cost per PR</title>
+<desc id="d">Set 4, 34 PRs with an escaped bug, model-judged. Plain agent rerun (2 runs): 9 of 34 at 3 alerts, 9 at 7 alerts, $1.03 per PR; Plain agent with a written ticket (2 runs): 10 of 34 at 3 alerts, 10 at 7 alerts, $1.19 per PR; One plain agent: 10 of 34 at 3 alerts, 11 at 7 alerts, $1.21 per PR; Plain agent with v4 prompts (2 runs): 8 of 34 at 3 alerts, 8 at 7 alerts, $1.41 per PR; Vote of 3 plain runs: 11 of 34 at 3 alerts, 11 at 7 alerts, $3.27 per PR; Reviewer v4 (multi-agent): 10 of 34 at 3 alerts, 13 at 7 alerts, $7.60 per PR; Vote of 7 single runs: 12 of 34 at 3 alerts, 13 at 7 alerts, $8.47 per PR; v4 with plain agent as voter: 12 of 34 at 3 alerts, 13 at 7 alerts, $8.81 per PR. No design is far from the others. No run of any design found 15 of the 34 bugs.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}.t{font-size:17px;font-weight:600}.h{font-size:13px;font-weight:600}.l{font-size:13px}.s{font-size:12px}.m{font-size:11px}.bg{fill:#fcfcfb}text{fill:#0b0b0b}.s{fill:#52514e}.m{fill:#6b6a65}.g{stroke:#e1e0d9;stroke-width:1}.ax{stroke:#c3c2b7;stroke-width:1}.span{stroke:#2a78d6;stroke-width:2;stroke-linecap:round}.k7{fill:#2a78d6;stroke:#fcfcfb;stroke-width:2}.k3{fill:#fcfcfb;stroke:#2a78d6;stroke-width:2}@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}text{fill:#f0efec}.s{fill:#c3c2b7}.m{fill:#a9a79f}.g{stroke:#2c2c2a}.ax{stroke:#383835}.span{stroke:#3987e5}.k7{fill:#3987e5;stroke:#1a1a19}.k3{fill:#1a1a19;stroke:#3987e5}}</style>
+<rect width="900" height="446" class="bg" rx="12"/>
+<text class="t" x="20" y="32">Bugs found of 34, at the first 3 and the first 7 alerts</text>
+<text class="s" x="20" y="54">Set 4: 34 merged PRs, each with a bug that a later PR fixed. A frozen model judge decides a hit. No human check yet.</text>
+<circle class="k3" cx="306" cy="80" r="6"/><text class="s" x="318" y="84">first 3 alerts</text>
+<circle class="k7" cx="428" cy="80" r="6"/><text class="s" x="440" y="84">first 7 alerts</text>
+<text class="h" x="880" y="84" text-anchor="end">$ per PR</text>
+<line class="g" x1="300.0" y1="98" x2="300.0" y2="366"/>
+<text class="m" x="300.0" y="382" text-anchor="middle">0</text>
+<line class="g" x1="400.0" y1="98" x2="400.0" y2="366"/>
+<text class="m" x="400.0" y="382" text-anchor="middle">5</text>
+<line class="g" x1="500.0" y1="98" x2="500.0" y2="366"/>
+<text class="m" x="500.0" y="382" text-anchor="middle">10</text>
+<line class="g" x1="600.0" y1="98" x2="600.0" y2="366"/>
+<text class="m" x="600.0" y="382" text-anchor="middle">15</text>
+<line class="g" x1="700.0" y1="98" x2="700.0" y2="366"/>
+<text class="m" x="700.0" y="382" text-anchor="middle">20</text>
+<text class="m" x="300" y="400">bugs found (of 34)</text>
+<text class="l" x="20" y="116">Plain agent rerun (2 runs) *</text>
+<circle class="k7" cx="480.0" cy="112" r="6"/>
+<circle class="k3" cx="480.0" cy="112" r="3"/>
+<text class="s" x="492.0" y="116">9 / 9</text>
+<text class="l" x="880" y="116" text-anchor="end">1.03</text>
+<text class="l" x="20" y="150">Plain agent with a written ticket (2 runs) *</text>
+<circle class="k7" cx="500.0" cy="146" r="6"/>
+<circle class="k3" cx="500.0" cy="146" r="3"/>
+<text class="s" x="512.0" y="150">10 / 10</text>
+<text class="l" x="880" y="150" text-anchor="end">1.19</text>
+<text class="l" x="20" y="184">One plain agent</text>
+<line class="span" x1="500.0" y1="180" x2="520.0" y2="180"/>
+<circle class="k7" cx="520.0" cy="180" r="6"/>
+<circle class="k3" cx="500.0" cy="180" r="6"/>
+<text class="s" x="532.0" y="184">10 / 11</text>
+<text class="l" x="880" y="184" text-anchor="end">1.21</text>
+<text class="l" x="20" y="218">Plain agent with v4 prompts (2 runs) *</text>
+<circle class="k7" cx="460.0" cy="214" r="6"/>
+<circle class="k3" cx="460.0" cy="214" r="3"/>
+<text class="s" x="472.0" y="218">8 / 8</text>
+<text class="l" x="880" y="218" text-anchor="end">1.41</text>
+<text class="l" x="20" y="252">Vote of 3 plain runs</text>
+<circle class="k7" cx="520.0" cy="248" r="6"/>
+<circle class="k3" cx="520.0" cy="248" r="3"/>
+<text class="s" x="532.0" y="252">11 / 11</text>
+<text class="l" x="880" y="252" text-anchor="end">3.27</text>
+<text class="l" x="20" y="286">Reviewer v4 (multi-agent)</text>
+<line class="span" x1="500.0" y1="282" x2="560.0" y2="282"/>
+<circle class="k7" cx="560.0" cy="282" r="6"/>
+<circle class="k3" cx="500.0" cy="282" r="6"/>
+<text class="s" x="572.0" y="286">10 / 13</text>
+<text class="l" x="880" y="286" text-anchor="end">7.60</text>
+<text class="l" x="20" y="320">Vote of 7 single runs</text>
+<line class="span" x1="540.0" y1="316" x2="560.0" y2="316"/>
+<circle class="k7" cx="560.0" cy="316" r="6"/>
+<circle class="k3" cx="540.0" cy="316" r="6"/>
+<text class="s" x="572.0" y="320">12 / 13</text>
+<text class="l" x="880" y="320" text-anchor="end">8.47</text>
+<text class="l" x="20" y="354">v4 with plain agent as voter</text>
+<line class="span" x1="540.0" y1="350" x2="560.0" y2="350"/>
+<circle class="k7" cx="560.0" cy="350" r="6"/>
+<circle class="k3" cx="540.0" cy="350" r="6"/>
+<text class="s" x="572.0" y="354">12 / 13</text>
+<text class="l" x="880" y="354" text-anchor="end">8.81</text>
+<text class="m" x="20" y="432">* pilot runs: mean of 2 runs, the judge saw all alerts and K comes from the position of the hit. Rows: method/data/designs.csv</text>
+</svg>

@@ -3,6 +3,17 @@
 The newest version is first. The version is the one of this repository. The reviewer has its own version names
 (v1 to v8), which [RESULTS.md](https://github.com/otherland1312/agentic-pr-review-lab/blob/main/method/RESULTS.md#version-names) explains. The research is in progress, so the version stays below 1.0.
 
+## 0.2.0, not released yet
+
+The lab is now framed as a test bench for AI code reviewers, with every experiment on one page and a comparison with published work.
+
+- **Eight experiments in one place:** [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) gives each experiment with its question, the rule fixed before the run, the result, the cost and the verdict. New since 0.1.0: a single-agent pilot, sorting of v4's alerts, a fair judge for the first K alerts, a ticket leak probe, a written ticket for v4, and votes of several plain runs. None of them made a reviewer clearly better.
+- **A corrected number:** a judge that sees only the first 3 alerts gives v4 10 hits there, not 7. With 3 alerts, v4 and one plain agent find the same number of bugs (10 of 34).
+- **Main finding so far:** every design finds 8 to 13 of the 34 bugs, and 15 bugs were never found by any run. The limit looks like missing information, not the architecture. This is on seen data.
+- **Comparison with research:** [docs/RESEARCH.md](docs/RESEARCH.md) puts our numbers next to published benchmarks, with a note on how far each one compares. Our rates are lower than in the closest benchmark.
+- **Check it yourself:** one row per PR for all new experiments, a script that recomputes them and tests that check them. The rules of the voting test are published unchanged with their hash.
+- **New in the repository:** a start page for GitHub Pages, a chart of all designs, SECURITY.md, and CI runs on main that the next push no longer cancels.
+
 ## 0.1.0, 28 December 2026
 
 The first release: the reviewer, the test bench and all results so far.

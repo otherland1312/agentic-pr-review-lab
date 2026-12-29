@@ -1,25 +1,52 @@
-# Agentic PR review lab
+# Review agent lab
 
-**Agents that check n8n pull requests, and a test bench that shows if they really help.**
+**A test bench for AI code reviewers on real bugs that got through code review.**
 
 [![Tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
 [![Release](https://img.shields.io/github/v/release/otherland1312/agentic-pr-review-lab)](../../releases)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-AI code reviewers are easy to build and hard to judge. This lab builds one for a real project,
-[n8n-io/n8n](https://github.com/n8n-io/n8n), and tests it on bugs that got through human review and were fixed later.
+AI code reviewers are easy to build and hard to judge, because a demo shows the bugs that a reviewer finds, not the ones
+that it misses. This lab takes merged PRs of a real project, [n8n-io/n8n](https://github.com/n8n-io/n8n), that caused a
+bug that a later PR fixed, and asks each reviewer design whether it names that bug at merge time. Sets, plans and the
+model judge are frozen by hash before each scored run, and every experiment is published, the failed ones too.
 
-- **Result so far:** on 34 unseen PRs, each with such a bug, our multi-agent reviewer named the bug on 14 (41 %) and one
-  plain agent on 11 (32 %). The test is too small to show a difference in either direction (p = 0.375).
-- **Cost:** the plain agent costs about one sixth as much.
-- **Open:** a model judged the hits. No human has checked them yet.
-- **Checkable:** plans, code and test sets were frozen by hash before each scored run. The rows of the main result are
-  here, and one command recomputes it.
-- **Failures included:** four later versions of the reviewer failed their checks, and each one is documented.
+<p align="center">
+<img src="docs/img/designs.svg" width="900" alt="Bugs found of 34 at the first 3 and the first 7 alerts, and the cost per PR, for eight reviewer designs. All designs land between 8 and 13 bugs. Reviewer v4 finds 10 at 3 alerts and 13 at 7 alerts for 7.60 dollars per PR. One plain agent finds 10 and 11 for 1.21 dollars.">
+</p>
 
-[At a glance](#the-lab-at-a-glance) · [Try it](#try-it) · [Reviewer](#how-the-reviewer-works) · [Test bench](#how-the-test-bench-works) · [Results](#results) · [What did not work](#what-did-not-work) · [Limits](#limits) · [Next](#next) · [Folders](#find-your-way)
+**What we found so far** (34 PRs, model-judged, no human check yet):
 
-## The lab at a glance
+- **Every design lands at 8 to 13 of the 34 bugs.** A multi-agent reviewer, one plain agent, other prompts, a written
+  ticket, a ranker and votes of several runs do not move this much. With a reader who reads 3 alerts, the multi-agent
+  reviewer and one plain agent find the same number (10), and the plain agent costs about one sixth as much.
+- **15 of the 34 bugs were never found,** in any run of any design. An earlier sort of the misses says that most need
+  facts that are not in the PR, such as product intent. So the limit looks like missing information, not the
+  architecture of the reviewer. This is a pattern on data that we had seen. The next unseen set can test it.
+- **Our rates are lower than in the closest published benchmark** (about 30 % of the bugs in the first 3 alerts, against 55 % for the best agent there). Possible
+  reasons and a fair comparison: [docs/RESEARCH.md](docs/RESEARCH.md).
+- **Eight experiments, each with its rule, result, cost and verdict:** [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+  One command recomputes their numbers from one row per PR.
+
+[Try it](#try-it) · [Experiments](docs/EXPERIMENTS.md) · [Research](docs/RESEARCH.md) · [Reviewer](#how-the-reviewer-works) · [Test bench](#how-the-test-bench-works) · [Results](#results) · [Limits](#limits) · [Folders](#find-your-way)
+
+## Try it
+
+You need Python 3.10 or newer, and no packages. Nothing here calls a model or costs money.
+
+```bash
+git clone https://github.com/otherland1312/agentic-pr-review-lab.git
+cd agentic-pr-review-lab
+python3 method/recompute_set4.py         # the main result, from one row per PR
+python3 method/recompute_experiments.py  # the numbers of all experiments
+python3 docs/freeze/verify.py            # the published files still have their frozen hashes
+python3 run_tests.py                     # the tests that need only this repo
+```
+
+The live workflows need n8n, Docker and a Claude login, and the reviewer needs data that is not in this repo:
+[docs/RUN.md](docs/RUN.md).
+
+## What is in the lab
 
 <p align="center">
 <img src="docs/img/system-overview.svg" width="900" alt="Live path: an n8n workflow takes one PR, runs the CI jobs, and calls reviewer v4, whose agents run in a sandbox. The draft goes to a local file that a person reads. Test bench: later bug fixes are traced to the PR that caused them, labels are checked, the set is frozen, the same reviewer is replayed, and a frozen judge scores each PR.">
@@ -34,28 +61,10 @@ Colours in the diagrams: blue = AI agent, amber = human, green = automatic step 
 | **[Risk check](n8n-workflows/AGENT-PR-RISK.md)** | Reads a PR and tells the reviewer which rules apply, what can go wrong and where to look first. | A first version with risk tiers failed its one test. PR size did better (the test setup favours size). So it gives facts and a hint, no tier |
 | **[Agent sandbox](reviewer/sandbox.py)** | Review agents run in containers without direct network. A proxy outside holds the real token. | Used for all runs of the current reviewer |
 
-**Main lesson:** a clean test is worth more than more agents. The multi-agent reviewer costs about 6 times more than one
-plain agent, and we could not show that it finds more bugs.
-
-## Try it
-
-You need Python 3.10 or newer, and no packages. Nothing here calls a model or costs money.
-
-```bash
-git clone https://github.com/otherland1312/agentic-pr-review-lab.git
-cd agentic-pr-review-lab
-python3 method/recompute_set4.py   # the main result, from one row per PR
-python3 docs/freeze/verify.py      # the published files still have their frozen hashes
-python3 run_tests.py               # the tests that need only this repo
-```
-
-The live workflows need n8n, Docker and a Claude login, and the reviewer needs data that is not in this repo:
-[docs/RUN.md](docs/RUN.md).
-
 ## How the reviewer works
 
 <p align="center">
-<img src="docs/img/reviewer-flow.svg" width="900" alt="Code collects facts about the PR. In a sandbox, agents write bug ideas and one test per idea. A harness keeps an idea only if its test fails on the PR and passes on the base. A person reads the draft; nothing is posted to GitHub.">
+<img src="docs/img/reviewer-flow.svg" width="900" alt="Code collects facts about the PR. In a sandbox, agents write bug ideas and one test per idea. A harness keeps an idea only if its test fails on the PR and passes on the base. A person reads the draft. Nothing is posted to GitHub.">
 </p>
 
 The draft keeps measured facts (CI and test results) apart from model claims. A test-backed alert shows a behaviour change. It
@@ -71,7 +80,7 @@ A **hit** = a frozen model judge says that an alert names the bug that a later f
 labels first, then scores a reviewer run with the judge.
 
 <p align="center">
-<img src="docs/img/test-bench.svg" width="900" alt="Attribution traces a later fix to the PR that caused the bug, or abstains. Model reviewers check each label, with planted wrong labels between them; wrong labels leave the set. The set is frozen by hash. The reviewer runs on each PR, and a frozen judge decides if an alert names the bug. A null control with an unrelated bug must get &quot;no&quot;. A human check of the hits is still open.">
+<img src="docs/img/test-bench.svg" width="900" alt="Attribution traces a later fix to the PR that caused the bug, or abstains. Model reviewers check each label, with planted wrong labels between them. Wrong labels leave the set. The set is frozen by hash. The reviewer runs on each PR, and a frozen judge decides if an alert names the bug. A null control with an unrelated bug must get &quot;no&quot;. A human check of the hits is still open.">
 </p>
 
 Most fixes do not lead to a usable label. For set 4, 194 fixes gave 34 bug PRs:
@@ -135,6 +144,8 @@ All numbers in one table:
   `python3 method/recompute_set4.py` recomputes the set 4 rows of this table from it ($0). One hit, step by step:
   [WORKED-EXAMPLE.md](method/WORKED-EXAMPLE.md).
 - **Hits count all alerts** (about 6 per PR on set 4). A developer sees at most 3. On set 2, some hits were not among these 3.
+- **At the first 3 alerts the two arms are equal.** A judge that saw only the first 1, 3 or 7 alerts gave v4 5, 10 and 13
+  hits and the plain agent 7, 10 and 11 ([EXPERIMENTS.md, card 5](docs/EXPERIMENTS.md#5-a-fair-judge-for-the-first-k-alerts)).
 - **No difference shown is not "equal".** A true gap of 20 points would show only about half of the time.
 - **v4 wrote about 4 times more alerts** than the plain agent. This can favour v4.
 - **A fault of our sandbox audit worked against the plain agent.** The audit read a `-p` option of the TypeScript
@@ -167,7 +178,7 @@ All 37 PRs, one line each: [MISSED-BUGS.md](method/MISSED-BUGS.md).
 The risk check workflow reads a PR and writes a note for the reviewer. It never approves a PR.
 
 <p align="center">
-<img src="docs/img/risk-flow.svg" width="900" alt="The workflow reads the PR with GET requests only. Fixed code rules decide if a person must look. One model question says what can go wrong. The note goes to the reviewer; the workflow never approves a PR.">
+<img src="docs/img/risk-flow.svg" width="900" alt="The workflow reads the PR with GET requests only. Fixed code rules decide if a person must look. One model question says what can go wrong. The note goes to the reviewer. The workflow never approves a PR.">
 </p>
 
 A first version also gave a risk tier: how many people must approve a PR. It failed its test against PR size:
@@ -183,7 +194,7 @@ Details: [RESULTS.md, section 11](method/RESULTS.md#11-risk-step-does-a-model-ti
 Each attempt had a pass rule that we wrote down before the check. Most of them failed, and all of them stay visible.
 
 <p align="center">
-<img src="docs/img/version-timeline.svg" width="900" alt="Each attempt had a pass rule written before the check. v1 to v2 showed no gain, v3 dropped on unseen PRs, v4 was kept but its gain over v3 was within noise. v4 showed no gain over one plain agent. v5 failed, v6, v7 and v8 were NO-GO. Show rule C2 was NO-GO; show rule C1 passed on seen PRs and waits for an unseen set.">
+<img src="docs/img/version-timeline.svg" width="900" alt="Each attempt had a pass rule written before the check. v1 to v2 showed no gain, v3 dropped on unseen PRs, v4 was kept but its gain over v3 was within noise. v4 showed no gain over one plain agent. v5 failed, v6, v7 and v8 were NO-GO. Show rule C2 was NO-GO. Show rule C1 passed on seen PRs and waits for an unseen set.">
 </p>
 
 **What we learned:** many misses need knowledge that the diff and the code do not show, such as product intent, conventions and outside systems ([details](#what-limits-the-reviewer)). More effort, more agents and more runs did not find them. Where v4 had the right idea and still missed, the loss was in a code step after the idea (a test gate, a test that cannot show the bug, the show rules), not in a model verdict.
@@ -210,8 +221,11 @@ Each attempt with its idea, result and cost: [ATTEMPTS.md](method/ATTEMPTS.md). 
 3. Ticket context. Many misses may need product intent ([why](#what-limits-the-reviewer)), and the ticket often states it. The live workflow can now add the
    linked ticket to the reviewer's input ([how](n8n-workflows/AGENT-PR-CHECK-MAS.md#optional-ticket-context-v4-only)).
    We could not measure it: about 87 % of n8n PRs link a private Linear ticket, and we have no access. Only about 4 % close a
-   public GitHub issue. One live run (PR #46667) checked that the input works. With access to the tickets, this is the
-   first experiment we would run.
+   public GitHub issue. One live run (PR #46667) checked that the input works. A ticket that a model writes from the PR
+   is no substitute: it did not help v4 ([EXPERIMENTS.md, card 7](docs/EXPERIMENTS.md#7-a-written-ticket-for-v4)). With
+   access to the real tickets, this is the first experiment we would run.
+4. For a fair comparison with published benchmarks: a human check of the judge, a check of a sample of the bug labels,
+   and hit rates at 5 and 10 alerts ([RESEARCH.md](docs/RESEARCH.md#what-we-would-need-for-a-fair-comparison)).
 
 ## Find your way
 
@@ -229,8 +243,7 @@ Plans, hash files and panel reviews of each run are in a separate audit repo. It
 
 ## Related research
 
-Recent papers point the same way: multi-agent setups add little recall for several times the cost, and simple baselines
-are strong. Six papers and what each one means for this lab: [RELATED-RESEARCH.md](docs/RELATED-RESEARCH.md).
+The closest benchmark, other studies and what each one means for this lab: [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ## How it was made
 

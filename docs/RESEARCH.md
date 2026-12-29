@@ -1,0 +1,91 @@
+# How our numbers compare with published work
+
+This page puts the lab's numbers next to published benchmarks and studies of AI code review. We opened each source on
+29 December 2026 and read each number on this page there, in the abstract or in a result table. Most sources are
+preprints, so they are not peer reviewed yet. Vendor numbers are marked as vendor claims.
+
+**Short version.** The closest benchmark, CRBugBench, uses a method like ours and reports higher rates. Its best agent
+finds 55.4 % of bugs in its first 3 comments. Ours find about 30 %. The setups differ in ways that can explain a large
+part of the gap, but not all of it with certainty. Two of its findings match ours: more agents add little for a much
+higher cost, and agents do worse when a bug needs project knowledge that is not in the diff.
+
+## Our setup, so that you can compare
+
+| | This lab, set 4 |
+|---|---|
+| Code | one large open-source TypeScript monorepo (n8n) |
+| Bugs | 34 bugs that got through review, traced from a later fix PR back to the PR that caused them, then checked by a label step |
+| Reviewer input | the PR at its merge commit: diff, repo checkout, a sandbox that can run tests |
+| Judge | one frozen model judge, grade 0 to 2, a hit at grade 2. No human agreement check yet |
+| Measure | share of the 34 PRs with a hit in the first K alerts, K = 1, 3, 7 |
+| Result | v4: 15 %, 29 %, 38 % (5, 10, 13 of 34). One plain agent: 21 %, 29 %, 32 % (7, 10, 11 of 34) |
+| Cost | $7.60 per PR for v4, $1.21 for one plain agent, API list price |
+
+The rows are in [method/data/set4-experiments.csv](../method/data/set4-experiments.csv). How each number was measured:
+[EXPERIMENTS.md](EXPERIMENTS.md), card 5.
+
+## Numbers that we can put next to ours
+
+| Source | What was measured | Their number | How comparable |
+|---|---|---|---|
+| **CRBugBench, "Fix" track** (Yang et al., [arXiv:2610.13668](https://arxiv.org/abs/2610.13668), Oct 2026, preprint) | Bugs found after merge, traced back to the PR that caused them. Share of tasks with the bug in the first k comments. 500 tasks from 98 GitHub repos, 5 languages. Three model judges by majority | claude-opus-5: 36.2 / 55.4 / 64.2 % at k = 1 / 3 / 5, $3.38 per task. claude-opus-4.6: 27.0 / 35.0 / 36.4 %, $1.44 | **Close.** Same task and measure. Differences: many repos, a three-judge vote with a human check (kappa 0.89 on 40 items), k = 5 and 10 instead of 7, and its pipeline keeps the clearest pairs |
+| **CRBugBench, industry repos** (same paper) | The same agents on 800 tasks from proprietary monorepos at one company | Up to 25.5 % lower than on GitHub. Only 22.8 % of the industry bugs are visible in the diff, against 46.1 % on GitHub | **Partly.** A large monorepo with much project context is more like our setting. This direction can explain part of our gap |
+| **CR-Bench-verified** (Pereira et al., [arXiv:2603.11078](https://arxiv.org/abs/2603.11078), 2026) | Bugs from SWE-Bench (Python), traced back with git blame. 174 checked tasks. Recall and precision over all comments | Best agent: recall 32.76 %, precision 5.10 % | **Partly.** Same idea, but Python, no top-K cut, and the judge has no human check |
+| **SWR-Bench** (Zeng et al., [arXiv:2509.01494](https://arxiv.org/abs/2509.01494), 2025) | 1,000 Python PRs, issues from review threads and later commits, also clean PRs | Best tool: precision 16.65 %, recall 23.18 %, F1 19.38 %. Several reviews merged by a model: F1 up to 43.67 % higher (relative) | **Partly.** Mixes bugs with style and refactoring. It also measures false alarms, which we do not |
+| **c-CRAB** (Zhang et al., [arXiv:2603.23448](https://arxiv.org/abs/2603.23448), 2026) | Human review comments turned into tests. A fixer agent uses only the AI review. Score = hidden tests that pass | All four agents together solve about 40 % | **Not directly.** It measures "what a human reviewer asked for", not escaped bugs. Its test-based oracle needs no model judge, which is a good idea for us |
+| **Macroscope benchmark** ([blog post](https://macroscope.com/blog/code-review-benchmark), Sep 2025), **vendor claim** | 118 bugs from 45 open-source repos, traced back with git blame, replayed as PRs | Best tool 48.31 % at 2.55 comments per PR. Another tool 45.76 % at 10.84 comments per PR | **Partly.** Close design and it counts comments per PR. Run by a vendor that ranks itself first, default tool settings, no top-K cut |
+| **Greptile benchmark** ([page](https://www.greptile.com/benchmarks), Dec 2026), **vendor claim** | 168 PRs that caused critical or severe bugs that were later fixed or reverted. Two blinded model judges | Best tool 83.3 % recall on critical and severe bugs. Claude Code with Opus 5.5: 72.5 % | **Partly.** Close design, but only severe bugs, no top-K cut, and the vendor ranks itself first |
+
+### Why our rates are lower
+
+We cannot say for certain. These are the differences that we can see:
+
+1. **Project context.** n8n is a large monorepo, and an earlier sort of our misses found that most need facts outside
+   the PR ([WHAT-LIMITS-THE-REVIEWER.md](../method/WHAT-LIMITS-THE-REVIEWER.md)). CRBugBench reports the same effect on
+   industry monorepos.
+2. **Bug selection.** Our bugs passed human review. CRBugBench's Fix track bugs also passed review, but its pipeline
+   ranks pairs by how clearly the fix blames the PR and keeps the top ones per repo.
+3. **Judge.** We use one frozen judge, and a hit needs grade 2 ("names the bug"). Their three-judge vote may count a
+   partly matching comment more often. Our judge has no human agreement check yet.
+4. **Model and harness.** Our reviewers ran on Claude models through Claude Code, not through the harness of the paper.
+5. **Size.** With 34 PRs, 10 hits (29 %) have a 95 % interval of about 15 % to 47 % (Clopper-Pearson).
+
+## What the studies say about our questions
+
+**More agents.** CRBugBench reports that multi-agent setups add 2.8 points on average at 3.68 times the cost, and that
+prompt changes give more per dollar. "When Single Agent Is Enough"
+([arXiv:2611.23283](https://arxiv.org/abs/2611.23283), preprint) finds that single agents perform comparably to
+multi-agent systems in review comment generation, and sometimes better. Tran and Kiela
+([arXiv:2604.02460](https://arxiv.org/abs/2604.02460), preprint) show for reasoning tasks that many multi-agent gains
+disappear when the compute is equal. Our cards 2, 3 and 8 point the same way.
+
+**Several runs.** SWR-Bench raised F1 by up to 43.67 % when a model merged several reviews into one. Our vote of 3 plain
+runs added only 1 bug at K=3 (card 8). Our vote keeps the agreed alerts first and does not merge the text, so it is a
+different method. A merge step is an idea for a next test.
+
+**The judge.** Published human agreement for model judges of code review is high but not perfect: kappa 0.89 on 40
+items in CRBugBench, and about 90 % agreement in SWR-Bench. Our judge needs the same check before our numbers can stand
+fully next to theirs.
+
+**The bug labels.** Tracing a fix back to the change that caused it (the SZZ method) makes errors. On the Linux kernel,
+Lyu et al. ([arXiv:2308.05060](https://arxiv.org/abs/2308.05060)) found 13.8 % lower recall than an earlier study, and
+17.47 % of fixes have no line to blame. An agent-based method raised F1 from 0.64 to 0.81 on that data
+([arXiv:2603.29378](https://arxiv.org/abs/2603.29378)). So some of our labels can be wrong, and no reviewer can reach
+100 %. Our attribution is agent-based and has a label check, but we have not measured its error rate.
+
+**Tests as proof.** Meta reports that change-aware tests found 4 times more candidate bugs than general tests, and that
+8 of 41 candidates sent to engineers were real ([arXiv:2601.22832](https://arxiv.org/abs/2601.22832)). On 145 PRs,
+8 % to 17 % of LLM-written regression tests locked in wrong behaviour, and only 2.4 % to 4.8 % revealed a fault
+([arXiv:2610.11835](https://arxiv.org/abs/2610.11835)). So a failing test from our reviewer shows a change in
+behaviour. It does not prove a bug.
+
+**In real use.** Studies of deployed review bots measure whether developers act on a comment, not whether escaped bugs
+are found. At Atlassian, 38.70 % of AI comments led to a code change ([arXiv:2601.01129](https://arxiv.org/abs/2601.01129)).
+This is why we report alerts per PR next to hits.
+
+## What we would need for a fair comparison
+
+1. A human check of the judge on at least 40 alerts, like CRBugBench.
+2. A manual check of a sample of our bug labels.
+3. Hit rates at k = 5 and 10 next to K = 3 and 7.
+4. A run of one public benchmark task set through our reviewer, so that the setups are the same.
