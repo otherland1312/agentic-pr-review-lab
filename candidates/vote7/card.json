@@ -1,0 +1,38 @@
+{
+ "target": "n8n set 4 (34 PRs, seen data)",
+ "id": "vote7",
+ "name": "Vote of 7 runs of 3 single-agent designs",
+ "design": "ensemble",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "effort": "high",
+ "reads": [
+  "diff",
+  "repo at merge",
+  "written ticket (2 of 7 runs)"
+ ],
+ "tools": [
+  "read",
+  "search",
+  "run tests in a sandbox"
+ ],
+ "usd_per_pr": 8.47,
+ "code": "not public yet (vote script in the private pilot repo); rules: method/rules/2026-12-29-vote-RULES.md",
+ "runs": 1,
+ "judging": "first K re-judged",
+ "rows": {
+  "k1": [
+   "e7_k1"
+  ],
+  "k3": [
+   "e7_k3"
+  ],
+  "k7": [
+   "e7_k7"
+  ]
+ },
+ "experiments": [
+  8
+ ]
+}

@@ -29,8 +29,10 @@ What we found so far (set 4: 34 PRs, one model judge, no human check yet):
 - The closest published benchmark reports higher rates, with an older Claude model on other repos and other bugs:
   [docs/RESEARCH.md](docs/RESEARCH.md).
 - Eight experiments, each with its rule, result, cost and verdict: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+- The lab is becoming a benchmark for review strategies, with n8n as the first target: the concept is in
+  [docs/BENCHMARK.md](docs/BENCHMARK.md), the first board (seen data) in [docs/LEADERBOARD.md](docs/LEADERBOARD.md).
 
-[Recompute the numbers](#recompute-the-numbers) · [Words](#words-used-here) · [Experiments](docs/EXPERIMENTS.md) · [Research](docs/RESEARCH.md) · [Results](#results) · [Limits](#limits) · [Folders](#folders)
+[Recompute the numbers](#recompute-the-numbers) · [Words](#words-used-here) · [Benchmark](docs/BENCHMARK.md) · [Leaderboard](docs/LEADERBOARD.md) · [Experiments](docs/EXPERIMENTS.md) · [Research](docs/RESEARCH.md) · [Results](#results) · [Limits](#limits) · [Folders](#folders)
 
 ## Recompute the numbers
 
@@ -252,6 +254,7 @@ cannot show the bug, the show rules), not in a model verdict. Each attempt with 
 | [`process-model/`](process-model/VALIDATION.md) | a local model of n8n's PR CI: which jobs run, and a container executor |
 | [`method/`](method/RESULTS.md) | all results, negative results, design records, and the rows of each experiment |
 | [`tools/`](tools/README.md) | the quick checks, the chart and the release notes, used by CI |
+| [`candidates/`](candidates/README.md) | one card for each review strategy on the leaderboard |
 | [`cloud/`](cloud/README.md) | the stored tests as Kubernetes jobs, local (kind) or on GKE with Terraform and BigQuery |
 | [`docs/`](docs/RUN.md) | how to run the tests and the full stack, the experiments, the research comparison, the start page |
 

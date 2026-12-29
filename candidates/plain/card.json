@@ -1,0 +1,38 @@
+{
+ "target": "n8n set 4 (34 PRs, seen data)",
+ "id": "plain",
+ "name": "One plain agent",
+ "design": "single agent",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "effort": "high",
+ "reads": [
+  "diff",
+  "repo at merge"
+ ],
+ "tools": [
+  "read",
+  "search",
+  "run tests in a sandbox"
+ ],
+ "usd_per_pr": 1.21,
+ "code": "reviewer/base1.py",
+ "runs": 1,
+ "judging": "first K re-judged",
+ "rows": {
+  "k1": [
+   "plain_k1"
+  ],
+  "k3": [
+   "plain_k3"
+  ],
+  "k7": [
+   "plain_k7"
+  ]
+ },
+ "experiments": [
+  2,
+  5
+ ]
+}

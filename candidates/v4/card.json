@@ -1,0 +1,39 @@
+{
+ "target": "n8n set 4 (34 PRs, seen data)",
+ "id": "v4",
+ "name": "Reviewer v4 (multi-agent)",
+ "design": "multi-agent",
+ "models": [
+  "claude-opus-5-5 (ideas)",
+  "claude-sonnet-5-5 (test steps)"
+ ],
+ "effort": "high",
+ "reads": [
+  "diff",
+  "repo at merge"
+ ],
+ "tools": [
+  "read",
+  "search",
+  "run tests in a sandbox"
+ ],
+ "usd_per_pr": 7.6,
+ "code": "reviewer/l3v1.py, reviewer/prompts_l3v1.py",
+ "runs": 1,
+ "judging": "first K re-judged",
+ "rows": {
+  "k1": [
+   "v4_k1"
+  ],
+  "k3": [
+   "v4_k3"
+  ],
+  "k7": [
+   "v4_k7"
+  ]
+ },
+ "experiments": [
+  2,
+  5
+ ]
+}

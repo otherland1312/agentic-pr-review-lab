@@ -1,0 +1,36 @@
+{
+ "target": "n8n set 4 (34 PRs, seen data)",
+ "id": "plain-rerun",
+ "name": "Plain agent rerun (2 runs)",
+ "design": "single agent",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "effort": "high",
+ "reads": [
+  "diff",
+  "repo at merge"
+ ],
+ "tools": [
+  "read",
+  "search",
+  "run tests in a sandbox"
+ ],
+ "usd_per_pr": 1.03,
+ "code": "reviewer/base1.py",
+ "runs": 2,
+ "judging": "all alerts judged and K from the hit position",
+ "rows": {
+  "k3": [
+   "b1_k3",
+   "b2_k3"
+  ],
+  "k7": [
+   "b1_k7",
+   "b2_k7"
+  ]
+ },
+ "experiments": [
+  3
+ ]
+}

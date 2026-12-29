@@ -44,6 +44,8 @@ jobs:
         run: python3 method/recompute_experiments.py
       - name: The chart is the one that its rows give
         run: python3 tools/chart_designs.py && git diff --exit-code docs/img/designs.svg
+      - name: The leaderboard is the one that the cards and rows give
+        run: python3 tools/leaderboard.py && git diff --exit-code docs/LEADERBOARD.md
 
   terraform:
     name: Terraform (format and validate)

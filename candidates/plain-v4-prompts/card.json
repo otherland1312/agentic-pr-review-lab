@@ -1,0 +1,36 @@
+{
+ "target": "n8n set 4 (34 PRs, seen data)",
+ "id": "plain-v4-prompts",
+ "name": "Plain agent with v4 prompts (2 runs)",
+ "design": "single agent",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "effort": "high",
+ "reads": [
+  "diff",
+  "repo at merge"
+ ],
+ "tools": [
+  "read",
+  "search",
+  "run tests in a sandbox"
+ ],
+ "usd_per_pr": 1.41,
+ "code": "not public yet",
+ "runs": 2,
+ "judging": "all alerts judged and K from the hit position",
+ "rows": {
+  "k3": [
+   "p51_k3",
+   "p52_k3"
+  ],
+  "k7": [
+   "p51_k7",
+   "p52_k7"
+  ]
+ },
+ "experiments": [
+  3
+ ]
+}

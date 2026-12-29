@@ -1,0 +1,37 @@
+{
+ "target": "n8n set 4 (34 PRs, seen data)",
+ "id": "plain-ticket",
+ "name": "Plain agent with a written ticket (2 runs)",
+ "design": "single agent",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "effort": "high",
+ "reads": [
+  "diff",
+  "repo at merge",
+  "written ticket"
+ ],
+ "tools": [
+  "read",
+  "search",
+  "run tests in a sandbox"
+ ],
+ "usd_per_pr": 1.19,
+ "code": "not public yet",
+ "runs": 2,
+ "judging": "all alerts judged and K from the hit position",
+ "rows": {
+  "k3": [
+   "td1_k3",
+   "td2_k3"
+  ],
+  "k7": [
+   "td1_k7",
+   "td2_k7"
+  ]
+ },
+ "experiments": [
+  3
+ ]
+}

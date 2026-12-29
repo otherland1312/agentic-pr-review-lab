@@ -1,0 +1,35 @@
+{
+ "target": "n8n set 4 (34 PRs, seen data)",
+ "id": "v4-voter",
+ "name": "v4 with the plain agent as voter",
+ "design": "multi-agent + voter",
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "effort": "high",
+ "reads": [
+  "diff",
+  "repo at merge"
+ ],
+ "tools": [
+  "read",
+  "search",
+  "run tests in a sandbox"
+ ],
+ "usd_per_pr": 8.81,
+ "code": "not public yet",
+ "runs": 1,
+ "judging": "K=3 re-judged and K=7 from the hit position",
+ "rows": {
+  "k3": [
+   "order_voter_k3"
+  ],
+  "k7": [
+   "v4_k7"
+  ]
+ },
+ "experiments": [
+  4
+ ]
+}

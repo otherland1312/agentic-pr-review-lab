@@ -5,6 +5,7 @@ The newest version is first. The version is the one of this repository. The revi
 
 ## Not released yet
 
+- Benchmark concept: [docs/BENCHMARK.md](docs/BENCHMARK.md) describes the lab as a benchmark for review strategies, with n8n as the first target. 8 candidate cards in [candidates/](candidates/README.md), and a first leaderboard ([docs/LEADERBOARD.md](docs/LEADERBOARD.md)) with 95% intervals and a paired test, written by `tools/leaderboard.py` and checked in CI. On seen data: all ranked candidates are in one group.
 - Test jobs on Kubernetes: [cloud/](cloud/README.md) runs the tests that the agents wrote as Kubernetes jobs, on a local kind cluster or on GKE Autopilot, with Terraform, BigQuery tables and a budget alert. The agents and the model calls stay on the PC. The test pods have no network and no cloud rights. Tested on kind with a demo case, not run on GKE yet.
 
 ## 0.2.0, 29 December 2026

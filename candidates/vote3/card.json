@@ -1,0 +1,37 @@
+{
+ "target": "n8n set 4 (34 PRs, seen data)",
+ "id": "vote3",
+ "name": "Vote of 3 plain runs",
+ "design": "ensemble",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "effort": "high",
+ "reads": [
+  "diff",
+  "repo at merge"
+ ],
+ "tools": [
+  "read",
+  "search",
+  "run tests in a sandbox"
+ ],
+ "usd_per_pr": 3.27,
+ "code": "not public yet (vote script in the private pilot repo); rules: method/rules/2026-12-29-vote-RULES.md",
+ "runs": 1,
+ "judging": "first K re-judged",
+ "rows": {
+  "k1": [
+   "e3_k1"
+  ],
+  "k3": [
+   "e3_k3"
+  ],
+  "k7": [
+   "e3_k7"
+  ]
+ },
+ "experiments": [
+  8
+ ]
+}
