@@ -80,12 +80,26 @@ def numbers():
         return sum(float(r[column]) for r in rows) / n
 
     readme = (ROOT / "README.md").read_text()
-    for want in (f"**{sum(v4)} of {n} ({sum(v4) / n:.0%})**".replace("%", " %"),
-                 f"**{sum(plain)} of {n} ({sum(plain) / n:.0%})**".replace("%", " %"),
+    for want in (f"{sum(v4)} of {n} ({sum(v4) / n:.0%})".replace("%", " %"),
+                 f"{sum(plain)} of {n} ({sum(plain) / n:.0%})".replace("%", " %"),
                  f"{' / '.join(map(str, pair))} (p = {p:.3f})",
                  f"v4 ${usd('v4_usd'):.2f}, plain agent ${usd('plain_usd'):.2f}"):
         if want not in readme:
             yield f"README.md does not have \"{want}\", which the rows of set 4 give"
+
+
+def site_table():
+    """The table on the start page has the same lines as the chart: the lines of designs.csv judged the same way."""
+    import csv
+    import chart_designs
+    with open(ROOT / "method/data/designs.csv", newline="") as f:
+        want = sorted((r["design"], r["k3"], r["k7"], f"{float(r['usd_per_pr']):.2f}")
+                      for r in csv.DictReader(f) if r["judging"] == chart_designs.SAME)
+    html = (ROOT / "docs/site/index.html").read_text()
+    got = sorted(tuple(re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row))
+                 for row in re.findall(r"<tr>(.*?)</tr>", html.split("<tbody>", 1)[-1].split("</tbody>", 1)[0]))
+    if got != want:
+        yield f"docs/site/index.html: the table {got} is not the chart lines of designs.csv {want}"
 
 
 def frozen():
@@ -105,6 +119,7 @@ def changes():
 def main():
     bad = False
     for name, check in (("links and headings", links), ("files can be read", readable), ("numbers in the README", numbers),
+                        ("start page table", site_table),
                         ("frozen hashes", frozen), ("list of changes", changes)):
         problems = list(check())
         print("WRONG" if problems else "ok   ", name)
