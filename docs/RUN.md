@@ -3,7 +3,8 @@
 ## Tests ($0)
 
 From this repo alone: `python3 run_tests.py`. It needs Python 3.10 or newer and no packages. `python3 tools/check.py`
-checks links, file formats, the README numbers and the frozen hashes. CI runs both on each push.
+checks links, file formats, the README numbers, the start-page table and the frozen hashes. CI runs both on each push,
+and also recomputes the numbers of all experiments and draws the chart again.
 
 Modules that need private code or data (the reviewer core tests `tests_l3`, `tests_l3v1`, the attribution tests and
 the attribution service) report `SKIPPED` with the reason. They run only in the full stack (below).
@@ -15,11 +16,10 @@ the tag, for example `v0.2.0`. CI runs the tests again and makes the release wit
 
 ## Full stack
 
-The full stack needs the original layout below one folder, `PROJECT_ROOT` (`research/.../mas-exec/` = `reviewer/`,
-`.../attr-judge/` = `attribution/`, `.../reviewer-eval/` = `reviewer/eval/`, `.../newset2/` = `attribution/newset2/`,
-`n8n/` = `n8n-workflows/`), the evaluation data, and folders that are not included: a full n8n git clone
-(`bench-work/n8n-history`), `upstream/n8n`, `ci-work/`. The files
-here are sanitized copies, so their hashes differ from the frozen hashes that the runners check before a paid run.
+The full stack needs the private evaluation data and the original folder layout, which are not in this repo. So a
+reviewer run is not possible from this repo alone. You can read the code, recompute the published numbers from the rows,
+and run the n8n workflows below with your own Claude login. The files here are sanitized copies, so their hashes differ
+from the frozen hashes that the runners check before a paid run.
 
 n8n workflows (the `build_*.py` scripts write the workflow JSON again; the JSON here has placeholder webhook ids):
 

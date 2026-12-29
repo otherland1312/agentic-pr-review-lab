@@ -75,9 +75,9 @@ def main():
     r = compute(load())
     n = r["n"]
     pct = lambda lo_hi: f"{lo_hi[0] * 100:.0f}-{lo_hi[1] * 100:.0f} %"
-    print(f"Reviewer v4, set 4:  {r['v4_hits']} of {n} ({r['v4_hits'] / n * 100:.0f} %), 95 % CP {pct(r['v4_cp95'])}")
+    print(f"Reviewer v4, set 4, all its alerts:  {r['v4_hits']} of {n} ({r['v4_hits'] / n * 100:.0f} %), 95 % interval (Clopper-Pearson) {pct(r['v4_cp95'])}")
     print(f"Plain agent, set 4:  {r['plain_hits_first_K']} of {n} ({r['plain_hits_first_K'] / n * 100:.0f} %) "
-          f"in its first K = {r['K']} alerts, 95 % CP {pct(r['plain_cp95'])}; all alerts: {r['plain_hits_all']}")
+          f"in its first K = {r['K']} alerts, 95 % interval {pct(r['plain_cp95'])}; all alerts: {r['plain_hits_all']}")
     print("Same PRs, both / only v4 / only plain agent / neither: %d / %d / %d / %d"
           % r["paired_both_onlyv4_onlyplain_neither"] + f", exact McNemar p = {r['mcnemar_exact_p']:.3f}")
     print(f"Alerts per PR: v4 {r['v4_alerts_per_pr']:.1f}, plain agent {r['plain_alerts_per_pr']:.1f}")

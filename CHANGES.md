@@ -5,23 +5,23 @@ The newest version is first. The version is the one of this repository. The revi
 
 ## 0.2.0, not released yet
 
-The lab is now framed as a test bench for AI code reviewers, with every experiment on one page and a comparison with published work.
+README and start page reorganised around the experiments, with a comparison to published work.
 
-- **Eight experiments in one place:** [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) gives each experiment with its question, the rule fixed before the run, the result, the cost and the verdict. New since 0.1.0: a single-agent pilot, sorting of v4's alerts, a fair judge for the first K alerts, a ticket leak probe, a written ticket for v4, and votes of several plain runs. None of them made a reviewer clearly better.
-- **A corrected number:** a judge that sees only the first 3 alerts gives v4 10 hits there, not 7. With 3 alerts, v4 and one plain agent find the same number of bugs (10 of 34).
-- **Main finding so far:** every design finds 8 to 13 of the 34 bugs, and 15 bugs were never found by any run. The limit looks like missing information, not the architecture. This is on seen data.
-- **Comparison with research:** [docs/RESEARCH.md](docs/RESEARCH.md) puts our numbers next to published benchmarks, with a note on how far each one compares. Our rates are lower than in the closest benchmark.
-- **Check it yourself:** one row per PR for all new experiments, a script that recomputes them and tests that check them. The rules of the voting test are published unchanged with their hash.
-- **New in the repository:** a start page for GitHub Pages, a chart of all designs, SECURITY.md, and CI runs on main that the next push no longer cancels.
+- Eight experiments in one place: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) gives each experiment with its question, the rule fixed before the run, the result, the cost and the verdict. New since 0.1.0: a single-agent pilot, other orders of v4's alerts, a fair judge for the first K alerts, a ticket leak probe, a written ticket for v4, and votes of several plain runs. None of them showed a better reviewer.
+- A corrected number: a judge that sees only the first 3 alerts gives v4 10 hits there, not 7. With 3 alerts, v4 and one plain agent each find 10 of 34.
+- Main finding so far: no design showed a difference that 34 PRs can detect, and 15 bugs were never found by any run. Three explanations are open: facts outside the PR, wrong labels, or the shared model family. This is on seen data.
+- Comparison with research: [docs/RESEARCH.md](docs/RESEARCH.md) puts our numbers next to published benchmarks, with a note on how far each one compares and which models were used.
+- Reproducibility: one row per PR for all new experiments, a script that recomputes them with readable output, tests that check them, and the power of the test. The rules of the voting test are published unchanged with their hash.
+- New in the repository: a start page for GitHub Pages, a chart of the designs that one judge graded the same way, a glossary, SECURITY.md, READMEs for the folders `attribution/` and `tools/`, and CI that draws the chart again, checks the start-page table, recomputes all experiments and pins each action by its commit.
 
 ## 0.1.0, 28 December 2026
 
 The first release: the reviewer, the test bench and all results so far.
 
-- **Main result:** on 34 unseen PRs, each with a bug that got through review, the multi-agent reviewer v4 named the bug on 14 and one plain agent on 11. The test is too small to show a difference (p = 0.375). The plain agent costs about one sixth as much. A model judged the hits, and no human has checked them yet.
-- **Check it yourself:** one row per PR for the main result with a script that recomputes it, the freeze records with a hash check, and one hit explained step by step.
-- **Four n8n workflows:** multi-agent review, CI with a one-call review, risk check, and bug attribution. They write local drafts and post nothing to GitHub.
-- **Failures:** each attempt with its idea, result and cost, and a sort of the missed bugs by the fact that a reviewer needed.
-- **Corrected claims:** the sort of the missed bugs is a hypothesis, and the main result does not say that the two reviewers are equal. An audit fault that worked against the plain agent is described.
-- **Ticket context:** the live workflow can add a linked ticket to the reviewer's input. This is not measured, because most n8n tickets are private.
-- **New in the repository:** a shorter README with a part "Try it", own pages for the attempts, the limits of the reviewer and the related research, quick checks on each push, tests on the oldest and newest supported Python, and releases made from tags.
+- Main result: on 34 unseen PRs, each with a bug that got through review, the multi-agent reviewer v4 named the bug on 14 and one plain agent on 11. The test is too small to show a difference (p = 0.375). The plain agent costs about one sixth as much. A model judged the hits, and no human has checked them yet.
+- Check it yourself: one row per PR for the main result with a script that recomputes it, the freeze records with a hash check, and one hit explained step by step.
+- Four n8n workflows: multi-agent review, CI with a one-call review, risk check, and bug attribution. They write local drafts and post nothing to GitHub.
+- Failures: each attempt with its idea, result and cost, and a sort of the missed bugs by the fact that a reviewer needed.
+- Corrected claims: the sort of the missed bugs is a hypothesis, and the main result does not say that the two reviewers are equal. An audit fault that worked against the plain agent is described.
+- Ticket context: the live workflow can add a linked ticket to the reviewer's input. This is not measured, because most n8n tickets are private.
+- New in the repository: a shorter README with a part "Try it", own pages for the attempts, the limits of the reviewer and the related research, quick checks on each push, tests on the oldest and newest supported Python, and releases made from tags.

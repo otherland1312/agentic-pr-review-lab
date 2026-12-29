@@ -1,4 +1,5 @@
 """The published experiment rows give the numbers in docs/EXPERIMENTS.md."""
+import math
 import unittest
 
 import recompute_experiments as R
@@ -37,12 +38,27 @@ class ExperimentRows(unittest.TestCase):
                 cols = d["source_columns"].split()
                 k3c = [c for c in cols if c.endswith("_k3")]
                 k7c = [c for c in cols if c.endswith("_k7")]
-                k3 = round(sum(R.hits(self.rows, c) for c in k3c) / len(k3c))
-                k7 = round(sum(R.hits(self.rows, c) for c in k7c) / len(k7c))
+                half_up = lambda x: math.floor(x + 0.5)   # a mean of 2 runs such as 9.5 shows as 10
+                k3 = half_up(sum(R.hits(self.rows, c) for c in k3c) / len(k3c))
+                k7 = half_up(sum(R.hits(self.rows, c) for c in k7c) / len(k7c))
                 self.assertEqual((int(d["k3"]), int(d["k7"])), (k3, k7), d["design"])
 
     def test_never_found(self):
         self.assertEqual(len(R.never_found(self.rows)), 15)
+        self.assertEqual(len(R.never_found_in_columns(self.rows)), 16)
+
+    def test_vote_outputs(self):
+        h = lambda c: R.hits(self.rows, c)
+        self.assertEqual([h(f"{t}_k3_known") for t in ("e2a", "e2b", "e2c")], [12, 12, 9])
+        self.assertEqual(sum(int(r["e3_clusters"]) for r in self.rows), 96)
+        self.assertEqual(sum(int(r["e7_clusters"]) for r in self.rows), 150)
+        self.assertEqual(R.paired(self.rows, "e3_k3", "plain_k3")[0][1:3], (1, 0))
+
+    def test_power(self):
+        self.assertAlmostEqual(R.power(34, 6 / 34, 0.10), 0.13, places=2)
+        self.assertAlmostEqual(R.power(34, 6 / 34, 0.15), 0.37, places=2)
+        self.assertIsNone(R.power(34, 6 / 34, 0.20))
+        self.assertAlmostEqual(R.power(34, 12 / 34, 0.30), 0.86, places=2)
 
 
 if __name__ == "__main__":
