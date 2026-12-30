@@ -66,7 +66,10 @@ attribution and label check. The plans and the panel reviews of each run are in 
 
 ## First target: n8n
 
-n8n is an open-source workflow tool in one large TypeScript repository. Each set holds the n8n PRs behind the bug
+n8n is an open-source workflow tool in one large TypeScript repository. It was chosen for its real, public data, not as a
+product to build on: many PRs are merged each week, PR titles mark bug fixes (`fix(core): ...`), and the PRs in
+the sets passed human review and the AI review bot of n8n before the merge. So each bug in a set is a real bug that got through real
+review. Each set holds the n8n PRs behind the bug
 fixes of a few weeks, so a set is not a random sample: it holds only bugs that someone found and fixed within weeks.
 Set 4 comes from the 194 fixes merged from 29 October to 12 November 2026. For 76 fixes the model named the PR that
 caused the bug. 25 of those PRs were too old or used before, the label reviewers rejected 17 of the other 51, and 34
