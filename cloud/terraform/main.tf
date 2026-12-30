@@ -61,6 +61,7 @@ resource "google_artifact_registry_repository" "lab" {
 resource "google_service_account" "nodes" {
   account_id   = "lab-nodes"
   display_name = "Lab cluster nodes (logs, metrics, image pull)"
+  depends_on   = [google_project_service.api] # the IAM API must be on before the first account
 }
 
 resource "google_project_iam_member" "nodes" {
@@ -138,6 +139,7 @@ resource "google_dns_managed_zone" "googleapis" {
   private_visibility_config {
     networks { network_url = google_compute_network.lab[0].id }
   }
+  depends_on = [google_project_service.api]
 }
 
 resource "google_dns_record_set" "private_vip" {
@@ -198,6 +200,7 @@ resource "google_storage_bucket" "trees" {
     condition { age = 7 }
     action { type = "Delete" }
   }
+  depends_on = [google_project_service.api]
 }
 
 # Kubernetes service accounts get bucket rights directly (Workload Identity Federation). The test pods' account gets nothing.

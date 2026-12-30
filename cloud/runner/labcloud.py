@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NS = 'lab'
 PRIVATE_GOOGLE_VIP = '199.36.153.8/30'          # private.googleapis.com (terraform: dns.tf)
 GKE_METADATA = ['169.254.169.252/32', '169.254.169.254/32']
+NODE_LOCAL_DNS = '169.254.20.10/32'
 # Autopilot list prices per hour (GKE pricing page, read 2026-12-29; Frankfurt can differ). Only for the cost estimate that collect prints.
 PRICE = {'vcpu': 0.0445, 'gib': 0.0049225, 'spot_factor': 0.4}
 RES = {'prep': ('12', '20Gi'), 'stage': ('500m', '1Gi'), 'test': ('4', '12Gi')}
@@ -97,7 +98,8 @@ def base_objects(backend, cfg):
     pol = lambda n, sel, egress: {'apiVersion': 'networking.k8s.io/v1', 'kind': 'NetworkPolicy', 'metadata': {'name': n, 'namespace': NS},
                                   'spec': {'podSelector': sel, 'policyTypes': ['Egress'] if egress is not None else ['Ingress', 'Egress'],
                                            **({'egress': egress} if egress is not None else {})}}
-    dns = {'to': [{'namespaceSelector': {}, 'podSelector': {'matchLabels': {'k8s-app': 'kube-dns'}}}],
+    dns = {'to': [{'namespaceSelector': {}, 'podSelector': {'matchLabels': {'k8s-app': 'kube-dns'}}},
+                  {'ipBlock': {'cidr': NODE_LOCAL_DNS}}],          # GKE Autopilot answers DNS from a cache on each node
            'ports': [{'protocol': 'UDP', 'port': 53}, {'protocol': 'TCP', 'port': 53}]}
     google = [dns, {'to': [{'ipBlock': {'cidr': PRIVATE_GOOGLE_VIP}}], 'ports': [{'protocol': 'TCP', 'port': 443}]},
               {'to': [{'ipBlock': {'cidr': c}} for c in GKE_METADATA], 'ports': [{'protocol': 'TCP', 'port': 80}, {'protocol': 'TCP', 'port': 988}]}]
@@ -146,9 +148,11 @@ def gcs_put(local, obj):
 
 def gcs_get(obj, local):
     enc = obj.replace('/', '%2F')
-    return ('T=$(curl -sf -H "Metadata-Flavor: Google" http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token'
-            f' | jq -r .access_token) && curl -sf -H "Authorization: Bearer $T" -o {local}'
-            f' "https://storage.googleapis.com/storage/v1/b/$BUCKET/o/{enc}?alt=media"')
+    # Each step is its own command, so that set -e stops at the first failure (it does not stop inside an && chain).
+    return ('T=$(curl -sS --fail-with-body -H "Metadata-Flavor: Google" http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token'
+            ' | jq -er .access_token); '
+            f'curl -sS --fail-with-body -H "Authorization: Bearer $T" -o {local}'
+            f' "https://storage.googleapis.com/storage/v1/b/$BUCKET/o/{enc}?alt=media"; test -s {local}')
 
 
 def prep_objects(c, side, backend, cfg, spot):
@@ -201,12 +205,12 @@ def stage_objects(c, backend, cfg):
     env = []
     if backend == 'gke':
         env.append({'name': 'BUCKET', 'value': cfg['bucket']})
-        get = ' && '.join(gcs_get(f'trees/{c["id"]}/{s}.tar.zst', f'/case/{s}.tar.zst') for s in c['sides'])
+        get = '; '.join(gcs_get(f'trees/{c["id"]}/{s}.tar.zst', f'/case/{s}.tar.zst') for s in c['sides'])
     else:
         vols.append({'name': 'store', 'persistentVolumeClaim': {'claimName': 'store', 'readOnly': True}})
         mounts.append({'name': 'store', 'mountPath': '/store', 'readOnly': True})
-        get = ' && '.join(f'cp /store/trees/{c["id"]}/{s}.tar.zst /case/' for s in c['sides'])
-    cont = {'name': 'stage', 'command': ['bash', '-c', f'set -e; {get}; cp /cfg/case.json /case/; ls -l /case'], 'env': env, 'volumeMounts': mounts}
+        get = '; '.join(f'cp /store/trees/{c["id"]}/{s}.tar.zst /case/' for s in c['sides'])
+    cont = {'name': 'stage', 'command': ['bash', '-c', f'set -eo pipefail; {get}; cp /cfg/case.json /case/; ls -l /case'], 'env': env, 'volumeMounts': mounts}
     objs.append(job('stage', name('stage', c['id']), backend, cfg, [cont], vols, 'stage', DEADLINE['stage'], {'lab/case': c['id']}))
     return objs
 
@@ -240,10 +244,26 @@ def clean():
     kubectl('-n', NS, 'delete', 'pvc,configmap', '-l', 'lab/tmp=1', '--wait=true', check=False)
 
 
+PENDING_MAX = 20 * 60          # Autopilot needs some minutes for a new node. Longer than this = stuck (quota, disk, image).
+
+
+def stuck_pods(pods, now, limit=PENDING_MAX):
+    """Names of pods that have waited in Pending for longer than limit seconds."""
+    t = lambda s: datetime.datetime.fromisoformat(s.replace('Z', '+00:00')).timestamp()
+    return [p['metadata']['name'] for p in pods
+            if p['status'].get('phase') == 'Pending' and now - t(p['metadata']['creationTimestamp']) > limit]
+
+
 def wait_jobs(names, limit):
-    """Wait until every job has finished. Returns {name: job status}."""
+    """Wait until every job has finished. Returns {name: job status}. Stops the run when a pod is stuck in Pending."""
     end, done = time.time() + limit, {}
     while time.time() < end:
+        open_jobs = [n for n in names if n not in done]
+        if open_jobs:
+            pods = json.loads(kubectl('-n', NS, 'get', 'pods', '-l', f'job-name in ({",".join(open_jobs)})', '-o', 'json'))['items']
+            if stuck := stuck_pods(pods, time.time()):
+                ev = kubectl('-n', NS, 'get', 'events', '--field-selector', f'involvedObject.name={stuck[0]}', check=False)
+                sys.exit(f'pods stuck in Pending for more than {PENDING_MAX // 60} min: {stuck}\n{(ev or "")[-1500:]}')
         for n in names:
             if n in done:
                 continue
@@ -309,6 +329,11 @@ def summary(spec, rows):
 
 # ---------- commands ----------
 
+def bq_name(table):
+    """Terraform gives project.dataset.table, the bq tool wants project:dataset.table."""
+    return table.replace('.', ':', 1) if table.count('.') == 2 else table
+
+
 def load_cfg(backend, args):
     if backend == 'kind':
         return {'image': args.image or 'lab-runner:dev'}
@@ -338,10 +363,15 @@ def cmd_run(spec, backend, cfg, spot, out_dir):
             prep_rows.append({'run_id': run_id, 'backend': backend, 'case_id': c['id'], 'side': s, 'ok': bool(preps[n].get('succeeded')),
                               'job_secs': job_secs(preps[n]), 'prep_secs': g('prep_secs'), 'pack_bytes': g('pack_bytes'),
                               'install_rc': g('install_rc'), 'build_rc': g('build_rc'), 'log_tail': lg[-2000:]})
+    kubectl('-n', NS, 'delete', 'pod', '-l', 'lab/role=prep', '--wait=false', check=False)   # frees their work disks
     ok_cases = [c for c in spec['cases'] if all(r['ok'] for r in prep_rows if r['case_id'] == c['id'])]
     stage_objs = [o for c in ok_cases for o in stage_objects(c, backend, cfg)]
     apply(stage_objs)
     stages = wait_jobs([o['metadata']['name'] for o in stage_objs if o['kind'] == 'Job'], DEADLINE['stage'] + 300)
+    stage_logs = {c['id']: logs(name('stage', c['id'])) for c in ok_cases}
+    for c in ok_cases:
+        print(f"  stage {c['id']}: {'ok' if stages[name('stage', c['id'])].get('succeeded') else 'FAILED'}\n    "
+              + stage_logs[c['id']][-800:].strip().replace('\n', '\n    '))
     staged = [c for c in ok_cases if stages[name('stage', c['id'])].get('succeeded')]
     test_objs = [o for c in staged for o in test_objects(c, backend, cfg, spot)]
     apply(test_objs)
@@ -359,7 +389,7 @@ def cmd_run(spec, backend, cfg, spot, out_dir):
     print(f'wall time {time.time() - t0:.0f}s; pod cost if this ran on Autopilot{" Spot" if spot else ""}: ${est:.2f} (list price, cluster fee and disks not included)')
     if backend == 'gke':
         for table, fn in ((cfg['bq_table'], f'{run_id}-results.jsonl'), (cfg['bq_prep_table'], f'{run_id}-preps.jsonl')):
-            subprocess.run(['bq', '--project_id', cfg['project'], 'insert', table, os.path.join(out_dir, fn)], check=True)
+            subprocess.run(['bq', '--headless', '--project_id', cfg['project'], 'insert', bq_name(table), os.path.join(out_dir, fn)], check=True)
     return rows
 
 

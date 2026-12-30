@@ -6,6 +6,8 @@ terraform {
 }
 
 provider "google" {
-  project = var.project
-  region  = var.region
+  project               = var.project
+  region                = var.region
+  billing_project       = var.project # the budget API needs a quota project with a user login
+  user_project_override = true
 }

@@ -69,7 +69,7 @@ class Isolation(unittest.TestCase):
             self.assertEqual(open_rule, role == 'prep', p['metadata']['name'])
             if role == 'stage':
                 cidrs = {b['ipBlock']['cidr'] for r in p['spec']['egress'] for b in r.get('to', []) if 'ipBlock' in b}
-                self.assertEqual(cidrs, {L.PRIVATE_GOOGLE_VIP, *L.GKE_METADATA})
+                self.assertEqual(cidrs, {L.PRIVATE_GOOGLE_VIP, *L.GKE_METADATA, L.NODE_LOCAL_DNS})
 
     def test_ai_files_reach_only_the_test_pod(self):
         objs = all_objs('gke', GKE)
@@ -127,6 +127,25 @@ class Results(unittest.TestCase):
         script = open(os.path.join(HERE, '..', 'image', 'run-case.sh')).read()
         self.assertLess(script.index('if reached:'), script.index("subprocess.run(['bash', '-c', k['cmd']]"))
         self.assertIn('sys.exit(3)', script)
+
+    def test_stage_stops_at_a_failed_download(self):
+        c = {'id': 'x', 'sides': ['old', 'new'], 'cmd': 'true'}
+        cmd = [o for o in L.stage_objects(c, 'gke', {'bucket': 'b', 'image': 'i'}) if o['kind'] == 'Job'][0]
+        sh = cmd['spec']['template']['spec']['containers'][0]['command'][2]
+        self.assertTrue(sh.startswith('set -eo pipefail;'))
+        self.assertNotIn('&&', sh)                      # set -e does not stop inside an && chain
+        self.assertEqual(sh.count('test -s /case/'), 2)
+
+    def test_pod_stuck_in_pending_is_found(self):
+        pod = lambda n, ph, ts: {'metadata': {'name': n, 'creationTimestamp': ts}, 'status': {'phase': ph}}
+        now = L.datetime.datetime(2026, 12, 30, 21, 0, tzinfo=L.datetime.timezone.utc).timestamp()
+        pods = [pod('old', 'Pending', '2026-12-30T20:30:00Z'), pod('new', 'Pending', '2026-12-30T20:55:00Z'),
+                pod('busy', 'Running', '2026-12-30T20:00:00Z')]
+        self.assertEqual(L.stuck_pods(pods, now), ['old'])
+
+    def test_bq_table_name(self):
+        self.assertEqual(L.bq_name('p-1.lab.test_runs'), 'p-1:lab.test_runs')
+        self.assertEqual(L.bq_name('lab.test_runs'), 'lab.test_runs')
 
     def test_majority_and_summary(self):
         self.assertEqual(L.majority(['pass', 'pass', 'assertion']), 'pass')
