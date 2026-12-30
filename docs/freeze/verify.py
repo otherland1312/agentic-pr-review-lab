@@ -26,11 +26,12 @@ def rows(record):
 
 
 def main():
-    ok = bad = 0
+    ok = bad = other = 0
     for path in sorted(glob.glob(os.path.join(HERE, '*.json'))):
         record = json.load(open(path))
         for row in rows(record):
             if row.get('state') != 'published':
+                other += 1
                 continue
             target = os.path.join(ROOT, row['lab_path'])
             if not os.path.isfile(target):
@@ -44,7 +45,7 @@ def main():
                 bad += 1
                 print('MISMATCH %-12s %s (record %s, repo %s)'
                       % (record['record'], row['lab_path'], row['sha256'][:12], got[:12]))
-    print('\n%d match, %d mismatch' % (ok, bad))
+    print('\n%d match, %d mismatch, %d not checkable here (edited copies and private files)' % (ok, bad, other))
     return 1 if bad else 0
 
 

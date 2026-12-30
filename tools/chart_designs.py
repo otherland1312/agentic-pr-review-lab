@@ -58,7 +58,7 @@ def main():
         o.append(f'<circle class="k3" cx="{x(k3):.1f}" cy="{y}" r="{6 if k3 != k7 else 3}"/>')
         o.append(f'<text class="s" x="{x(max(k3, k7)) + 12:.1f}" y="{y + 4}">{k3} / {k7}</text>')
         o.append(f'<text class="l" x="{W - 20}" y="{y + 4}" text-anchor="end">{float(r["usd_per_pr"]):.2f}</text>')
-    o.append(f'<text class="m" x="20" y="{h - 14}">Each design scored once. Designs measured another way are in docs/EXPERIMENTS.md. '
+    o.append(f'<text class="m" x="20" y="{h - 14}">Each design was judged once. Designs measured another way are in docs/EXPERIMENTS.md. '
              'Rows: method/data/designs.csv</text>')
     o.append('</svg>')
     (ROOT / "docs/img/designs.svg").write_text("\n".join(o) + "\n")

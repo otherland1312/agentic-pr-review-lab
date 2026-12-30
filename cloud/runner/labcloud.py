@@ -283,7 +283,7 @@ def rows_from_log(text, run_id, backend):
         r = json.loads(line[len('LABRESULT '):])
         o = re.sub(r'\x1b\[[0-9;]*m', '', r.pop('out'))           # as reviewer/run.py run_in_tree does before classify
         out.append({'run_id': run_id, 'backend': backend, 'case_id': r['case'], 'side': r['side'], 'repeat': r['repeat'], 'rc': r['rc'],
-                    'verdict': 'unpack_failed' if r['rc'] is None else classify(r['rc'], o), 'tests_ran_ok': tests_ran_ok(o),
+                    'verdict': ('network_open' if o.startswith('NETWORK OPEN') else 'unpack_failed') if r['rc'] is None else classify(r['rc'], o), 'tests_ran_ok': tests_ran_ok(o),
                     'secs': r['secs'], 'unpack_secs': r['unpack_secs'], 'out_tail': o[-2000:], 'recorded_at': now})
     return out
 

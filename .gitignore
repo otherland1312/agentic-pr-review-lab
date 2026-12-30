@@ -8,3 +8,4 @@ n8n-workflows/attr-service/jobs/
 n8n-workflows/attr-service/results/
 n8n-workflows/mas-service/run/
 n8n-workflows/mas-service/jobs/
+node_modules/

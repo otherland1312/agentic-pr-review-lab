@@ -13,10 +13,17 @@ jobs:
   build:
     name: Start page
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - run: docs/site/build.sh "$RUNNER_TEMP/pages"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 26
+      - name: Accessibility in seven views (axe, side scroll, visible focus)
+        run: |
+          npm ci --prefix tools/a11y --no-audit --no-fund
+          CHROME="$(command -v google-chrome)" node tools/a11y/check.mjs "$RUNNER_TEMP/pages"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5.0.1
         with:
           path: ${{ runner.temp }}/pages

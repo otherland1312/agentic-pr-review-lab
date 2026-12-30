@@ -21,7 +21,9 @@ and, on GKE, to BigQuery with the operator's own login. No job writes to BigQuer
 
 Each job has a time limit, no retry, a CPU and memory limit, a non-root user and a read-only root file system. The
 namespace enforces the Kubernetes "restricted" pod security level, and a network rule blocks all traffic that no other
-rule allows.
+rule allows. That rule can start to work some seconds after the pod: in the first kind test, the first of three runs in a
+pod still reached the internet. So a test pod first tries to reach three public addresses, and runs no test until all of
+them fail. After 90 seconds it gives up, and its runs get the verdict `network_open`.
 
 ## Try it on your PC
 

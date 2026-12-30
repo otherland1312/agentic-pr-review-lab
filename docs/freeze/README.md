@@ -37,7 +37,7 @@ without a change.
 | Record | Date | Status | Purpose | Files | Identical | Edited |
 |---|---|---|---|---|---|---|
 | [l3v4](l3v4.json) | 2026-10-31 10:24 | frozen | l3v4 reviewer code, seeds, go/no-go rule and decision code, before the first paid call | 36 | 17 | 8 |
-| [n24-amend](n24-amend.json) | 2026-11-01 14:35 | signed by the owner | Amendment to l3v4 for runs on Node 24: runtime files and image ids | 12 | 0 | 0 |
+| [n24-amend](n24-amend.json) | 2026-11-01 14:35 | approved by the owner (not a cryptographic signature) | Amendment to l3v4 for runs on Node 24: runtime files and image ids | 12 | 0 | 0 |
 | [v4n24](v4n24.json) | 2026-11-12 10:40 | frozen | v4 reviewer run on Node 24: code, plan, 24 PRs, order and seed | 34 | 11 | 3 |
 | [l3v5-prereg](l3v5-prereg.json) | 2026-11-12 20:38 | frozen | l3v5 test (knowledge base for the reviewer): code, design, prompt texts, decision rule and seeds | 9 | 2 | 0 |
 | [newset4](newset4.json) | 2026-11-12 21:38 | frozen | Set 4 build code, plan and inputs, amendments add the set hashes (34 bug PRs) | 26 | 6 | 1 |

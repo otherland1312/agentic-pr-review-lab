@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Review agent lab: a test bench for AI code reviewers</title>
-<meta name="description" content="Do AI code reviewers find the bugs that got through review? A test bench on real n8n PRs, with every experiment, its rule and its result published.">
-<meta property="og:title" content="Review agent lab: a test bench for AI code reviewers">
+<title>Review agent lab: measures AI code reviewers on real bugs</title>
+<meta name="description" content="A lab that measures AI code reviewers on real bugs that got through code review. First target: n8n. Every experiment, its rule and its result are published.">
+<meta property="og:title" content="Review agent lab: measures AI code reviewers on real bugs">
 <meta property="og:description" content="Reviewer designs on 34 real bugs that got through review. No design showed a difference that 34 PRs can detect, and 15 bugs were never found. Every experiment, its rule and its cost are published.">
 <meta property="og:image" content="https://otherland223.github.io/agentic-pr-review-lab/img/social-preview.png">
 <meta property="og:url" content="https://otherland223.github.io/agentic-pr-review-lab/">
@@ -42,7 +42,9 @@ figcaption,small{display:block;font-size:.86rem;color:var(--soft);margin-top:10p
 .reading{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:16px 18px}
 .num{font:600 1.9rem/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.02em;margin:0 0 8px}
 .reading p{color:var(--soft);margin:0;font-size:.95rem}
-ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
+blockquote.alert{margin:16px 0;padding:12px 16px;border-left:3px solid var(--mark);background:var(--card,transparent)}blockquote.alert p{margin:4px 0}blockquote.alert code{overflow-wrap:anywhere}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;grid-template-columns:1fr;gap:18px}
+@media (min-width:1000px){ol.steps{grid-template-columns:repeat(5,1fr)}}
 ol.steps li{counter-increment:s;padding-top:10px;border-top:1px solid var(--line)}
 ol.steps li::before{content:"0" counter(s);display:block;font:600 .8rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mark);margin-bottom:4px}
 ol.steps p{color:var(--soft);font-size:.95rem;margin:0}
@@ -69,9 +71,9 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <div class="wrap">
 <nav aria-label="Main"><b>Review agent lab</b><a href="https://github.com/otherland223/agentic-pr-review-lab">GitHub</a><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/LEADERBOARD.md">Leaderboard</a><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/EXPERIMENTS.md">Experiments</a><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Research</a></nav>
 <div class="hero">
-<p class="tag">n8n PRs · set 4 · December 2026</p>
+<p class="tag">First target: n8n · December 2026</p>
 <h1>Do AI code reviewers catch the bugs that got through review?</h1>
-<p class="lead">A test bench on merged PRs of n8n, a large open-source project. Each PR caused a bug that a later PR fixed. Each reviewer design reads the PR at merge time, and a frozen model judge decides whether it named that bug.</p>
+<p class="lead">A lab that measures review designs on real history: merged PRs that caused a bug that a later PR fixed. Each design reads the PR as it was at merge time, and a frozen model judge decides whether it named that bug. The first target is n8n, a large open-source project.</p>
 <a class="go main" href="https://github.com/otherland223/agentic-pr-review-lab#readme">Read the README</a><a class="go" href="#try">Recompute the numbers</a>
 </div>
 </div>
@@ -79,7 +81,19 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <main id="main">
 <section>
 <div class="wrap">
-<h2>Four designs, judged the same way</h2>
+<h2>How the lab measures</h2>
+<ol class="steps">
+<li><h3>Trace</h3><p>An agent follows a later bug fix back to the PR that caused the bug. Model reviewers check each label, with planted wrong labels among them.</p></li>
+<li><h3>Freeze</h3><p>The set of PRs, the reviewer code, the judge and the plan get a sha256 hash before the scored run.</p></li>
+<li><h3>Replay</h3><p>The reviewer reads each PR at its merge commit, in a sandbox without direct network access, and writes alerts.</p></li>
+<li><h3>Judge</h3><p>A frozen model judge decides whether an alert names the fixed bug. A null control pairs alerts with a wrong fix and must get "no". The judge is a Claude model like the reviewers, and no human has checked it yet.</p></li>
+<li><h3>Board</h3><p>Hits at 1, 3 and 7 alerts, with 95 % intervals, a paired test and the cost per PR. Designs that the test cannot tell apart form one group.</p></li>
+</ol>
+</div>
+</section>
+<section>
+<div class="wrap">
+<h2>First target: n8n, four designs judged the same way</h2>
 <p>One judge saw only the first 3 or the first 7 alerts of each design. No design showed a difference that 34 PRs can detect. Designs that were measured another way, such as other prompts, a written ticket and a model ranker, have their own cards in the experiments.</p>
 <figure class="fig" style="margin:0">
 <img src="img/designs.svg" width="900" height="310" alt="Bugs found of 34 at the first 3 and the first 7 alerts, and the cost per PR, for four designs. One plain agent: 10 and 11, 1.21 dollars per PR. Vote of 3 plain runs: 11 and 11, 3.27 dollars. Reviewer v4: 10 and 13, 7.60 dollars. Vote of 7 runs: 12 and 13, 8.47 dollars. The table below has the same numbers.">
@@ -93,7 +107,7 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <tr><th scope="row">Reviewer v4 (multi-agent)</th><td>10</td><td>13</td><td>7.60</td></tr>
 <tr><th scope="row">Vote of 7 runs of 3 single-agent designs</th><td>12</td><td>13</td><td>8.47</td></tr>
 </tbody></table></div>
-<small>Set 4: 34 PRs. A model judged the hits, and no human has checked them yet. With 34 PRs, a true gap of 15 points shows in about 1 of 3 tests. The experiments since the first result ran on PRs that were already seen, so they can drop an idea, not prove one.</small>
+<small>Set 4: the 34 n8n PRs behind the bug fixes merged from 29 October to 12 November 2026 that kept a bug label. A model judged the hits, and no human has checked them yet. With 34 PRs, a true gap of 15 points shows in about 1 of 3 tests. The experiments since the first result ran on PRs that were already seen, so they can drop an idea, not prove one.</small>
 <div class="readings">
 <div class="reading"><p class="num">10 and 10</p><p>bugs in the first 3 alerts, for the multi-agent reviewer and for one plain agent. The plain agent costs about one sixth.</p></div>
 <div class="reading"><p class="num">15 / 34</p><p>bugs that no run of any design found. Three untested explanations: facts outside the PR, wrong labels, or a limit of the shared model family.</p></div>
@@ -103,26 +117,13 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 </section>
 <section>
 <div class="wrap">
-<h2>How a measurement works</h2>
-<ol class="steps">
-<li><h3>Trace</h3><p>An agent follows a later bug fix back to the PR that caused the bug. Model reviewers check each label, with planted wrong labels among them.</p></li>
-<li><h3>Freeze</h3><p>The set of PRs, the reviewer code, the judge and the plan get a sha256 hash before the scored run.</p></li>
-<li><h3>Replay</h3><p>The reviewer reads each PR at its merge commit, in a sandbox without direct network access, and writes alerts.</p></li>
-<li><h3>Judge</h3><p>A frozen model judge decides whether an alert names the fixed bug. A null control pairs alerts with a wrong fix and must get "no". The judge is a Claude model like the reviewers, and no human has checked it yet.</p></li>
-</ol>
-</div>
-</section>
-<section>
-<div class="wrap">
 <div>
-<h2>What a review looks like</h2>
-<p>The multi-agent reviewer also runs as an n8n workflow: a PR goes in, the CI jobs run, agents write bug ideas and a test for each idea, and a draft comment comes out. The draft stays local. Nothing is posted to GitHub.</p>
-<p><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/method/WORKED-EXAMPLE.md">One hit, step by step</a></p>
+<h2>What a hit looks like</h2>
+<p>One real alert of reviewer v4 on <a href="https://github.com/n8n-io/n8n/pull/41716">n8n PR 41716</a>, at merge time, shortened:</p>
+<blockquote class="alert"><p><code>packages/cli/src/events/relays/telemetry.event-relay.ts</code></p><p>When telemetry is enabled and the guard stops any execution, the registered event has no user_id, so Telemetry.track composes a bare-instance distinct id that PostHogClient.track drops. The stop details never reach PostHog.</p></blockquote>
+<p>Two weeks later, <a href="https://github.com/n8n-io/n8n/pull/43366">PR 43366</a> fixed it: it sends the workflow owner as the user, because PostHog dropped the event without one. The judge graded the alert a hit. The plain agent wrote one alert on another problem. Not typical: v4 named the bug on 14 of 34 PRs.</p>
+<p><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/method/WORKED-EXAMPLE.md">This hit, step by step</a> · <a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/n8n-workflows/AGENT-PR-CHECK-MAS.md">The reviewer as an n8n workflow</a></p>
 </div>
-<figure class="shot" style="margin:18px 0 0">
-<img src="img/n8n-agent-pr-check-mas.png" alt="A successful run of the multi-agent review workflow in the local n8n editor: PR in, fetch, CI plan, CI jobs, review, draft comment, result.">
-<figcaption>Screenshot of a real run in a local n8n.</figcaption>
-</figure>
 </div>
 </section>
 <section id="try">
@@ -153,7 +154,7 @@ python3 run_tests.py</code></pre>
 </main>
 <footer>
 <div class="wrap">
-<p>Independent project with public data only. n8n did not make it and does not endorse it. AI agents (Claude, in Claude Code) wrote most of the code and texts and ran the experiments. The PI chose the questions, set the budgets and made the decisions. MIT licence.</p>
+<p>Independent project with public data only. n8n did not make it and does not endorse it. AI agents (Claude, in Claude Code) wrote most of the code and texts and ran the experiments. The PI, who leads the lab, chose the questions, set the budgets and made the decisions. MIT licence.</p>
 </div>
 </footer>
 </body>

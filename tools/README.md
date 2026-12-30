@@ -1,6 +1,6 @@
 # Tools
 
-Scripts that CI runs on each push. Python standard library only. None of them calls a model.
+Scripts that CI runs on each push. None of them calls a model. The Python scripts use only the standard library.
 
 | File | What it does |
 |---|---|
@@ -8,3 +8,4 @@ Scripts that CI runs on each push. Python standard library only. None of them ca
 | `chart_designs.py` | draws `docs/img/designs.svg` from `method/data/designs.csv`. CI draws it again and fails if the file differs |
 | `notes.py` | takes the release notes for a tag from [CHANGES.md](../CHANGES.md) |
 | `leaderboard.py` | writes [docs/LEADERBOARD.md](../docs/LEADERBOARD.md) from the cards in `candidates/`. CI writes it again and fails if the file differs |
+| `a11y/check.mjs` | checks the start page in seven views (wide, wide and dark, 900 px, phone, phone and dark, 360 px, 200 % zoom): axe rules of WCAG 2.2 AA, no side scroll, a visible focus on each Tab stop. Node, with two pinned packages (`npm ci --prefix tools/a11y`) |

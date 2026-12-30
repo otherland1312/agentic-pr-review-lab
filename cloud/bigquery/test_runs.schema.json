@@ -5,7 +5,7 @@
   {"name": "side", "type": "STRING", "mode": "REQUIRED", "description": "which tree, for example old or new"},
   {"name": "repeat", "type": "INT64", "mode": "REQUIRED", "description": "1..repeats"},
   {"name": "rc", "type": "INT64", "mode": "NULLABLE", "description": "exit code of the test command, 124 = time limit, empty = tree did not unpack"},
-  {"name": "verdict", "type": "STRING", "mode": "REQUIRED", "description": "pass, assertion, load_error, other_error or unpack_failed (rules of reviewer/run.py classify)"},
+  {"name": "verdict", "type": "STRING", "mode": "REQUIRED", "description": "pass, assertion, load_error, other_error (rules of reviewer/run.py classify), unpack_failed, or network_open (the pod could still reach the internet, so no test ran)"},
   {"name": "tests_ran_ok", "type": "BOOL", "mode": "REQUIRED", "description": "the runner reported passed tests and no failed test"},
   {"name": "secs", "type": "FLOAT64", "mode": "REQUIRED", "description": "time of the test command"},
   {"name": "unpack_secs", "type": "FLOAT64", "mode": "REQUIRED", "description": "time to unpack the tree"},

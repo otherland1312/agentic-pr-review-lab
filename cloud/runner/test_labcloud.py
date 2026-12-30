@@ -118,6 +118,16 @@ class Results(unittest.TestCase):
         schema = json.load(open(os.path.join(HERE, '..', 'bigquery', 'test_runs.schema.json')))
         self.assertEqual({f['name'] for f in schema}, set(rows[0]))
 
+    def test_open_network_is_its_own_verdict(self):
+        log = 'LABRESULT ' + json.dumps({'case': 'd', 'side': 'old', 'repeat': 1, 'rc': None, 'secs': 0, 'unpack_secs': 0,
+                                          'out': 'NETWORK OPEN: reached 1.1.1.1:443'})
+        self.assertEqual([r['verdict'] for r in L.rows_from_log(log, 'r1', 'kind')], ['network_open'])
+
+    def test_pod_waits_for_the_block_before_any_test(self):
+        script = open(os.path.join(HERE, '..', 'image', 'run-case.sh')).read()
+        self.assertLess(script.index('if reached:'), script.index("subprocess.run(['bash', '-c', k['cmd']]"))
+        self.assertIn('sys.exit(3)', script)
+
     def test_majority_and_summary(self):
         self.assertEqual(L.majority(['pass', 'pass', 'assertion']), 'pass')
         self.assertEqual(L.majority(['pass', 'assertion']), 'no_majority')

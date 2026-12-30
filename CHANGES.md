@@ -7,7 +7,14 @@ The newest version is first. The version is the one of this repository. The revi
 
 - Benchmark: [docs/BENCHMARK.md](docs/BENCHMARK.md) treats n8n as the first target of a benchmark for review designs. 8 cards in [candidates/](candidates/README.md) and a [leaderboard](docs/LEADERBOARD.md) with 95% intervals and a paired test, made by `tools/leaderboard.py` and checked in CI. On seen data, all ranked candidates are in one group.
 - Test jobs on Kubernetes: [cloud/](cloud/README.md) runs the stored tests on a local kind cluster or on GKE, with Terraform and BigQuery. Model calls stay on the PC, and the test pods have no network. Tested on kind only.
-- Shorter texts: the README went from about 3500 to about 1600 words, and the other pages were cut too. Each fact has one page, and the others link to it. No number changed.
+- README: it now starts with the method and the parts of the lab, and n8n follows as the first target. It says how
+  set 4 was made (194 fixes, 76 traced, 51 checked, 34 kept), that a set holds only bugs fixed within weeks, and why
+  set 3 is not used. The other pages were cut, and each fact has one page. No number changed.
+- `docs/freeze/verify.py` also prints how many frozen files it cannot check here (edited copies and private files).
+- Accessibility check: `tools/a11y/check.mjs` tests the start page in seven views (axe, side scroll, visible focus).
+  The Pages workflow runs it on every push.
+- Test jobs: a test pod now waits until the network rule blocks the internet before it runs a test. In the first kind
+  test, one run in a pod still reached the internet. A pod that stays open gets the verdict `network_open`.
 
 ## 0.2.0, 29 December 2026
 

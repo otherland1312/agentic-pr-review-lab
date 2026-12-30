@@ -43,5 +43,5 @@
 <circle class="k3" cx="540.0" cy="214" r="6"/>
 <text class="s" x="572.0" y="218">12 / 13</text>
 <text class="l" x="880" y="218" text-anchor="end">8.47</text>
-<text class="m" x="20" y="296">Each design scored once. Designs measured another way are in docs/EXPERIMENTS.md. Rows: method/data/designs.csv</text>
+<text class="m" x="20" y="296">Each design was judged once. Designs measured another way are in docs/EXPERIMENTS.md. Rows: method/data/designs.csv</text>
 </svg>

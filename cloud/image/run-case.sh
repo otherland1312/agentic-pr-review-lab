@@ -9,8 +9,33 @@ set -u
 C=$1
 python3 - "$C" <<'EOF'
 import json, os, shutil, subprocess, sys, time
+import socket
 c = sys.argv[1]
 k = json.load(open(f'{c}/case.json'))
+
+
+def open_to_outside():
+    # The NetworkPolicy can start to work some seconds after the pod. Before that, the pod can reach the internet.
+    for host, port in (('1.1.1.1', 443), ('8.8.8.8', 53), ('140.82.112.3', 443)):
+        try:
+            socket.create_connection((host, port), timeout=2).close()
+            return f'{host}:{port}'
+        except OSError:
+            pass
+    return None
+
+
+deadline = time.time() + int(os.environ.get('NET_WAIT', '90'))
+reached = open_to_outside()
+while reached and time.time() < deadline:
+    time.sleep(2)
+    reached = open_to_outside()
+if reached:                                             # never run a test with network: fail closed
+    for side in k['sides']:
+        for rep in range(1, int(k.get('repeats', 1)) + 1):
+            print('LABRESULT ' + json.dumps({'case': k['case'], 'side': side, 'repeat': rep, 'rc': None, 'secs': 0,
+                                              'unpack_secs': 0, 'out': f'NETWORK OPEN: reached {reached}'}), flush=True)
+    sys.exit(3)
 for side in k['sides']:
     for rep in range(1, int(k.get('repeats', 1)) + 1):
         for e in os.listdir('/repo'):                      # a fresh tree for each run, as in reviewer/run.py run_in_tree
