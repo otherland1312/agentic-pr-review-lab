@@ -73,7 +73,7 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <div class="hero">
 <p class="tag">First target: n8n · December 2026</p>
 <h1>Do AI code reviewers catch the bugs that got through review?</h1>
-<p class="lead">A lab that measures review designs on real history: merged PRs that caused a bug that a later PR fixed. Each design reads the PR as it was at merge time, and a frozen model judge decides whether it named that bug. The first target is n8n, a large open-source project, chosen for its real public data: many merged PRs, marked bug fixes and real review.</p>
+<p class="lead">A lab that compares AI code review designs on real bugs. Each case is a merged PR that caused a bug, which a later PR fixed. A frozen model judge decides if an alert names the bug. The first target is n8n, because it has real public PRs, marked bug fixes and real review.</p>
 <a class="go main" href="https://github.com/otherland223/agentic-pr-review-lab#readme">Read the README</a><a class="go" href="#try">Recompute the numbers</a>
 </div>
 </div>
@@ -83,18 +83,18 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <div class="wrap">
 <h2>How the lab measures</h2>
 <ol class="steps">
-<li><h3>Trace</h3><p>An agent follows a later bug fix back to the PR that caused the bug. Model reviewers check each label, with planted wrong labels among them.</p></li>
-<li><h3>Freeze</h3><p>The set of PRs, the reviewer code, the judge and the plan get a sha256 hash before the scored run.</p></li>
-<li><h3>Replay</h3><p>The reviewer reads each PR at its merge commit, in a sandbox without direct network access, and writes alerts.</p></li>
-<li><h3>Judge</h3><p>A frozen model judge decides whether an alert names the fixed bug. A null control pairs alerts with a wrong fix and must get "no". The judge is a Claude model like the reviewers, and no human has checked it yet.</p></li>
-<li><h3>Board</h3><p>Hits at 1, 3 and 7 alerts, with 95 % intervals, a paired test and the cost per PR. Designs that the test cannot tell apart form one group.</p></li>
+<li><h3>Trace</h3><p>A model traces each fix back to the PR that caused the bug. Model reviewers check each label. Planted wrong labels test them.</p></li>
+<li><h3>Freeze</h3><p>The set, the code, the judge and the plan get a sha256 hash before the scored run.</p></li>
+<li><h3>Replay</h3><p>Each design reads the PR at its merge commit, in a sandbox without direct network. It writes a ranked list of alerts.</p></li>
+<li><h3>Judge</h3><p>The judge decides if an alert names the bug. Alerts with an unrelated bug must get "no". The judge is a Claude model, like the reviewers. No human checked it yet.</p></li>
+<li><h3>Board</h3><p>Hits at 1, 3 and 7 alerts, with 95 % intervals, a paired test and the cost per PR. Designs that the test cannot separate are in one group.</p></li>
 </ol>
 </div>
 </section>
 <section>
 <div class="wrap">
 <h2>First target: n8n, four designs judged the same way</h2>
-<p>One judge saw only the first 3 or the first 7 alerts of each design. No design showed a difference that 34 PRs can detect. Designs that were measured another way, such as other prompts, a written ticket and a model ranker, have their own cards in the experiments.</p>
+<p>The judge saw only the first 3 or 7 alerts of each design. The test shows no difference between the designs. Designs measured another way are in the experiments.</p>
 <figure class="fig" style="margin:0">
 <img src="img/designs.svg" width="900" height="310" alt="Bugs found of 34 at the first 3 and the first 7 alerts, and the cost per PR, for four designs. One plain agent: 10 and 11, 1.21 dollars per PR. Vote of 3 plain runs: 11 and 11, 3.27 dollars. Reviewer v4: 10 and 13, 7.60 dollars. Vote of 7 runs: 12 and 13, 8.47 dollars. The table below has the same numbers.">
 </figure>
@@ -107,11 +107,11 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <tr><th scope="row">Reviewer v4 (multi-agent)</th><td>10</td><td>13</td><td>7.60</td></tr>
 <tr><th scope="row">Vote of 7 runs of 3 single-agent designs</th><td>12</td><td>13</td><td>8.47</td></tr>
 </tbody></table></div>
-<small>Set 4: the 34 n8n PRs behind the bug fixes merged from 29 October to 12 November 2026 that kept a bug label. A model judged the hits, and no human has checked them yet. With 34 PRs, a true gap of 15 points shows in about 1 of 3 tests. The experiments since the first result ran on PRs that were already seen, so they can drop an idea, not prove one.</small>
+<small>Set 4: 34 n8n PRs from the bug fixes of 29 October to 12 November 2026. A model judged the hits. No human checked them yet. With 34 PRs, the test finds a real gap of 15 points only 1 time in 3. The later designs used seen data, so they can stop an idea, not prove it.</small>
 <div class="readings">
 <div class="reading"><p class="num">10 and 10</p><p>bugs in the first 3 alerts, for the multi-agent reviewer and for one plain agent. The plain agent costs about one sixth.</p></div>
-<div class="reading"><p class="num">15 / 34</p><p>bugs that no run of any design found. Three untested explanations: facts outside the PR, wrong labels, or a limit of the shared model family.</p></div>
-<div class="reading"><p class="num">29 % · 55 %</p><p>the rate of the lab at 3 alerts, and of the best agent in the closest published benchmark. That test used an older Claude model, 98 other repos and a stricter bug selection, so it is not the same test. <a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Comparison</a></p></div>
+<div class="reading"><p class="num">15 / 34</p><p>bugs that no run of any design found. Possible causes, not tested: facts outside the PR, wrong labels, or a limit of the shared model family.</p></div>
+<div class="reading"><p class="num">29 % · 55 %</p><p>the rate of the lab at 3 alerts, and of the best agent in the closest published benchmark. That benchmark used an older Claude model and other repos and bugs. <a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/docs/RESEARCH.md">Comparison</a></p></div>
 </div>
 </div>
 </section>
@@ -121,7 +121,7 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <h2>What a hit looks like</h2>
 <p>One real alert of reviewer v4 on <a href="https://github.com/n8n-io/n8n/pull/41716">n8n PR 41716</a>, at merge time, shortened:</p>
 <blockquote class="alert"><p><code>packages/cli/src/events/relays/telemetry.event-relay.ts</code></p><p>When telemetry is enabled and the guard stops any execution, the registered event has no user_id, so Telemetry.track composes a bare-instance distinct id that PostHogClient.track drops. The stop details never reach PostHog.</p></blockquote>
-<p>Two weeks later, <a href="https://github.com/n8n-io/n8n/pull/43366">PR 43366</a> fixed it: it sends the workflow owner as the user, because PostHog dropped the event without one. The judge graded the alert a hit. The plain agent wrote one alert on another problem. Not typical: v4 named the bug on 14 of 34 PRs.</p>
+<p>Two weeks later, <a href="https://github.com/n8n-io/n8n/pull/43366">PR 43366</a> fixed it. It sends the workflow owner as the user. The judge graded the alert a hit. The plain agent missed it. This is not typical: v4 named the bug on 14 of 34 PRs.</p>
 <p><a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/method/WORKED-EXAMPLE.md">This hit, step by step</a> · <a href="https://github.com/otherland223/agentic-pr-review-lab/blob/main/n8n-workflows/AGENT-PR-CHECK-MAS.md">The reviewer as an n8n workflow</a></p>
 </div>
 </div>
@@ -129,7 +129,7 @@ td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 <section id="try">
 <div class="wrap">
 <h2>Recompute the numbers</h2>
-<p>Python 3.10 or newer, no packages. Nothing calls a model or costs money. The commands recompute every lab number on this page from one row per PR, and check the frozen hashes. They do not run a reviewer: the runs need evaluation data that is not public.</p>
+<p>You need Python 3.10 or newer. No packages, no model calls, no cost. The commands recompute the numbers on this page and check the frozen hashes. They do not run a reviewer, because the evaluation data is not public.</p>
 <pre tabindex="0" aria-label="Commands to recompute the numbers"><code>git clone https://github.com/otherland223/agentic-pr-review-lab.git
 cd agentic-pr-review-lab
 python3 method/recompute_set4.py
