@@ -1,27 +1,27 @@
 # Experiments
 
-Every experiment of the lab, the failed ones too, newest first. Each card gives the question, the rule fixed before
+This page gives every experiment of the lab, the failed ones too, newest first. Each card gives the question, the rule fixed before
 the run, the result, the cost and the lesson. Terms (set 4, hit, K, plain agent, arm, null control, seen data):
 [README](../README.md).
 
 How to read the numbers:
 
-- Set 4 has 34 PRs from one TypeScript monorepo, and only bugs that got through review and were found later
-  (survivorship). Some bug labels can be wrong ([RESEARCH.md](RESEARCH.md)).
-- A model judged every hit, and no human has checked the judge. One run per arm, except where a card says 2.
-- Cost is the reviewer run at API list price in USD, without the judge. The runs used a subscription, so the real
+- Set 4 has 34 PRs from one TypeScript monorepo. It has only bugs that got through review and that
+  somebody found later (survivorship). Some bug labels can be wrong ([RESEARCH.md](RESEARCH.md)).
+- A model judged every hit. No human has checked the judge. One run per arm, except where a card says 2.
+- Cost is the reviewer run at API list price in USD, without the judge. The runs used a subscription. So the real
   spend was different.
 - p is the two-sided exact McNemar test on the paired PRs. With 34 PRs, a gap of 2 or 3 bugs is noise. Most cards make
-  several comparisons on the same PRs with no correction, so a single p below 0.05 would still be weak.
-- All experiments since card 2 ran on set 4 after it was seen. They can drop an idea or pick one for the next set, but
-  not prove one. Set 5 is an unseen set that is ready. It runs when the PI decides on its budget and its designs.
+  several comparisons on the same PRs with no correction. So a single p below 0.05 would still be weak.
+- All experiments since card 2 ran on set 4 after the lab had seen it. They can drop an idea or pick one for the next set. They
+  cannot prove one. Set 5 is an unseen set that is ready. It runs when the PI decides on its budget and its designs.
 - Models: every reviewer arm used Claude 5.5 models (plain agent: Opus 5.5 at high effort. v4: Opus 5.5 for ideas,
-  Sonnet 5.5 for most test steps). The judge is Claude Opus 5.5 at low effort and sees the alert, the fix and the PR.
-  A judge of the same family may favour the reviewers' wording, and the cards cannot separate the design from the model.
+  Sonnet 5.5 for most test steps). The judge is Claude Opus 5.5 at low effort. It sees the alert, the fix and the PR.
+  A judge of the same family may favour the reviewers' wording. The cards cannot separate the design from the model.
 - Rows: one row per PR for every experiment, in [method/data/set4-experiments.csv](../method/data/set4-experiments.csv).
-  `python3 method/recompute_experiments.py` recomputes this page, and `run_tests.py` checks it.
-- Each rule was written before its paid run. The full plans are in an audit repo that is not public yet, so this page
-  gives each rule in short. The rules of the voting test are copied unchanged:
+  `python3 method/recompute_experiments.py` recomputes this page. `run_tests.py` checks it.
+- The lab wrote each rule before its paid run. The full plans are in an audit repo that is not public yet. So this page
+  gives each rule in short. The repo holds an unchanged copy of the rules of the voting test:
   [method/rules/2026-12-29-vote-RULES.md](../method/rules/2026-12-29-vote-RULES.md) (sha256 starts with `f50b9ef5`).
 
 ## Summary
@@ -37,8 +37,8 @@ How to read the numbers:
 | 2 | [Reviewer v4 and one plain agent](#2-reviewer-v4-and-one-plain-agent) | No difference shown | $7.60 and $1.21 per PR |
 | 1 | [Reviewer v3 and v4 on fresh sets](#1-reviewer-v3-and-v4-on-fresh-sets) | v3 failed on a fresh set. v4 against v3: no difference shown | $6.17 and $8.27 per PR |
 
-Counting all alerts of every run, 19 of the 34 bugs were found at least once, so 15 were never found. In the first 7 alerts of every run it is 18, because one bug (PR 42815) was found only at alert 12 of v4's first
-run.
+Over all alerts of every run, at least one run found 19 of the 34 bugs. No run found the other 15. In the first 7 alerts of every run, the count is 18. The reason is one bug (PR 42815): only alert 12 of v4's first
+run found it.
 
 ---
 
@@ -67,10 +67,10 @@ single run, the alerts shown per PR and the number of distinct alerts.
 - Alerts shown per PR: E3 2.2 at K=3 and 2.8 at K=7 (96 distinct alerts in all), E7 2.6 and 4.2 (150 in all). v4
   shows 3 at K=3.
 - v4 finds 3 bugs at K=7 that neither vote list finds in the judge pass (PRs 41716, 42459, 43160). Single runs found
-  two of them: 42459 (the first plain run and one TD run) and 43160 (both P5 runs and both TD runs). Only 41716 was
-  found by v4 alone.
-- For 42459 (E3 and E7) and 43160 (E7), the vote list holds the alert that a single run's judge had marked, in its
-  first 3. But the vote shows another alert of the same group first, and the judge did not grade that one a hit.
+  two of them: 42459 (the first plain run and one TD run) and 43160 (both P5 runs and both TD runs). v4 alone found
+  only 41716.
+- For 42459 (E3 and E7) and 43160 (E7), the first 3 alerts of the vote list hold the alert that a single run's judge
+  had marked. But the vote shows another alert of the same group first. The judge did not grade that one a hit.
   E7 also has a hit on PR 40396 that no single run had. So the vote step or the judge is not fully stable on such cases.
 - Null control (alerts paired with the wrong fix): 0 hits in 30 pairs.
 
@@ -84,10 +84,10 @@ together only equal v4 at 7 alerts.
 **Question.** Many missed bugs need the intent of the change. Does v4 find more when it gets a short ticket that a
 model wrote from the PR text and the diff (not from the fix)?
 
-**Rule before the run.** 10 PRs (7 that v4 missed, 3 that it found), drawn with a fixed seed from the PRs whose ticket
-does not leak (card 6). Arm C = v4 as it is, arm T = v4 with the ticket and one sentence that points to it. Both in one
-batch. Keep the ticket only if T finds at least 2 more bugs at K=7 than C, and at least one of them was never found
-without a ticket.
+**Rule before the run.** The test uses 10 PRs (7 that v4 missed, 3 that it found). A fixed seed drew them from the PRs
+whose ticket does not leak (card 6). Arm C = v4 as it is, arm T = v4 with the ticket and one sentence that points to it. Both arms ran in one
+batch. Keep the ticket only if T finds at least 2 more bugs at K=7 than C. Also, at least one of these bugs must be new:
+no run without a ticket found it.
 
 **Result.**
 
@@ -98,7 +98,7 @@ without a ticket.
 
 T found no new bug and lost one (PR 41989). Null control: 0 hits in both arms.
 
-**Verdict.** Failed its rule, so the ticket is dropped. Cost $134.27.
+**Verdict.** Failed its rule. So the lab drops the ticket. Cost $134.27.
 
 **Lesson.** v4 is noisy. The fresh run C found 3 of the 7 bugs that v4 missed in its first run on set 4
 (PRs 34317, 41989, 43550). So "the bugs that v4 misses" changes from run to run.
@@ -107,7 +107,7 @@ T found no new bug and lost one (PR 41989). Null control: 0 hits in both arms.
 
 **Question.** A ticket that a model writes from the PR can give away the bug. Then a hit would be a leak, not a finding.
 
-**Rule before the run.** A probe sees only the ticket and the PR title and guesses the bug. The frozen judge grades the
+**Rule before the run.** A probe sees only the ticket and the PR title. It guesses the bug. The frozen judge grades the
 guess. A ticket leaks at grade 1 or 2. A text search looks for the number of the fix PR.
 
 **Result.** 3 of 34 tickets leak (one at grade 2, two at grade 1). All 3 are bugs that v4 had found in all its alerts. No fix PR number
@@ -132,53 +132,53 @@ judge that sees only the first K alerts give the same count?
 
 Null control: 0 hits in 34 pairs. Cost $6.23.
 
-**Verdict.** Measurement. The earlier count of 7 for v4 at K=3 was too low. The old method could see only one matching alert per PR,
-so it missed other correct alerts in the first 3. The fair count is 10.
+**Verdict.** Measurement. The earlier count of 7 for v4 at K=3 was too low. The old method could see only one matching alert per PR.
+So it missed other correct alerts in the first 3. The fair count is 10.
 
-**Lesson.** With a reader who reads 1 to 3 alerts, v4 does not find more than one plain agent. Its small lead
+**Lesson.** When a reader reads 1 to 3 alerts, v4 does not find more than one plain agent. Its small lead
 shows only at 7 alerts.
 
 ## 4. Sorting v4's alerts
 
 **Question.** v4 finds bugs but writes about 6 alerts per PR. Can a better order put the bug near the top?
 
-**Rule before the run.** Five orders of v4's stored alerts: the original, a voter (alerts that the plain agent also
+**Rule before the run.** The test tried five orders of v4's stored alerts: the original, a voter (alerts that the plain agent also
 names go first), a model ranker in 2 runs, and voter with the ranker as tie-break. The judge grades the new first 3.
 An order passes if it beats the original by at least 2 bugs at K=3 and loses none at K=7. The ranker must pass in both
 runs.
 
 **Result** (K=3, re-judged): original 10, voter 12, ranker 10 and 9, voter with ranker 12. Null control: 0 hits.
 
-**Verdict.** The ranker failed its rule. The voter met its line with the smallest gap the rule allows (2), after 4
-orders were tried on seen data, and inside the noise. So it is not a finding. Its K=7 count comes from the position of
-v4's marked alert, not from a new judge pass. The voter needs a plain-agent run on each PR, so v4 with the voter costs
+**Verdict.** The ranker failed its rule. The voter met its line with the smallest gap that the rule allows (2). This was
+after the lab tried 4 orders on seen data. The gap is inside the noise. So it is not a finding. Its K=7 count comes from the position of
+v4's marked alert, not from a new judge pass. The voter needs a plain-agent run on each PR. So v4 with the voter costs
 about $8.81 per PR. Cost of the test $22.72.
 
 ## 3. Single-agent pilot
 
 **Question.** Can better input make one cheap agent as good as v4?
 
-**Rule before the run.** Three arms, 2 runs each, on the 34 PRs. B = the plain agent again. P5 = the plain agent with
-all of v4's prompt texts. TD = the plain agent with a written ticket. A screen drops an arm that loses 2 or more bugs
+**Rule before the run.** The pilot has three arms, 2 runs each, on the 34 PRs. B = the plain agent again. P5 = the plain agent with
+all of v4's prompt texts. TD = the plain agent with a written ticket. A screen drops an arm in four cases. The arm loses 2 or more bugs
 net against B, writes more than 3 alerts per PR, costs more than $3 per PR, or gets a hit in the null control. An arm
 counts as better only with a clear gain over B in both runs.
 
 **Result** (hits at K=7, run 1 / run 2): B 9 / 9, P5 9 / 7, TD 10 / 10. Cost per PR: B $1.03, P5 $1.41, TD $1.19.
-Here the judge saw all alerts, and K comes from the position of the alert it marked. Card 5 shows that this method
-can count too few hits at small K, so these rows are not on the same scale as cards 5 and 8.
+Here the judge saw all alerts. K comes from the position of the alert it marked. Card 5 shows that this method
+can count too few hits at small K. So these rows are not on the same scale as cards 5 and 8.
 
-**Verdict.** No difference shown. Both arms pass the screen (P5 net -1, TD net +1, null controls clean), but no arm is
-clearly better than B. P5 gains 2 PRs and loses 2. TD gains 1 on both runs, inside the noise.
-The two runs of B found the same 9 bugs, but the first plain run from card 2 found 11. So one design moves by about 2
+**Verdict.** No difference shown. Both arms pass the screen (P5 net -1, TD net +1, null controls clean). But no arm is
+clearly better than B. P5 gains 2 PRs and loses 2. TD gains 1 on both runs. This is inside the noise.
+The two runs of B found the same 9 bugs. But the first plain run from card 2 found 11. So one design moves by about 2
 bugs from batch to batch.
 
 ## 2. Reviewer v4 and one plain agent
 
 **Question.** Does the multi-agent reviewer find more escaped bugs than one plain agent with the same files?
 
-**Rule before the run.** Set 4 was frozen by hash before the run. Main measure: hits of the plain agent at K=7 against
-hits of v4 in all its alerts, paired exact McNemar test. The two arms are not measured the same way: v4 writes about 6
-alerts per PR, so all its alerts favour it. Card 5 gives the fair count.
+**Rule before the run.** The lab froze set 4 by hash before the run. Main measure: hits of the plain agent at K=7 against
+hits of v4 in all its alerts, paired exact McNemar test. The lab does not measure the two arms the same way. v4 writes about 6
+alerts per PR. So all its alerts favour it. Card 5 gives the fair count.
 
 **Result.** v4 14 of 34, the plain agent 11 of 34, p = 0.375. Cost per PR: v4 $7.60, plain $1.21. Alerts per PR: 6.4
 and 1.7. Full result, rows and one worked example: [RESULTS.md](../method/RESULTS.md),
@@ -190,11 +190,11 @@ and 1.7. Full result, rows and one worked example: [RESULTS.md](../method/RESULT
 
 **Question.** Does a reviewer that does well on the PRs it was designed on keep that rate on PRs it has never seen?
 
-**Result.** Reviewer v3 found 15 of its 23 design PRs (65 %), but 11 of 39 on the fresh set 1 (28 %), at $6.17 per PR.
-The two sets can differ in difficulty and in how the labels were made, so the drop is a warning sign of overfit, not a
+**Result.** Reviewer v3 found 15 of its 23 design PRs (65 %). On the fresh set 1 it found 11 of 39 (28 %), at $6.17 per PR.
+The two sets can differ in difficulty and in how the labels were made. So the drop is a warning sign of overfit, not a
 proof.
-Reviewer v4 found 9 of 24 on set 2 (38 %) at $8.27 per PR, which is not better than v3 within the noise. Details:
+Reviewer v4 found 9 of 24 on set 2 (38 %) at $8.27 per PR. Within the noise, this is not better than v3. Details:
 [RESULTS.md](../method/RESULTS.md), four later versions that failed their checks: [ATTEMPTS.md](../method/ATTEMPTS.md).
 
-**Lesson.** Only fresh sets that are frozen before the run give a rate that can be trusted. This is why the
+**Lesson.** Only fresh sets that the lab freezes before the run give a rate that you can trust. This is why the
 lab freezes each set, plan and judge by hash.

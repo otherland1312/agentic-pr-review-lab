@@ -1,9 +1,9 @@
 # Results
 
-Status: 14 December 2026. This file gives aggregate numbers only. Two records hold per-PR rows (public PR numbers and
-titles): [records/ceiling/RESULT.json](records/ceiling/RESULT.json) (with grader reasons, which are model text) and
-[records/GONOGO-L3V3.json](records/GONOGO-L3V3.json) (verdicts and cost). Other per-PR rows, judge reasons and fix
-text are not published.
+Status: 14 December 2026. This file gives aggregate numbers only. Two records hold per-PR rows with public PR numbers and
+titles. [records/ceiling/RESULT.json](records/ceiling/RESULT.json) also holds grader reasons, which are model text.
+[records/GONOGO-L3V3.json](records/GONOGO-L3V3.json) holds verdicts and cost. The lab does not publish other per-PR rows,
+judge reasons or fix text.
 
 General rules for all numbers below:
 
@@ -11,17 +11,17 @@ General rules for all numbers below:
 - All judges, label reviewers and audits are Claude Opus models. No human checked the hits yet.
 - cubic\* = cubic as configured at that date. Public data only. No cubic comment text and no author names are used.
 - Intervals are 95 %: Clopper-Pearson (CP) for shares, exact Poisson for "per 100 PRs". Section 7 (superseded) keeps
-  the Wilson intervals that its plan used. Reviewer results of different sets are never pooled.
+  the Wilson intervals that its plan used. The lab never pools reviewer results of different sets.
 - Cost is in US dollars at API list price: the value of the tokens used, as the Claude Code client reports it. All runs
-  used a Claude subscription and no API key, so the dollars are a measure of use, not money paid.
+  used a Claude subscription and no API key. So the dollars are a measure of use, not money paid.
 
 Names:
 
 - **Reviewer v4** = the current reviewer (frozen 26 Oct 2026). It is reviewer v3 plus a spread rule over 10 general
-  bug classes, two risk lenses (INTENT = stated job against behaviour, UI-TEXT = what the user sees), and a cap of 3
-  shown comments per PR. Design: [records/DESIGN-L3V1.md](records/DESIGN-L3V1.md).
-- **Reviewer v3** = the earlier test-backed reviewer: a prover agent writes a test for each idea, and the harness runs
-  it on the PR tree and on the base tree. All versions: see [Version names](#version-names).
+  bug classes. It also has two risk lenses (INTENT = stated job against behaviour, UI-TEXT = what the user sees). It
+  shows at most 3 comments per PR. Design: [records/DESIGN-L3V1.md](records/DESIGN-L3V1.md).
+- **Reviewer v3** = the earlier test-backed reviewer. A prover agent writes a test for each idea. The harness runs
+  the test on the PR tree and on the base tree. All versions: see [Version names](#version-names).
 - **Hit** = the frozen judge (`judge_l3.py` on top of `judge_step5.py`) gives grade 2: an alert names the bug that the
   later fix repaired. **Partial** = grade 1.
 - **Set 1**, **set 2**, **set 4** = fresh sets of bug PRs, merged after the model's training cutoff, not used for design.
@@ -50,8 +50,8 @@ The code and the file names keep the internal code names. Files of each version:
 ## Main result: reviewer v4 and one plain agent on set 4
 
 Question: does reviewer v4 find the known bug more often than one plain agent? Set 4 (code name newset4): 34 bug PRs,
-merged on or after 1 July 2026. Their fixes were merged from 29 Oct to 12 Nov 2026. Set, code, judge and plan were
-frozen by hash before the run (17 Nov 2026). Both arms ran on the same 34 PRs, with the same trees and sandbox.
+merged on or after 1 July 2026. Their fixes were merged from 29 Oct to 12 Nov 2026. The lab froze set, code, judge and plan
+by hash before the run (17 Nov 2026). Both arms ran on the same 34 PRs, with the same trees and sandbox.
 
 The **plain agent** (code name base1) is one Opus agent, effort high: at most 100 turns, $10 and 1 hour. It gets the PR
 text, the diff and the code-computed facts (test commands), but no dossier. It can report at most 10 bugs.
@@ -71,12 +71,12 @@ text, the diff and the code-computed facts (test commands), but no dossier. It c
 
 - McNemar exact p = 0.375. Verdict by the frozen rule: **no difference shown**. This does not mean "equal". With 34
   PRs, the test has 80 % power only for a gap of about 30 points.
-- Alert volume: v4 is scored on all alerts, the plain agent on its first 7 (the v4 mean, rounded up, this cut nothing).
-  The plan wanted about equal volume. v4 wrote about 4 times more alerts, and this can favour v4.
+- Alert volume: the judge scored v4 on all alerts and the plain agent on its first 7 alerts. 7 is the v4 mean, rounded
+  up. This cut removed no alert. The plan wanted about equal volume. v4 wrote about 4 times more alerts. This can favour v4.
 - The plain agent had 2 void runs. They count as misses. The null control covers only PRs with alerts.
 - A harder, secondary null control (a fix in the same area, but another bug, v4 alerts): 0 "yes" of 34 (CP 0-10 %).
 - Labels: section 4. 34 of 51 bug PRs stayed after the label check (32 right, 2 unsure).
-- Limits: one run per arm, and only the one known bug is graded. **False alerts are not measured.** No human checked
+- Limits: one run per arm. The judge grades only the one known bug. **The lab does not measure false alerts.** No human checked
   the hits or the labels. The judge sees the PR number and the fix text. The set holds only bugs that were fixed fast.
 
 Smaller groups of v4 (run v4n24, 12 Nov 2026), for description only. Each has fewer than 10 PRs. Never pooled.
@@ -87,7 +87,7 @@ Smaller groups of v4 (run v4n24, 12 Nov 2026), for description only. Each has fe
 | Older bugs, group N | 6 of 9 | 30-93 % | before the model's training cutoff: the model can know these bugs |
 | Older bugs, group R | 3 of 6 | 12-88 % | as group N, these fixes were also used in earlier attribution runs |
 
-One more PR of these groups could not be built, so it did not run.
+The build failed for one more PR of these groups. So that PR did not run.
 
 Hit rates of all scored sets, with 95 % intervals. The sets are never pooled:
 
@@ -103,7 +103,7 @@ Hits and cost of all scored sets:
 
 ## 1. Reviewer v4 (current) on set 2
 
-Set: 24 bug PRs, merged 22 Jul - 20 Oct 2026. The reviewer, judge and analysis were frozen by hash before the run.
+Set: 24 bug PRs, merged 22 Jul - 20 Oct 2026. The lab froze the reviewer, judge and analysis by hash before the run.
 Rule written before the run: primary = hits on all alerts, with CP 95 %. Secondary = hits in the shown top 3, and
 comments per PR. With n = 24, a difference of about 2 hits from the v3 rate (11 of 39) is noise.
 
@@ -129,9 +129,9 @@ Reading:
 
 ## 2. Reviewer v3 on set 1
 
-Set: 53 bug PRs, labelled by the attribution system. The reviewer, judge, set and analysis plan were frozen by hash
-before the run. Blind Opus code reviewers removed 14 labels before the result was opened. Denominator 39.
-Amendments during the run (a higher total cost cap, the label check) are recorded with date and reason in the plan.
+Set: 53 bug PRs, labelled by the attribution system. The lab froze the reviewer, judge, set and analysis plan by hash
+before the run. Blind Opus code reviewers removed 14 labels before anyone opened the result. Denominator 39.
+The plan records amendments during the run (a higher total cost cap, the label check) with date and reason.
 
 | Measure | Result | 95 % CP |
 |---|---|---|
@@ -145,16 +145,17 @@ Amendments during the run (a higher total cost cap, the label check) are recorde
 Where the 28 misses were lost: no matching idea 25, test gate 1, proof 1, intent check 1.
 So the idea stage is the main loss, not the test stage.
 
-Overfit: on its design PRs, v3 found 15 of 23 (65 %). On set 1 it found 28 %, which is the estimate. Overfit is the likely cause of the drop, but the sets can also differ
+Overfit: on its design PRs, v3 found 15 of 23 (65 %). On set 1 it found 28 %. This is the estimate. Overfit is the likely cause of the drop. But the sets can also differ
 in difficulty and label source.
 
 Survivorship: these 39 bugs got through human review and cubic\*. cubic\* named 0 of the 39 (5 partial). This number
-does not measure how many bugs cubic finds, because the set holds only bugs that got through.
+does not measure how many bugs cubic finds. The set holds only bugs that got through.
 
 ## 3. Head-to-head on 76 other merged PRs (reviewer v3)
 
 Setup: 76 merged PRs. Each system reviewed the commit that cubic\* reviewed first. Same rule for both: a comment counts
-when the author later changed those lines before merge, AND the judge says that the change repaired the named defect.
+only when two things are true. The author later changed those lines before merge. The judge says that the change
+repaired the named defect.
 The authors saw cubic comments but never the lab's alerts. This favours cubic.
 
 | Measure | reviewer v3 | cubic\* |
@@ -174,7 +175,7 @@ The authors saw cubic comments but never the lab's alerts. This favours cubic.
 - The intervals overlap. So this is no ranking. The two systems find mostly different defects.
 - Repair-judge null control (defect text swapped to another PR): 0 false "repaired" of 223 (CP 0-1.6 %).
 - Reviewer v3 cost: $3.89 per PR.
-- Two "is this a real defect?" judges that saw only the code (no later change) failed the check that was fixed before the run.
+- Two "is this a real defect?" judges saw only the code (no later change). Both failed the check that the lab fixed before the run.
   See [NEGATIVE-RESULTS.md](NEGATIVE-RESULTS.md).
 
 ## 4. Bug attribution
@@ -193,8 +194,8 @@ The authors saw cubic comments but never the lab's alerts. This favours cubic.
 - Set 2 = fixes merged 18-23 Oct 2026. Two Opus code reviewers per batch and an adjudicator checked the labels. They
   did not know which items were planted. They rejected 9 of 10 planted wrong labels.
 - Set 4 = fixes merged from 29 Oct to 12 Nov 2026. The same label check method. The label reviewers rejected 8 of 10
-  planted wrong labels. Answers outside the set (bug PR too old or used before) were not checked. 17 of 51 labels were
-  wrong and left the set before the reviewer run. Attribution cost $120.59.
+  planted wrong labels. The label check did not check answers outside the set (bug PR too old or used before). 17 of 51
+  labels were wrong. They left the set before the reviewer run. Attribution cost $120.59.
 - On set 4, the fallback rule was mostly wrong. The label check is necessary.
 - "Right" means "this PR wrote the faulty code". It does not mean "the defect existed at PR time".
 - Baselines on the holdout: the git-blame method SZZ (Sliwerski-Zimmermann-Zeller) right in 7 of 16. An earlier
@@ -226,8 +227,8 @@ The v6 check (section 6) tested one form of this lever, an explorer brief. It di
 
 Question: does a brief of repository facts carry what the set-2 REPO misses (section 5) needed? v6 = v4 plus one Opus
 "repo explorer" agent before the idea agents. It has read-only tools (Read, Grep, Glob). For up to 6 changed symbols or
-names, it collects callers, callees, contracts (types), tests, same-name uses and the other side of a
-frontend/backend pair. Code checks every quote against the tree and adds the brief to the dossier. Design and review
+names, it collects callers, callees, contracts (types) and tests. It also collects same-name uses and the other side
+of a frontend/backend pair. Code checks every quote against the tree and adds the brief to the dossier. Design and review
 adjudication: [records/DESIGN-L3V3.md](records/DESIGN-L3V3.md), [records/L3V3-ADJ.md](records/L3V3-ADJ.md).
 
 | Step | Result |
@@ -239,19 +240,19 @@ adjudication: [records/DESIGN-L3V3.md](records/DESIGN-L3V3.md), [records/L3V3-AD
 | Cost | $5.69 ($5.29 explorer, $0.40 judge) |
 
 - Smoke: one PR was first VOID because of a code bug in the read-path scan. After the fix, the stored output passed.
-- One crash fix during the check (a missing folder) is logged in the freeze file. It did not change prompts, briefs
+- The freeze file logs one crash fix during the check (a missing folder). It did not change prompts, briefs
   or the decision.
 - Decision record: [records/GONOGO-L3V3.json](records/GONOGO-L3V3.json).
 - Reading: the briefs did not carry the facts that these bugs needed. So, on these 6 PRs, a brief of callers,
-  callees, types and tests of the changed code was not sufficient. This is one explorer run (up to 6 targets per PR)
+  callees, types and tests of the changed code was not enough. This is one explorer run (up to 6 targets per PR)
   and one judge.
-- The check is in-sample (6 seen PRs). It can stop a design. It cannot prove one. The explorer was not tuned after
-  the check, because a tune on these 6 PRs would overfit.
+- The check is in-sample (6 seen PRs). It can stop a design. It cannot prove one. The lab did not tune the explorer
+  after the check. A tune on these 6 PRs would overfit.
 
 ## 7. Superseded: step 5 (17 October 2026)
 
-These numbers came from older reviewers (reviewer v1, v2) on an older set, and were the headline of the first version of
-this repo. v3 and v4 replace them. Published results on other sets: [docs/RESEARCH.md](../docs/RESEARCH.md).
+These numbers came from older reviewers (reviewer v1, v2) on an older set. They were the headline of the first version
+of this repo. v3 and v4 replace them. Published results on other sets: [docs/RESEARCH.md](../docs/RESEARCH.md).
 Run: 15 to 17 October 2026. Plan fixed before the run: [records/STEP5-PREREG.md](records/STEP5-PREREG.md). Deviations:
 [records/F2-DEVIATIONS.md](records/F2-DEVIATIONS.md).
 
@@ -274,7 +275,7 @@ cost cap $7.5 per PR. One run per arm.
 ## 8. Earlier, smaller measurements (superseded)
 
 - Mutant screen: 12 merged PRs, each with one of its own hunks removed. v1 and v2 both had the removed hunk's defect
-  among their candidates on 10 of 12. This is synthetic, so an upper bound.
+  among their candidates on 10 of 12. This test is synthetic. So it gives an upper bound.
 - Slice check (12 PRs): v1 top 3 named 1 of 8 labelled bugs. Most misses did not exist at PR time. This finding led to
   the attribution system.
 - Contamination note: a single-call baseline found 5 of 20 bugs on PRs before the training cutoff and 0 of 8 after
@@ -284,14 +285,14 @@ cost cap $7.5 per PR. One run per arm.
 
 Question: can one model call sort PRs so that "low" needs no extra person and "high" needs two? Test of 14 December 2026.
 The idea came from the [process that Anthropic describes](https://claude.dev/blog/solving-code-review-at-anthropic/) for
-its own repos. This test tuned on 64 PRs of another repo, so its result says nothing about theirs.
-Plan, code and data were frozen by hash before the one test run. Two pass rules were fixed before it.
+its own repos. This test tuned on 64 PRs of another repo. So its result says nothing about theirs.
+The lab froze plan, code and data by hash before the one test run. The lab also fixed two pass rules before that run.
 
 - Bug PRs: 73 PRs of set 1 (39) and set 4 (34), defined as one group for this new question. The reviewer results of these
   sets stay separate. Random PRs: 120 merged PRs, drawn by code from the same months. They can hold unknown bugs.
 - Final tier = the higher of the code rules and the model tier. Tuning used other PRs (24 bug PRs, 40 random PRs, 3 runs).
-- Size baseline: the smallest PRs get "low", the largest get "high". The limits are set so that size clears the same share
-  of random PRs as the step, and flags at least the same share.
+- Size baseline: the smallest PRs get "low", and the largest get "high". The lab set the limits so that size clears the
+  same share of random PRs as the step. Size also flags at least the same share.
 
 <p align="center">
 <img src="../docs/img/risk-tier-vs-size.svg" width="900" alt="Risk tier test on 73 bug PRs and 120 random PRs. The model tier put 8 % of bug PRs in low and 1 % in high. PR size put 0 % of bug PRs in low and 14 % in high. Both pass rules failed, so the workflow gives a hint only.">
@@ -305,16 +306,17 @@ Plan, code and data were frozen by hash before the one test run. Two pass rules 
 - Per set: "low" set 1 3 of 39 (8 %, 2-21 %), set 4 3 of 34 (9 %, 2-24 %). "High": set 1 1 of 39 (3 %, 0-13 %), set 4 0 of 34
   (0 %, 0-10 %).
 - Rule for "low": at least 15 % of random PRs, at most half that share of bug PRs, and size not better. Only the last part failed.
-- Rule for "high": Fisher p below 0.05 and a higher share of bug PRs than of random PRs, both also without "chore: Bundle" PRs. At most
-  10 % of random PRs, and size does not flag more bug PRs. Only the 10 % part passed.
+- Rule for "high": Fisher p below 0.05 and a higher share of bug PRs than of random PRs. Both must also hold without
+  "chore: Bundle" PRs. At most 10 % of random PRs, and size does not flag more bug PRs. Only the 10 % part passed.
 - **Both rules failed.** "Low" cleared fewer bug PRs than random PRs, but size cleared none (paired exact test p = 0.031).
-  "High" found no difference (Fisher p = 1.0), and size flagged more bug PRs (paired p = 0.012).
+  "High" found no difference (Fisher p = 1.0). Size flagged more bug PRs (paired p = 0.012).
 - The code rules alone also show no difference: no rule applies to 70 of 120 random PRs and to 41 of 73 bug PRs.
 - A hint on tuning data ("high" on 5 of 24 bug PRs, 0 of 40 random PRs) did not hold on the test data.
 - A second run on 20 random PRs changed no tier. No answer was invalid.
-- Decision: the workflow shows the rules, the size and a hint. It does not suggest a number of people. After the test, the tier was
-  removed from its prompt. This new prompt has no test.
-- Limits: the bug PRs are larger and more often features than random PRs. The bug labels start from the changed lines, so large
-  PRs enter the set more easily. This favours the size baseline. Its limits were set on the test random PRs, which also helps it.
+- Decision: the workflow shows the rules, the size and a hint. It does not suggest a number of people. After the test, the lab removed
+  the tier from its prompt. The lab has not tested this new prompt.
+- Limits: the bug PRs are larger and more often features than random PRs. The bug labels start from the changed lines. So large
+  PRs enter the set more easily. This favours the size baseline. The lab set its limits on the test random PRs. This also
+  helps it.
   Two rules, no correction for two tests. The bug PRs were known from earlier runs, but not used for this step.
 - Cost: $66 with tuning. About $0.11 per PR.
